@@ -130,8 +130,9 @@ positional arguments:
                         run: lists what WOULD run, executes NOTHING; pass
                         --execute to run the gate-approved read-only commands
     gate                closure absorb-gate (LORE-008): machine-check a lesson
-                        decision (absorb or no-new-lesson ack); exit 0 =
-                        allowed, 1 = denied
+                        decision (absorb or no-new-lesson ack); exports
+                        node_exporter metrics; exit 0 = allowed, 1 = denied or
+                        export failed
     absorb              build the runbook-update PROPOSAL for an absorb
                         decision (stdout only — propose-not-write, nothing is
                         written)
