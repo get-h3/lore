@@ -10,12 +10,13 @@ keep working unchanged.
 Logsey export contract — HONESTY LABEL:
 
     LOGSEY_EXPORT_CONTRACT_STATUS (below) names the truth: logsey's ``export``
-    subcommand is PLANNED AND NOT IMPLEMENTED (logsey internal/cli/cli.go
-    ``planned`` slice; README: "not implemented"), so there is NO frozen
-    on-disk format to parse against today. :func:`parse_logsey_export` accepts
-    the documented PRD-level contract shapes, tolerantly, and labels itself
-    unfrozen. When logsey's export lands and freezes a wire format, tighten
-    the parser here — nothing else in the model has to move.
+    subcommand SHIPPED on 2026-10-22 (logsey 0.2.1, commit 43e2e55,
+    LOGSEY-104) — observed output carries a ``## logsey evidence block``
+    header. The on-disk format is STILL UNFROZEN, so there is no frozen wire
+    format to parse against yet. :func:`parse_logsey_export` accepts the
+    documented PRD-level contract shapes, tolerantly, and labels itself
+    unfrozen. When logsey's export format freezes, tighten the parser here —
+    nothing else in the model has to move.
 
 Accepted shapes (documented, tolerant, UNFROZEN):
 
@@ -38,11 +39,12 @@ Accepted shapes (documented, tolerant, UNFROZEN):
   :class:`LogseyExportParseError` — the caller can always tell "no blocks
   found" from "unparseable input", and neither is reported as a bare success.
 
-Graceful degradation (the task row's "degrade gracefully" clause): until the
-logsey export exists, callers capture raw command output via
-:func:`degrade_to_command_output`, which produces a ``command-output`` block —
-never a ``logsey-export`` block, so a degraded capture can never be mistaken
-for a real export.
+Graceful degradation (the task row's "degrade gracefully" clause): logsey
+export shipped 2026-10-22 (logsey 0.2.1), but for pre-0.2.1 installs and any
+case where no export payload is in hand, callers capture raw command output
+via :func:`degrade_to_command_output`, which produces a ``command-output``
+block — never a ``logsey-export`` block, so a degraded capture can never be
+mistaken for a real export.
 """
 
 from __future__ import annotations
@@ -56,8 +58,8 @@ from dataclasses import dataclass, field
 # Honesty label for the upstream contract this parser targets. Referenced by
 # every parser docstring — do not soften it.
 LOGSEY_EXPORT_CONTRACT_STATUS = (
-    "unfrozen — logsey export subcommand not yet implemented "
-    "(internal/cli/cli.go planned list)"
+    "unfrozen — logsey export shipped 2026-10-22 (logsey 0.2.1, commit "
+    "43e2e55, LOGSEY-104); observed wire format not frozen yet"
 )
 
 # Teaching hint for LOGSEY-USER-FACING error messages (LORE-053): names the
@@ -297,8 +299,11 @@ def parse_logsey_export(text: str) -> list[EvidenceBlock]:
 def degrade_to_command_output(
     command: str, stdout: str, *, returncode: int = 0
 ) -> EvidenceBlock:
-    """Capture raw command output as evidence — the until-logsey-lands path.
+    """Capture raw command output as evidence — the raw-capture fallback path.
 
+    Logsey export shipped 2026-10-22 (logsey 0.2.1), but when a runbook check
+    has no export payload in hand (pre-0.2.1 logsey, or a check that only
+    produces raw stdout), this is the honest capture:
     The block kind is ``command-output``, NEVER ``logsey-export``: a degraded
     capture must be impossible to mistake for a real export. The EXACT
     command, its raw stdout and the returncode are preserved verbatim; no

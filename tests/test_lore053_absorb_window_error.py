@@ -21,7 +21,7 @@ import sys
 _ACCEPTED = "accepted shape: a fenced code block (``` or ```jsonl)"
 _EXAMPLE = "2026-10-18T14:30:00Z"
 # Internal tooling state that must NEVER reach the user-facing error.
-_UNFROZEN = "unfrozen — logsey export subcommand not yet implemented"
+_INTERNAL_STATE = "unfrozen — logsey export shipped"
 
 
 def _run_absorb(stdin_text: str) -> subprocess.CompletedProcess:
@@ -52,7 +52,7 @@ def _assert_teaching_error(msg: str, what_went_wrong: str) -> None:
     # One example line.
     assert _EXAMPLE in msg
     # No internal tooling state leaks to the user.
-    assert _UNFROZEN not in msg
+    assert _INTERNAL_STATE not in msg
     assert "LOGSEY_EXPORT_CONTRACT_STATUS" not in msg
 
 

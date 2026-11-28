@@ -399,10 +399,15 @@ does not:
 - The runbook compiler (`lore compile [--class X] [--format json|md]`): emits a
   Runbook per curated class, as a **proposal** — it never writes a published
   runbook to disk. See "What a runbook carries" above for the shape.
-- Evidence blocks (`lore/evidence.py`): the curated evidence-kind vocabulary,
-  the logsey-export contract parser, and the honest degradation path
-  (`degrade_to_command_output`) for as long as logsey's `export` subcommand is
-  unimplemented. Attaching evidence never sets `last_validated`.
+- Evidence blocks (`lore/evidence.py`): the curated evidence-kind vocabulary
+  and the logsey-export contract parser. Logsey's `export` subcommand shipped
+  on 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104), but its wire
+  format is not frozen — the observed header is `## logsey evidence block`
+  and the parser still targets the documented PRD-level contract shapes
+  until upstream freezes the format. The degradation path
+  (`degrade_to_command_output`) remains for capturing raw command output
+  against pre-0.2.1 logsey installs. Attaching evidence never sets
+  `last_validated`.
 - Zero runtime dependencies; MIT licensed; CI (build + pytest + ruff) green on
   `main`.
 - The read-only command lint (`lore validate`): re-runs each runbook's checks and
