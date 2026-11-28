@@ -71,8 +71,16 @@ def test_evidence_block_dict_roundtrip_is_lossless():
 
 # ------------------------------------------------------------ parse contract
 def test_contract_status_is_named_honestly():
+    # export shipped (logsey 0.2.1, 2026-10-22, LOGSEY-104) ...
     assert "unfrozen" in LOGSEY_EXPORT_CONTRACT_STATUS
-    assert "not yet implemented" in LOGSEY_EXPORT_CONTRACT_STATUS
+    assert "shipped" in LOGSEY_EXPORT_CONTRACT_STATUS
+    assert "2026-10-22" in LOGSEY_EXPORT_CONTRACT_STATUS
+    assert "LOGSEY-104" in LOGSEY_EXPORT_CONTRACT_STATUS
+    # ... but the observed wire format is NOT frozen yet — no freeze claim.
+    assert "not frozen yet" in LOGSEY_EXPORT_CONTRACT_STATUS
+    assert "frozen" not in LOGSEY_EXPORT_CONTRACT_STATUS.replace(
+        "not frozen yet", ""
+    ).replace("unfrozen", "")
 
 
 def test_non_export_text_yields_explicit_empty_result():
