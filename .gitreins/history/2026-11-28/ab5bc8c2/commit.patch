@@ -1,0 +1,11 @@
+commit 057ca1fd541be168e8fe94a2b860f752518652f5
+Merge: 119ca37 821e5b1
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Sat Nov 28 13:24:19 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Sat Nov 28 13:24:19 2026 -0500
+
+    Merge remote-tracking branch 'origin/wt/DOC-5-R2-R2'
+
+ docs/INSTALL.md | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
