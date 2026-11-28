@@ -1,0 +1,285 @@
+{
+  "task_id": "DOC-13",
+  "task_title": "P4: correct shipped logsey export status claims",
+  "task_criteria": [
+    "PROOF: grep -c 'for as long as' README.md returns 0; grep -c 'not yet implemented' lore/evidence.py returns 0; lore/evidence.py documents a shipping date/commit (2026-10-22 or 43e2e55 or LOGSEY-104) and explicitly states whether the observed logsey export block format is frozen; README.md and docs/INSTALL.md still point to lore/evidence.py; bash scripts/check-test-count.sh exits 0; uv run pytest -x -q exits 0. FAILIF: any required grep remains nonzero, the status wording still claims the shipped export is unimplemented, the contract pointer is removed, or either verification command exits nonzero."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "057ca1fd541be168e8fe94a2b860f752518652f5",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "03e8f75c9618abbd47c4c190fe371ca093dc0a6259bc8e7371ff708613439c1d",
+  "working_tree_dirty_path_count": 5,
+  "items": [
+    {
+      "criterion": "PROOF: grep -c 'for as long as' README.md returns 0; grep -c 'not yet implemented' lore/evidence.py returns 0; lore/evidence.py documents a shipping date/commit (2026-10-22 or 43e2e55 or LOGSEY-104) and explicitly states whether the observed logsey export block format is frozen; README.md and docs/INSTALL.md still point to lore/evidence.py; bash scripts/check-test-count.sh exits 0; uv run pytest -x -q exits 0. FAILIF: any required grep remains nonzero, the status wording still claims the shipped export is unimplemented, the contract pointer is removed, or either verification command exits nonzero.",
+      "status": "PASS",
+      "detail": "Every proof clause verified by fresh command output. (1) `grep -c 'for as long as' README.md` -> `0` (exit 1, no match). (2) `grep -c 'not yet implemented' lore/evidence.py` -> `0` (exit 1, no match). (3) lore/evidence.py:12-19 docstring: \"logsey's ``export`` subcommand SHIPPED on 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104) \u2014 observed output carries a ``## logsey evidence block`` header. The on-disk format is STILL UNFROZEN\"; and lore/evidence.py:60-63 `LOGSEY_EXPORT_CONTRACT_STATUS = (\"unfrozen \u2014 logsey export shipped 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104); observed wire format not frozen yet\")` \u2014 carries the date, the commit, the ticket, and an explicit NOT-frozen statement. (4) Pointers intact: README.md:402 \"Evidence blocks (`lore/evidence.py`)\" and docs/INSTALL.md:409 \"(see `lore/evidence.py parse_logsey_export`\". (5) `bash scripts/check-test-count.sh` -> exit 0, \"PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs\". (6) `uv run pytest -x -q` -> PYTEST_EXIT=0, \"588 passed in 6.06s\". FAILIF conditions all clear: README.md:402-410 now reads \"Logsey's `export` subcommand shipped on 2026-10-22 ... but its wire format is not frozen\", sitting under the README.md:390 \"### Shipped \u2014 runs today, verified on `main`\" heading, so no shipped surface still claims the export is unimplemented. Guarded by tests/test_evidence.py:72-83 `test_contract_status_is_named_honestly`, which asserts shipped/2026-10-22/LOGSEY-104/\"not frozen yet\" and rejects a bare freeze claim (26 passed in tests/test_evidence.py + tests/test_lore053_absorb_window_error.py)."
+    }
+  ],
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n1:29PM INF scanned ~5887685 bytes (5.89 MB) in 2.61s\n1:29PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 360 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.7\ncollected 588 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  7%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 15%]\ntests/test_compiler.py .............................                     [ 20%]\ntests/test_consult.py ....................                               [ 23%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 26%]\ntests/test_evidence.py ......................                            [ 30%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 35%]\ntests/test_lore017_gateway_guard.py ........                             [ 36%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 38%]\ntests/test_lore030_ux_guard.py ....                                      [ 39%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 41%]\ntests/test_lore041_collision_canonical.py ...........                    [ 43%]\ntests/test_lore043_short_text_threshold.py ....................          [ 46%]\ntests/test_lore045_validate_history.py ....................              [ 50%]\ntests/test_lore046_match_output.py ...........                           [ 52%]\ntests/test_lore049_finding_list_guard_failure.py ..........              [ 53%]\n\n\u2026 [800 chars omitted \u2014 10 line(s)] \u2026\ntests/test_lore061_env_absent_rendering.py .......                       [ 66%]\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 73%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 75%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 79%]\ntests/test_prom_export.py .......                                        [ 80%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 80%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 82%]\ntests/test_review002_recall.py ........                                  [ 83%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 588 passed in 6.39s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: grep -c 'for as long as' README.md returns 0; grep -c 'not yet implemented' lore/evidence.py returns 0; lore/evidence.py documents a shipping date/commit (2026-10-22 or 43e2e55 or LOGSEY-104) and explicitly states whether the observed logsey export block format is frozen; README.md and docs/INSTALL.md still point to lore/evidence.py; bash scripts/check-test-count.sh exits 0; uv run pytest -x -q exits 0. FAILIF: any required grep remains nonzero, the status wording still claims the shipped export is unimplemented, the contract pointer is removed, or either verification command exits nonzero.: Every proof clause verified by fresh command output. (1) `grep -c 'for as long as' README.md` -> `0` (exit 1, no match). (2) `grep -c 'not yet implemented' lore/evidence.py` -> `0` (exit 1, no match). (3) lore/evidence.py:12-19 docstring: \"logsey's ``export`` subcommand SHIPPED on 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104) \u2014 observed output carries a ``## logsey evidence block`` header. The on-disk format is STILL UNFROZEN\"; and lore/evidence.py:60-63 `LOGSEY_EXPORT_CONTRACT_STATUS = (\"unfrozen \u2014 logsey export shipped 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104); observed wire format not frozen yet\")` \u2014 carries the date, the commit, the ticket, and an explicit NOT-frozen statement. (4) Pointers intact: README.md:402 \"Evidence blocks (`lore/evidence.py`)\" and docs/INSTALL.md:409 \"(see `lore/evidence.py parse_logsey_export`\". (5) `bash scripts/check-test-count.sh` -> exit 0, \"PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs\". (6) `uv run pytest -x -q` -> PYTEST_EXIT=0, \"588 passed in 6.06s\". FAILIF conditions all clear: README.md:402-410 now reads \"Logsey's `export` subcommand shipped on 2026-10-22 ... but its wire format is not frozen\", sitting under the README.md:390 \"### Shipped \u2014 runs today, verified on `main`\" heading, so no shipped surface still claims the export is unimplemented. Guarded by tests/test_evidence.py:72-83 `test_contract_status_is_named_honestly`, which asserts shipped/2026-10-22/LOGSEY-104/\"not frozen yet\" and rejects a bare freeze claim (26 passed in tests/test_evidence.py + tests/test_lore053_absorb_window_error.py).\nAll six proof clauses pass with fresh command output \u2014 both greps return 0, lore/evidence.py documents the 2026-10-22/43e2e55/LOGSEY-104 ship date and explicitly states the format is not frozen, both doc pointers survive, and check-test-count.sh plus pytest -x -q both exit 0. [uncovered failure paths: failure mode 0 (Stale untracked build artifact build/lib/lore/evidence.py still carries the old 'PLANNED AND NOT IMPLEMENTED' wording and could be mistaken for a shipped surface by a future grep-based audit): detected_by is empty \u2014 uncovered failure path]",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 PROOF: grep -c 'for as long as' README.md returns 0; grep -c 'not yet implemented' lore/evidence.py returns 0; lore/evidence.py documents a shipping date/commit (2026-10-22 or 43e2e55 or LOGSEY-104) and explicitly states whether the observed logsey export block format is frozen; README.md and docs/INSTALL.md still point to lore/evidence.py; bash scripts/check-test-count.sh exits 0; uv run pytest -x -q exits 0. FAILIF: any required grep remains nonzero, the status wording still claims the shipped export is unimplemented, the contract pointer is removed, or either verification command exits nonzero.: Every proof clause verified by fresh command output. (1) `grep -c 'for as long as' README.md` -> `0` (exit 1, no match). (2) `grep -c 'not yet implemented' lore/evidence.py` -> `0` (exit 1, no match). (3) lore/evidence.py:12-19 docstring: \"logsey's ``export`` subcommand SHIPPED on 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104) \u2014 observed output carries a ``## logsey evidence block`` header. The on-disk format is STILL UNFROZEN\"; and lore/evidence.py:60-63 `LOGSEY_EXPORT_CONTRACT_STATUS = (\"unfrozen \u2014 logsey export shipped 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104); observed wire format not frozen yet\")` \u2014 carries the date, the commit, the ticket, and an explicit NOT-frozen statement. (4) Pointers intact: README.md:402 \"Evidence blocks (`lore/evidence.py`)\" and docs/INSTALL.md:409 \"(see `lore/evidence.py parse_logsey_export`\". (5) `bash scripts/check-test-count.sh` -> exit 0, \"PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs\". (6) `uv run pytest -x -q` -> PYTEST_EXIT=0, \"588 passed in 6.06s\". FAILIF conditions all clear: README.md:402-410 now reads \"Logsey's `export` subcommand shipped on 2026-10-22 ... but its wire format is not frozen\", sitting under the README.md:390 \"### Shipped \u2014 runs today, verified on `main`\" heading, so no shipped surface still claims the export is unimplemented. Guarded by tests/test_evidence.py:72-83 `test_contract_status_is_named_honestly`, which asserts shipped/2026-10-22/LOGSEY-104/\"not frozen yet\" and rejects a bare freeze claim (26 passed in tests/test_evidence.py + tests/test_lore053_absorb_window_error.py).\nAll six proof clauses pass with fresh command output \u2014 both greps return 0, lore/evidence.py documents the 2026-10-22/43e2e55/LOGSEY-104 ship date and explicitly states the format is not frozen, both doc pointers survive, and check-test-count.sh plus pytest -x -q both exit 0. [uncovered failure paths: failure mode 0 (Stale untracked build artifact build/lib/lore/evidence.py still carries the old 'PLANNED AND NOT IMPLEMENTED' wording and could be mistaken for a shipped surface by a future grep-based audit): detected_by is empty \u2014 uncovered failure path]",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: grep -c 'for as long as' README.md returns 0; grep -c 'not yet implemented' lore/evidence.py returns 0; lore/evidence.py documents a shipping date/commit (2026-10-22 or 43e2e55 or LOGSEY-104) and explicitly states whether the observed logsey export block format is frozen; README.md and docs/INSTALL.md still point to lore/evidence.py; bash scripts/check-test-count.sh exits 0; uv run pytest -x -q exits 0. FAILIF: any required grep remains nonzero, the status wording still claims the shipped export is unimplemented, the contract pointer is removed, or either verification command exits nonzero.",
+                "status": "PASS",
+                "detail": "Every proof clause verified by fresh command output. (1) `grep -c 'for as long as' README.md` -> `0` (exit 1, no match). (2) `grep -c 'not yet implemented' lore/evidence.py` -> `0` (exit 1, no match). (3) lore/evidence.py:12-19 docstring: \"logsey's ``export`` subcommand SHIPPED on 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104) \u2014 observed output carries a ``## logsey evidence block`` header. The on-disk format is STILL UNFROZEN\"; and lore/evidence.py:60-63 `LOGSEY_EXPORT_CONTRACT_STATUS = (\"unfrozen \u2014 logsey export shipped 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104); observed wire format not frozen yet\")` \u2014 carries the date, the commit, the ticket, and an explicit NOT-frozen statement. (4) Pointers intact: README.md:402 \"Evidence blocks (`lore/evidence.py`)\" and docs/INSTALL.md:409 \"(see `lore/evidence.py parse_logsey_export`\". (5) `bash scripts/check-test-count.sh` -> exit 0, \"PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs\". (6) `uv run pytest -x -q` -> PYTEST_EXIT=0, \"588 passed in 6.06s\". FAILIF conditions all clear: README.md:402-410 now reads \"Logsey's `export` subcommand shipped on 2026-10-22 ... but its wire format is not frozen\", sitting under the README.md:390 \"### Shipped \u2014 runs today, verified on `main`\" heading, so no shipped surface still claims the export is unimplemented. Guarded by tests/test_evidence.py:72-83 `test_contract_status_is_named_honestly`, which asserts shipped/2026-10-22/LOGSEY-104/\"not frozen yet\" and rejects a bare freeze claim (26 passed in tests/test_evidence.py + tests/test_lore053_absorb_window_error.py)."
+              }
+            ],
+            "summary": "All six proof clauses pass with fresh command output \u2014 both greps return 0, lore/evidence.py documents the 2026-10-22/43e2e55/LOGSEY-104 ship date and explicitly states the format is not frozen, both doc pointers survive, and check-test-count.sh plus pytest -x -q both exit 0. [uncovered failure paths: failure mode 0 (Stale untracked build artifact build/lib/lore/evidence.py still carries the old 'PLANNED AND NOT IMPLEMENTED' wording and could be mistaken for a shipped surface by a future grep-based audit): detected_by is empty \u2014 uncovered failure path]",
+            "provenance": {
+              "model": "deepseek-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "first-parent-merge",
+              "diff_bytes": 893,
+              "prompt_bytes": 15021
+            }
+          }
+        }
+      ],
+      "model": "deepseek-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "first-parent-merge",
+        "diff_bytes": 893,
+        "prompt_bytes": 15021
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"DOC-13\"}",
+          "exit_code": 0,
+          "output_sha": "6e5a1180dccdb626f136da8b1acfbb1237128c9634487f85ba11b868e934a8a0"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git status --short && echo \"---LOG---\" && git log --oneline -5",
+          "exit_code": 0,
+          "output_sha": "eaa775ce5318b307864b7146ab9f2407453e82e644ed83e90f7e575be45c801b"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show --stat 92d5197 && echo \"===DIFF===\" && git show 92d5197",
+          "exit_code": 0,
+          "output_sha": "5b3ddfb00f9f05ea53dc9c8091d42f5799efcef6904449c5770a26abd22d5f18"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && echo \"--- grep 'for as long as' README.md ---\"; grep -c 'for as long as' README.md; echo \"exit=$?\"; echo \"--- grep 'not yet implemented' lore/evidence.py ---\"; grep -c 'not yet implemented' lore/evidence.py; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "8541e366c2afe4340d36a7a173bce9ccbf269883ebc96381bf2173ce0d4c7112"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -n 'LOGSEY_EXPORT_CONTRACT_STATUS' -A 40 lore/evidence.py | head -80",
+          "exit_code": 0,
+          "output_sha": "af3dde169263dd0700ea57d491fa3c9febd41fb9846c5f8d9b6bdd0e697fd17a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && echo \"=== README evidence.py refs ===\"; grep -n 'evidence\\.py' README.md; echo \"=== INSTALL evidence.py refs ===\"; grep -n 'evidence\\.py' docs/INSTALL.md",
+          "exit_code": 0,
+          "output_sha": "89997fe8829c70a7a03eb53dff9719ed6cd09558761ca25c42670ad4837fe4e9"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && bash scripts/check-test-count.sh; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "935032004998c920355e98e8c085db8cba4e2e00c377e3ff5e08495957ec231f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -x -q 2>&1 | tail -15; echo \"EXIT=${PIPESTATUS[0]}\"",
+          "exit_code": 2,
+          "output_sha": "a41fc3f8769fa2d9a5a3c25f1a67337b9d7cbf4163fb3d0ced700ca6c7ec20fa"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -x -q > /tmp/pytest_out.txt 2>&1; echo \"PYTEST_EXIT=$?\"; tail -3 /tmp/pytest_out.txt",
+          "exit_code": 0,
+          "output_sha": "661b75f5444f918edad5bd21de9b02539ff2760d2aa5d4d61bee17fb7d1e4963"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n '1,50p' lore/evidence.py",
+          "exit_code": 0,
+          "output_sha": "d24289c6c87755563a598e268092b8763a87ffa237963ea4d6df3a069c0689e7"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && echo \"=== repo-wide 'not yet implemented' ===\"; grep -rn 'not yet implemented' --include=*.py --include=*.md . | grep -v '.gitreins' ; echo \"=== repo-wide 'for as long as' ===\"; grep -rn 'for as long as' --include=*.py --include=*.md . | grep -v '.gitreins'; echo \"=== unimplemented near logsey ===\"; grep -rni 'logsey' --include=*.py --include=*.md . | grep -v '.gitreins' | grep -i 'unimplemented\\|not implemented\\|planned\\|not shipped'",
+          "exit_code": 0,
+          "output_sha": "9242fa1c32fa00f354b08969f8d5f7a98bed5303ff8d1b03821363c4c0f00bc5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && echo \"=== consumers of LOGSEY_EXPORT_CONTRACT_STATUS ===\"; grep -rn 'LOGSEY_EXPORT_CONTRACT_STATUS' --include=*.py . | grep -v '.gitreins'",
+          "exit_code": 0,
+          "output_sha": "b727d94df89eb7c1e9b68e17e14b111abd64c581cde039be413c6980a1e8a9be"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && echo \"=== is build/ tracked? ===\"; git ls-files build/ | head -5; echo \"count=$(git ls-files build/ | wc -l)\"; echo \"=== gitignore build? ===\"; grep -n 'build' .gitignore; echo \"=== build/lib/lore/evidence.py lines 8-20 ===\"; sed -n '8,20p' build/lib/lore/evidence.py",
+          "exit_code": 0,
+          "output_sha": "0aebdf53a0858b95244363055f4be3e9c840baf08eca84d5fd09ab8d3b408bfd"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n '395,415p' README.md; echo \"=== INSTALL 400-420 ===\"; sed -n '400,420p' docs/INSTALL.md",
+          "exit_code": 0,
+          "output_sha": "76692170c9b057ae0c92a62172ca070dfc9262f16f3c277080f6e0a1aa9e7cc2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n '60,95p' tests/test_evidence.py",
+          "exit_code": 0,
+          "output_sha": "7fed2d9e2c4b886c22713d330f7642d145d43b8c26522f57ec90ee4d66160e98"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_evidence.py tests/test_lore053_absorb_window_error.py -q 2>&1 | tail -5; echo \"---\"; grep -rn 'evidence.py' tests/test_readme_links.py tests/test_lore021_naming_docs.py 2>/dev/null | head",
+          "exit_code": 0,
+          "output_sha": "ba3cf180b026dab60c1abc3b8cae2d53e4643964eb1231e2ff3974cefde1f18c"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: All proof commands verified.\\n- grep -c 'for as long as' README.md -> 0 (exit 1, no match)\\n- grep -c 'not yet implemented' lore/evidence.py -> 0 (exit 1, no match)\\n- lore/evidence.py:12-19 docstring + :60-63 LOGSEY_EXPORT_CONTRACT_STATUS = \\\"unfrozen \\u2014 logsey export shipped 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104); observed wire format not frozen yet\\\" \\u2014 documents date AND commit AND LOGSEY-104, and explicitly states NOT frozen.\\n- README.md:402 points to `lore/evidence.py`; docs/INSTALL.md:409 points to `lore/evidence.py parse_logsey_export`.\\n- bash scripts/check-test-count.sh -> exit 0, \\\"PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs\\\"\\n- uv run pytest -x -q -> PYTEST_EXIT=0, \\\"588 passed in 6.06s\\\"\\n- README.md:402-410 no longer claims unimplemented; says \\\"shipped on 2026-10-22 ... but its wire format is not frozen\\\".\\n- tests/test_evidence.py:72-83 test_contract_status_is_named_honestly asserts shipped/2026-10-22/LOGSEY-104/\\\"not frozen yet\\\" and forbids a bare freeze claim; 26 passed.\\n- Note: build/lib/lore/evidence.py still has old wording but build/ is gitignored (.gitignore:3 /build/) and 0 tracked files \\u2014 stale local artifact, not a shipped surface.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "2fbd3e00319ba726c65a7f382b5c0a61c2a6973145ca7b4ea91999fd72012ff0"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n '380,396p' README.md",
+          "exit_code": 0,
+          "output_sha": "a9cd73fa566be56d1f4781e2964ff6aa0f2362b2ec130248df6d259b38190ca9"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "first-parent-merge",
+    "diff_bytes": 893,
+    "prompt_bytes": 15021
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "",
+    "error": "no diff to review (clean tree, no commit anchor)",
+    "review_state": {
+      "emitted": [],
+      "carried": []
+    }
+  },
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: grep -c 'for as long as' README.md returns 0; grep -c 'not yet implemented' lore/evidence.py returns 0; lore/evidence.py documents a shipping date/commit (2026-10-22 or 43e2e55 or LOGSEY-104) and explicitly states whether the observed logsey export block format is frozen; README.md and docs/INSTALL.md still point to lore/evidence.py; bash scripts/check-test-count.sh exits 0; uv run pytest -x -q exits 0. FAILIF: any required grep remains nonzero, the status wording still claims the shipped export is unimplemented, the contract pointer is removed, or either verification command exits nonzero.: Every proof clause verified by fresh command output. (1) `grep -c 'for as long as' README.md` -> `0` (exit 1, no match). (2) `grep -c 'not yet implemented' lore/evidence.py` -> `0` (exit 1, no match). (3) lore/evidence.py:12-19 docstring: \"logsey's ``export`` subcommand SHIPPED on 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104) \u2014 observed output carries a ``## logsey evidence block`` header. The on-disk format is STILL UNFROZEN\"; and lore/evidence.py:60-63 `LOGSEY_EXPORT_CONTRACT_STATUS = (\"unfrozen \u2014 logsey export shipped 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104); observed wire format not frozen yet\")` \u2014 carries the date, the commit, the ticket, and an explicit NOT-frozen statement. (4) Pointers intact: README.md:402 \"Evidence blocks (`lore/evidence.py`)\" and docs/INSTALL.md:409 \"(see `lore/evidence.py parse_logsey_export`\". (5) `bash scripts/check-test-count.sh` -> exit 0, \"PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs\". (6) `uv run pytest -x -q` -> PYTEST_EXIT=0, \"588 passed in 6.06s\". FAILIF conditions all clear: README.md:402-410 now reads \"Logsey's `export` subcommand shipped on 2026-10-22 ... but its wire format is not frozen\", sitting under the README.md:390 \"### Shipped \u2014 runs today, verified on `main`\" heading, so no shipped surface still claims the export is unimplemented. Guarded by tests/test_evidence.py:72-83 `test_contract_status_is_named_honestly`, which asserts shipped/2026-10-22/LOGSEY-104/\"not frozen yet\" and rejects a bare freeze claim (26 passed in tests/test_evidence.py + tests/test_lore053_absorb_window_error.py).\nAll six proof clauses pass with fresh command output \u2014 both greps return 0, lore/evidence.py documents the 2026-10-22/43e2e55/LOGSEY-104 ship date and explicitly states the format is not frozen, both doc pointers survive, and check-test-count.sh plus pytest -x -q both exit 0. [uncovered failure paths: failure mode 0 (Stale untracked build artifact build/lib/lore/evidence.py still carries the old 'PLANNED AND NOT IMPLEMENTED' wording and could be mistaken for a shipped surface by a future grep-based audit): detected_by is empty \u2014 uncovered failure path]\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-11-28T18:30:04.613791",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-11-28T18:30:04.632674+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 440,
+        "truncated": false,
+        "source": "git show 057ca1fd541b"
+      }
+    ],
+    "task_id": "DOC-13"
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "task_id": "DOC-5-R2-R2",
+  "task_title": "P4: refresh INSTALL parent help paste",
+  "task_criteria": [
+    "PROOF: uv run python -m lore --help diffed against the pasted block in docs/INSTALL.md shows zero differences; the gate entry includes exports node_exporter metrics and exit 0 = allowed, 1 = denied or export failed; bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0. FAILIF: the live help and pasted block differ, either required gate phrase is absent, or a verification command exits nonzero."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "057ca1fd541be168e8fe94a2b860f752518652f5",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "cc7a50940c9d5db6cbd989601666aabc7468eca4944e5dc0c795b00bf327408a",
+  "working_tree_dirty_path_count": 17,
+  "items": [
+    {
+      "criterion": "PROOF: uv run python -m lore --help diffed against the pasted block in docs/INSTALL.md shows zero differences; the gate entry includes exports node_exporter metrics and exit 0 = allowed, 1 = denied or export failed; bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0. FAILIF: the live help and pasted block differ, either required gate phrase is absent, or a verification command exits nonzero.",
+      "status": "PASS",
+      "detail": "All four sub-claims verified with command output. (1) Zero differences: extracted the bare fence after `uv run python -m lore --help` in docs/INSTALL.md (lines 121-152) and ran `diff -u /tmp/pasted_help.txt /tmp/live_help.txt` against live `uv run python -m lore --help` output \u2014 diff printed nothing, DIFF_EXIT=0; live_exit=0. (2) Gate phrases present at docs/INSTALL.md:134-135 ('node_exporter metrics; exit 0 = allowed, 1 = denied or / export failed'), matching the source of truth verbatim at lore/__main__.py:920-924; `uv run python -m lore gate --help` exits 0 and shows the export description. (3) `bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs', CHECK_EXIT=0. (4) `uv run pytest -x -q` -> '588 passed in 6.13s', PYTEST_EXIT=0. Commit 821e5b1 ('docs: refresh INSTALL parent help paste. Addresses DOC-5-R2-R2') contains exactly the 3-line paste refresh with no unrelated edits."
+    }
+  ],
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n1:32PM INF scanned ~5920454 bytes (5.92 MB) in 2.76s\n1:32PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 360 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.7\ncollected 588 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  7%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 15%]\ntests/test_compiler.py .............................                     [ 20%]\ntests/test_consult.py ....................                               [ 23%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 26%]\ntests/test_evidence.py ......................                            [ 30%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 35%]\ntests/test_lore017_gateway_guard.py ........                             [ 36%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 38%]\ntests/test_lore030_ux_guard.py ....                                      [ 39%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 41%]\ntests/test_lore041_collision_canonical.py ...........                    [ 43%]\ntests/test_lore043_short_text_threshold.py ....................          [ 46%]\ntests/test_lore045_validate_history.py ....................              [ 50%]\ntests/test_lore046_match_output.py ...........                           [ 52%]\ntests/test_lore049_finding_list_guard_failure.py ..........              [ 53%]\n\n\u2026 [800 chars omitted \u2014 10 line(s)] \u2026\ntests/test_lore061_env_absent_rendering.py .......                       [ 66%]\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 73%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 75%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 79%]\ntests/test_prom_export.py .......                                        [ 80%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 80%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 82%]\ntests/test_review002_recall.py ........                                  [ 83%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 588 passed in 6.83s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: uv run python -m lore --help diffed against the pasted block in docs/INSTALL.md shows zero differences; the gate entry includes exports node_exporter metrics and exit 0 = allowed, 1 = denied or export failed; bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0. FAILIF: the live help and pasted block differ, either required gate phrase is absent, or a verification command exits nonzero.: All four sub-claims verified with command output. (1) Zero differences: extracted the bare fence after `uv run python -m lore --help` in docs/INSTALL.md (lines 121-152) and ran `diff -u /tmp/pasted_help.txt /tmp/live_help.txt` against live `uv run python -m lore --help` output \u2014 diff printed nothing, DIFF_EXIT=0; live_exit=0. (2) Gate phrases present at docs/INSTALL.md:134-135 ('node_exporter metrics; exit 0 = allowed, 1 = denied or / export failed'), matching the source of truth verbatim at lore/__main__.py:920-924; `uv run python -m lore gate --help` exits 0 and shows the export description. (3) `bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs', CHECK_EXIT=0. (4) `uv run pytest -x -q` -> '588 passed in 6.13s', PYTEST_EXIT=0. Commit 821e5b1 ('docs: refresh INSTALL parent help paste. Addresses DOC-5-R2-R2') contains exactly the 3-line paste refresh with no unrelated edits.\nThe INSTALL.md parent help paste now matches live `uv run python -m lore --help` byte-for-byte (diff exit 0), both required gate phrases are present and truthful per lore/__main__.py:421-425, and check-test-count.sh and pytest -x -q both exit 0. [uncovered failure paths: failure mode 0 (The pasted --help block can silently drift from live argparse output again, since no test asserts the INSTALL.md paste equals `python -m lore --help`): detected_by is empty \u2014 uncovered failure path]",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 PROOF: uv run python -m lore --help diffed against the pasted block in docs/INSTALL.md shows zero differences; the gate entry includes exports node_exporter metrics and exit 0 = allowed, 1 = denied or export failed; bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0. FAILIF: the live help and pasted block differ, either required gate phrase is absent, or a verification command exits nonzero.: All four sub-claims verified with command output. (1) Zero differences: extracted the bare fence after `uv run python -m lore --help` in docs/INSTALL.md (lines 121-152) and ran `diff -u /tmp/pasted_help.txt /tmp/live_help.txt` against live `uv run python -m lore --help` output \u2014 diff printed nothing, DIFF_EXIT=0; live_exit=0. (2) Gate phrases present at docs/INSTALL.md:134-135 ('node_exporter metrics; exit 0 = allowed, 1 = denied or / export failed'), matching the source of truth verbatim at lore/__main__.py:920-924; `uv run python -m lore gate --help` exits 0 and shows the export description. (3) `bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs', CHECK_EXIT=0. (4) `uv run pytest -x -q` -> '588 passed in 6.13s', PYTEST_EXIT=0. Commit 821e5b1 ('docs: refresh INSTALL parent help paste. Addresses DOC-5-R2-R2') contains exactly the 3-line paste refresh with no unrelated edits.\nThe INSTALL.md parent help paste now matches live `uv run python -m lore --help` byte-for-byte (diff exit 0), both required gate phrases are present and truthful per lore/__main__.py:421-425, and check-test-count.sh and pytest -x -q both exit 0. [uncovered failure paths: failure mode 0 (The pasted --help block can silently drift from live argparse output again, since no test asserts the INSTALL.md paste equals `python -m lore --help`): detected_by is empty \u2014 uncovered failure path]",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: uv run python -m lore --help diffed against the pasted block in docs/INSTALL.md shows zero differences; the gate entry includes exports node_exporter metrics and exit 0 = allowed, 1 = denied or export failed; bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0. FAILIF: the live help and pasted block differ, either required gate phrase is absent, or a verification command exits nonzero.",
+                "status": "PASS",
+                "detail": "All four sub-claims verified with command output. (1) Zero differences: extracted the bare fence after `uv run python -m lore --help` in docs/INSTALL.md (lines 121-152) and ran `diff -u /tmp/pasted_help.txt /tmp/live_help.txt` against live `uv run python -m lore --help` output \u2014 diff printed nothing, DIFF_EXIT=0; live_exit=0. (2) Gate phrases present at docs/INSTALL.md:134-135 ('node_exporter metrics; exit 0 = allowed, 1 = denied or / export failed'), matching the source of truth verbatim at lore/__main__.py:920-924; `uv run python -m lore gate --help` exits 0 and shows the export description. (3) `bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs', CHECK_EXIT=0. (4) `uv run pytest -x -q` -> '588 passed in 6.13s', PYTEST_EXIT=0. Commit 821e5b1 ('docs: refresh INSTALL parent help paste. Addresses DOC-5-R2-R2') contains exactly the 3-line paste refresh with no unrelated edits."
+              }
+            ],
+            "summary": "The INSTALL.md parent help paste now matches live `uv run python -m lore --help` byte-for-byte (diff exit 0), both required gate phrases are present and truthful per lore/__main__.py:421-425, and check-test-count.sh and pytest -x -q both exit 0. [uncovered failure paths: failure mode 0 (The pasted --help block can silently drift from live argparse output again, since no test asserts the INSTALL.md paste equals `python -m lore --help`): detected_by is empty \u2014 uncovered failure path]",
+            "provenance": {
+              "model": "deepseek-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "first-parent-merge",
+              "diff_bytes": 893,
+              "prompt_bytes": 14823
+            }
+          }
+        }
+      ],
+      "model": "deepseek-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "first-parent-merge",
+        "diff_bytes": 893,
+        "prompt_bytes": 14823
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"DOC-5-R2-R2\"}",
+          "exit_code": 0,
+          "output_sha": "a43de5ecc9181315cb06581ccf77fee333ff976e0541095233b88a784cd94ed3"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && ls && cat .gitreins/config.yaml 2>/dev/null | head -50",
+          "exit_code": 0,
+          "output_sha": "97a5b8dab68121a24840d31eb2892c93c132b493ccd6ddc67837c01c2ae2ab7d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -m lore --help 2>&1 | head -60; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "b74d9151b547f1bd033942a5ab2468f7f7d7d5055590f3c17a5cfd060b0caa55"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n 100,200p docs/INSTALL.md",
+          "exit_code": 0,
+          "output_sha": "612711aaffaa2078f2ee08d8bc44c83e34f372cc1e235d99ea05817e0ccf53f7"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -m lore --help > /tmp/live_help.txt 2>&1; echo \"live_exit=$?\"; python3 - <<'EOF'\nimport re\ntext = open('docs/INSTALL.md').read()\n# find the block after \"uv run python -m lore --help\"\nidx = text.index('uv run python -m lore --help')\nrest = text[idx:]\nblocks = re.findall(r'```\\n(.*?)```', rest, re.S)\nprint(\"num blocks after:\", len(blocks))\npasted = blocks[0]\nopen('/tmp/pasted_help.txt','w').write(pasted)\nprint(repr(pasted[:80]))\nEOF\ndiff -u /tmp/pasted_help.txt /tmp/live_help.txt; echo \"DIFF_EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "e6487711634536a04ff04d8f91503c64f27b4630aa545f1244580e5ef7b15e97"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 - <<'EOF'\nimport re\ntext = open('docs/INSTALL.md').read()\nidx = text.index('uv run python -m lore --help')\nrest = text[idx:]\n# find the first bare ``` fence (no language) after the sh block\nm = re.search(r'```\\n(usage: lore.*?)\\n```', rest, re.S)\npasted = m.group(1) + \"\\n\"\nopen('/tmp/pasted_help.txt','w').write(pasted)\nprint(pasted)\nEOF\necho \"-----DIFF-----\"\ndiff -u /tmp/pasted_help.txt /tmp/live_help.txt; echo \"DIFF_EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "ed09560b1a2b830031336c9cf69c5eb704f774cc454fe3e35026057ba6ab193d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn \"node_exporter metrics\" --include=*.py . | head -20; echo \"---\"; grep -rn \"export failed\" --include=*.py . | head -20",
+          "exit_code": 0,
+          "output_sha": "e4aff8f8a5b2325b21dbc25491f7b7912f42f67aa4326181bfab8d0f35ecc4ef"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && bash scripts/check-test-count.sh; echo \"CHECK_EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "548dcd054e12fc18fbc23e6d7f0d59ea5f1be932fb3dc028299b7a923a848122"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n 900,940p lore/__main__.py",
+          "exit_code": 0,
+          "output_sha": "89d4a78e875080e33455884372db1e847beaccc00c76284aee17035446691be6"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -x -q 2>&1 | tail -8; echo \"PYTEST_EXIT=${PIPESTATUS[0]}\"",
+          "exit_code": 2,
+          "output_sha": "41f134966be26129b5e44d5e7dece7024284e58ef9df13640d71f4c8df546e66"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -x -q > /tmp/pytest_out.txt 2>&1; echo \"PYTEST_EXIT=$?\"; tail -3 /tmp/pytest_out.txt",
+          "exit_code": 0,
+          "output_sha": "dd035fc9119aaee73e552e8573caed807d95eaac4d6a7760a8e0641a9bb688c4"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn \"INSTALL\" tests/*.py | head -20; echo \"---\"; ls tests | grep -i -E \"install|help|doc\"",
+          "exit_code": 0,
+          "output_sha": "b30f3247b6fea7865239044e4000622fc085a1abe9f1a30255b001082e87956a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn \"usage: lore\" tests/ scripts/ | head -20; echo \"---\"; grep -rn \"node_exporter metrics\\|export failed\" tests/ scripts/ docs/ README.md | head -20",
+          "exit_code": 0,
+          "output_sha": "fc091d8cdfa1f52c9de9dc93254c6bee30df15dd39bb4f911aad1787062bc5e7"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -m lore gate --help 2>&1 | head -20; echo \"GATE_HELP_EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "f4ef97402d1f680d1bc392c5a0be2a0717e50628479cb354731026ea90eec2e6"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: All four sub-claims verified.\\n1) Live help vs pasted block: extracted the bare ``` fence after \\\"uv run python -m lore --help\\\" in docs/INSTALL.md (lines 121-152) and diffed against `uv run python -m lore --help` output -> `diff -u /tmp/pasted_help.txt /tmp/live_help.txt` produced NO output, DIFF_EXIT=0 (zero differences). live_exit=0.\\n2) Gate entry phrases present: docs/INSTALL.md:134-135 contains \\\"node_exporter metrics; exit 0 = allowed, 1 = denied or / export failed\\\". Source of truth lore/__main__.py:920-924 gate_p help string matches verbatim; `uv run python -m lore gate --help` exits 0 and shows the export description.\\n3) `bash scripts/check-test-count.sh` -> \\\"PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs\\\", CHECK_EXIT=0.\\n4) `uv run pytest -x -q` -> \\\"588 passed in 6.13s\\\", PYTEST_EXIT=0.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "f9113a76d3ca14f118f15c58c59e413a70068d0b7a7c1a09465719635fa246a7"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git diff --stat; echo \"---\"; git diff docs/INSTALL.md",
+          "exit_code": 0,
+          "output_sha": "dbb5cc73448147735073e866b05f02e8afde5a27f9328a59c568c4e9d5d6d19d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git log --oneline -3; echo \"---\"; git show --stat HEAD | head -20; echo \"---\"; git show HEAD -- docs/INSTALL.md | head -40",
+          "exit_code": 0,
+          "output_sha": "0c4f58e95a9311017f5635dfaabada265f4f45c026e53757bc813080d750f5ef"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 821e5b1 -- docs/INSTALL.md",
+          "exit_code": 0,
+          "output_sha": "39e676d10801e9cd213fc969bd888823d600a0628104bb6cbc6bef9116a2b42f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -n \"def _cmd_gate\" -A 60 lore/__main__.py | grep -n -E \"export|return|allowed|textfile\" | head -30",
+          "exit_code": 0,
+          "output_sha": "69f60941ce99fdaacfc5e3c9295fbd18b58bc96ca4d74764d6b86a04e46897f0"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Derived criteria considered:\\n- Reachability of the pasted block: the block is the literal output of the documented command `uv run python -m lore --help`; verified by diff (DIFF_EXIT=0). No separate entrypoint needed \\u2014 the doc IS the artifact.\\n- Accuracy of the new gate phrase (not just presence): lore/__main__.py:421-425 `_cmd_gate` calls export_gate_verdict(verdict.allowed), returns 1 on export exception, and `return 0 if verdict.allowed else 1` \\u2014 so \\\"exports node_exporter metrics; exit 0 = allowed, 1 = denied or export failed\\\" is truthful.\\n- Commit 821e5b1 diff is exactly the 3-line paste refresh, no unrelated edits.\\nNo additional derived criteria needed beyond the given one; the change is a single doc paste refresh and the given criterion already covers diff-zero, phrase presence, and both verification commands.\", \"key\": \"derived_notes\"}",
+          "exit_code": 0,
+          "output_sha": "8b11b6b3d1c3875833ae893be439f4802a409811b68880c9583c22632824c3cd"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "first-parent-merge",
+    "diff_bytes": 893,
+    "prompt_bytes": 14823
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "low",
+        "file": ".coding-hermes/board/tasks.jsonl",
+        "line": 0,
+        "detection": "row marked status=complete with ci_result=SKIP while the row's own acceptance criteria require gates to pass and the worker_summary admits hosted CI was never queried",
+        "detail": "DOC-13 and DOC-5-R2-R2 are flipped to status=complete with ci_result=\"SKIP\" and foreman_note stating \"Exact-head hosted CI not yet queried after final merge; CI marked SKIP, not green\", so the close records an unverified CI state rather than a green one.",
+        "category": "unknown",
+        "fingerprint": "5d544c0b714072cd84a7a72ee27d0032e8e57891f6fdc861940a7b12cab95f98",
+        "state": "ACTIVE",
+        "echo": "[low][unknown] .coding-hermes/board/tasks.jsonl:0 \u2014 row marked status=complete with ci_result=SKIP while the row's own acceptance criteria require gates to pass and the worker_summary admits hosted CI was never queried\nDOC-13 and DOC-5-R2-R2 are flipped to status=complete with ci_result=\"SKIP\" and foreman_note stating \"Exact-head hosted CI not yet queried after final merge; CI marked SKIP, not green\", so the close records an unverified CI state rather than a green one."
+      },
+      {
+        "severity": "low",
+        "file": ".coding-hermes/board/tasks.jsonl",
+        "line": 0,
+        "detection": "completed_at precedes updated_at and the event timestamp by ~31 minutes with no explanation, and both rows share the identical completed_at value",
+        "detail": "Both rows carry completed_at \"2026-11-28T18:00:00Z\" while updated_at and the appended task_completed events are stamped 2026-11-28T18:31:41Z, and the two rows share the same commit_hash 057ca1fd, so the close timestamps are not derived from the actual close moment.",
+        "category": "unknown",
+        "fingerprint": "b2f17e559bc6670013ce41bb1e90d083d81171611841cb9a770ec3588885bbb3",
+        "state": "ACTIVE",
+        "echo": "[low][unknown] .coding-hermes/board/tasks.jsonl:0 \u2014 completed_at precedes updated_at and the event timestamp by ~31 minutes with no explanation, and both rows share the identical completed_at value\nBoth rows carry completed_at \"2026-11-28T18:00:00Z\" while updated_at and the appended task_completed events are stamped 2026-11-28T18:31:41Z, and the two rows share the same commit_hash 057ca1fd, so the close timestamps are not derived from the actual close moment."
+      }
+    ],
+    "summary": "The diff is a board-only close of two doc rows; the only evidenced issues are that both rows are marked complete with ci_result=SKIP (CI never confirmed green) and that completed_at is a round placeholder inconsistent with the event timestamps.",
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "low",
+          "file": ".coding-hermes/board/tasks.jsonl",
+          "line": 0,
+          "detection": "row marked status=complete with ci_result=SKIP while the row's own acceptance criteria require gates to pass and the worker_summary admits hosted CI was never queried",
+          "detail": "DOC-13 and DOC-5-R2-R2 are flipped to status=complete with ci_result=\"SKIP\" and foreman_note stating \"Exact-head hosted CI not yet queried after final merge; CI marked SKIP, not green\", so the close records an unverified CI state rather than a green one.",
+          "category": "unknown",
+          "fingerprint": "5d544c0b714072cd84a7a72ee27d0032e8e57891f6fdc861940a7b12cab95f98",
+          "state": "ACTIVE",
+          "echo": "[low][unknown] .coding-hermes/board/tasks.jsonl:0 \u2014 row marked status=complete with ci_result=SKIP while the row's own acceptance criteria require gates to pass and the worker_summary admits hosted CI was never queried\nDOC-13 and DOC-5-R2-R2 are flipped to status=complete with ci_result=\"SKIP\" and foreman_note stating \"Exact-head hosted CI not yet queried after final merge; CI marked SKIP, not green\", so the close records an unverified CI state rather than a green one."
+        },
+        {
+          "severity": "low",
+          "file": ".coding-hermes/board/tasks.jsonl",
+          "line": 0,
+          "detection": "completed_at precedes updated_at and the event timestamp by ~31 minutes with no explanation, and both rows share the identical completed_at value",
+          "detail": "Both rows carry completed_at \"2026-11-28T18:00:00Z\" while updated_at and the appended task_completed events are stamped 2026-11-28T18:31:41Z, and the two rows share the same commit_hash 057ca1fd, so the close timestamps are not derived from the actual close moment.",
+          "category": "unknown",
+          "fingerprint": "b2f17e559bc6670013ce41bb1e90d083d81171611841cb9a770ec3588885bbb3",
+          "state": "ACTIVE",
+          "echo": "[low][unknown] .coding-hermes/board/tasks.jsonl:0 \u2014 completed_at precedes updated_at and the event timestamp by ~31 minutes with no explanation, and both rows share the identical completed_at value\nBoth rows carry completed_at \"2026-11-28T18:00:00Z\" while updated_at and the appended task_completed events are stamped 2026-11-28T18:31:41Z, and the two rows share the same commit_hash 057ca1fd, so the close timestamps are not derived from the actual close moment."
+        }
+      ],
+      "carried": []
+    }
+  },
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: uv run python -m lore --help diffed against the pasted block in docs/INSTALL.md shows zero differences; the gate entry includes exports node_exporter metrics and exit 0 = allowed, 1 = denied or export failed; bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0. FAILIF: the live help and pasted block differ, either required gate phrase is absent, or a verification command exits nonzero.: All four sub-claims verified with command output. (1) Zero differences: extracted the bare fence after `uv run python -m lore --help` in docs/INSTALL.md (lines 121-152) and ran `diff -u /tmp/pasted_help.txt /tmp/live_help.txt` against live `uv run python -m lore --help` output \u2014 diff printed nothing, DIFF_EXIT=0; live_exit=0. (2) Gate phrases present at docs/INSTALL.md:134-135 ('node_exporter metrics; exit 0 = allowed, 1 = denied or / export failed'), matching the source of truth verbatim at lore/__main__.py:920-924; `uv run python -m lore gate --help` exits 0 and shows the export description. (3) `bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs', CHECK_EXIT=0. (4) `uv run pytest -x -q` -> '588 passed in 6.13s', PYTEST_EXIT=0. Commit 821e5b1 ('docs: refresh INSTALL parent help paste. Addresses DOC-5-R2-R2') contains exactly the 3-line paste refresh with no unrelated edits.\nThe INSTALL.md parent help paste now matches live `uv run python -m lore --help` byte-for-byte (diff exit 0), both required gate phrases are present and truthful per lore/__main__.py:421-425, and check-test-count.sh and pytest -x -q both exit 0. [uncovered failure paths: failure mode 0 (The pasted --help block can silently drift from live argparse output again, since no test asserts the INSTALL.md paste equals `python -m lore --help`): detected_by is empty \u2014 uncovered failure path]\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-11-28T18:33:23.684533",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-11-28T18:33:23.710626+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 440,
+        "truncated": false,
+        "source": "git show 057ca1fd541b"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 55631,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "DOC-5-R2-R2"
+  }
+}
