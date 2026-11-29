@@ -466,7 +466,8 @@ does not:
 - `lore audit [--format table|json|md]` — the PRD US-3 coverage + freshness
   matrix: per registry class, runbook-compiled, check count, real-command count
   (vs the honest `no data` sentinel), and freshness. Freshness is honest:
-  `last_validated` is never auto-populated in v0.1 — no code path writes it
+  `last_validated` is never auto-populated (unchanged since v0.1) — no code path
+  writes it
   (a lint run is not operator attestation; operator attestation is planned,
   not implemented) — so every runbook says `no data` until a human attests.
   Never a fabricated date. Today's freshness signal is the lint itself:
