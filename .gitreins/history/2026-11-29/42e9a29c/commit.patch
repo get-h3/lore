@@ -1,0 +1,13 @@
+commit 0ab9b176f0478d1437fe75ba51453a7ea9778df0
+Merge: e95dd1f 9a04f1a
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Sat Nov 28 20:22:51 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Sat Nov 28 20:22:51 2026 -0500
+
+    merge DOC-15 board evidence citations
+
+ .coding-hermes/board/events.jsonl |  1 +
+ .coding-hermes/board/tasks.jsonl  | 30 +++++++++++++++---------------
+ 2 files changed, 16 insertions(+), 15 deletions(-)
+

@@ -1,0 +1,321 @@
+{
+  "task_id": "DOC-15",
+  "task_title": "Board evidence citation corrections",
+  "task_criteria": [
+    "FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174. PROOF: python3 -c \"import json, pathlib; ids={\\\"LORE-046\\\",\\\"LORE-047\\\",\\\"SUP-DEPS-LORE-20261006\\\",\\\"SUP-DEPS-20261013-LORE\\\",\\\"LORE-20261008\\\",\\\"LORE-055\\\",\\\"LORE-056\\\",\\\"LORE-062\\\",\\\"LORE-063\\\",\\\"README-3\\\",\\\"README-5\\\",\\\"LORE-060-R2\\\",\\\"README-9\\\",\\\"DOC-7\\\",\\\"LORE-070\\\",\\\"DOC-8\\\",\\\"PERF-3\\\",\\\"README-11-R2\\\",\\\"DOC-5-R2\\\",\\\"DOC-9\\\",\\\"QA-LORE-4-SUP-1\\\"}; rows={}; [rows.__setitem__(x[\\\"id\\\"],x) for x in map(json.loads,pathlib.Path(\\\".coding-hermes/board/tasks.jsonl\\\").read_text().splitlines()) if x.get(\\\"id\\\") in ids]; assert len(rows)==21 and all(i in rows and i in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") and (\\\"none:\\\" in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") or any(pathlib.Path(p).is_file() for p in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\").split() if not p.startswith(\\\"http\\\"))) for i in ids); events=pathlib.Path(\\\".coding-hermes/board/events.jsonl\\\").read_text(); assert \\\"170\\\" in events and \\\"171\\\" in events and \\\"174\\\" in events\""
+  ],
+  "passed": false,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "0ab9b176f0478d1437fe75ba51453a7ea9778df0",
+  "pass_class": "degraded",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "7d85f15962bc03b409d2ce89568c596bba543db29e0812c1bf33cde4050707f7",
+  "working_tree_dirty_path_count": 14,
+  "items": [
+    {
+      "criterion": "FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174.",
+      "status": "FAIL",
+      "detail": "Criterion's PROOF command run verbatim from repo root: exit_code=1, AssertionError. Decomposition: all 21 rows exist in .coding-hermes/board/tasks.jsonl and every foreman_note contains its row id (conjunct 1 ok); events 170/171/174 exist as real event rows (qa_recurrence, QA-LORE-2/QA-LORE-3) and are cited in new audit event 502 events_reviewed=[170,171,174] (conjunct 3 ok). Failing conjunct 2: 5 complete rows have neither a 'none:' substring nor any whitespace-separated token resolving via pathlib.Path(p).is_file(): LORE-046 (note cites 'test=tests/test_lore046_match_output.py evidence=gitreins-verdict-c3bf13c9' \u2014 key=value tokens never resolve), LORE-055, LORE-056, LORE-062, LORE-20261008. Identical failure against committed state (git show HEAD:.coding-hermes/board/tasks.jsonl \u2192 committed BAD rows: same 5). Root cause: audit event 502 in commit 9a04f1a (merged 0ab9b17) lists rows_already_resolvable=['LORE-046','LORE-20261008','LORE-055','LORE-056','LORE-062','README-3'] and only edited rows_corrected (15 rows); that exemption was wrong for 5 of the 6 rows (only README-3 actually resolves), leaving 15/21 rows compliant instead of 21/21."
+    }
+  ],
+  "merge_recommendation": "needs_review",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n8:24PM INF scanned ~5971752 bytes (5.97 MB) in 2.72s\n8:24PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 360 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.7\ncollected 588 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  7%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 15%]\ntests/test_compiler.py .............................                     [ 20%]\ntests/test_consult.py ....................                               [ 23%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 26%]\ntests/test_evidence.py ......................                            [ 30%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 35%]\ntests/test_lore017_gateway_guard.py ........                             [ 36%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 38%]\ntests/test_lore030_ux_guard.py ....                                      [ 39%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 41%]\ntests/test_lore041_collision_canonical.py ...........                    [ 43%]\ntests/test_lore043_short_text_threshold.py ....................          [ 46%]\ntests/test_lore045_validate_history.py ....................              [ 50%]\ntests/test_lore046_match_output.py ...........                           [ 52%]\ntests/test_lore049_finding_list_guard_failure.py ..........              [ 53%]\n\n\u2026 [800 chars omitted \u2014 10 line(s)] \u2026\ntests/test_lore061_env_absent_rendering.py .......                       [ 66%]\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 73%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 75%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 79%]\ntests/test_prom_export.py .......                                        [ 80%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 80%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 82%]\ntests/test_review002_recall.py ........                                  [ 83%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 588 passed in 6.15s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": false,
+      "any_failed": true,
+      "summary": "INCOMPLETE\n  \u2717 FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174.: Criterion's PROOF command run verbatim from repo root: exit_code=1, AssertionError. Decomposition: all 21 rows exist in .coding-hermes/board/tasks.jsonl and every foreman_note contains its row id (conjunct 1 ok); events 170/171/174 exist as real event rows (qa_recurrence, QA-LORE-2/QA-LORE-3) and are cited in new audit event 502 events_reviewed=[170,171,174] (conjunct 3 ok). Failing conjunct 2: 5 complete rows have neither a 'none:' substring nor any whitespace-separated token resolving via pathlib.Path(p).is_file(): LORE-046 (note cites 'test=tests/test_lore046_match_output.py evidence=gitreins-verdict-c3bf13c9' \u2014 key=value tokens never resolve), LORE-055, LORE-056, LORE-062, LORE-20261008. Identical failure against committed state (git show HEAD:.coding-hermes/board/tasks.jsonl \u2192 committed BAD rows: same 5). Root cause: audit event 502 in commit 9a04f1a (merged 0ab9b17) lists rows_already_resolvable=['LORE-046','LORE-20261008','LORE-055','LORE-056','LORE-062','README-3'] and only edited rows_corrected (15 rows); that exemption was wrong for 5 of the 6 rows (only README-3 actually resolves), leaving 15/21 rows compliant instead of 21/21.\n  \u2717 Coverage FAILED \u2014 ungraded: FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174. PROOF: python3 -c \"import json, pathlib; ids={\\\"LORE-046\\\",\\\"LORE-047\\\",\\\"SUP-DEPS-LORE-20261006\\\",\\\"SUP-DEPS-20261013-LORE\\\",\\\"LORE-20261008\\\",\\\"LORE-055\\\",\\\"LORE-056\\\",\\\"LORE-062\\\",\\\"LORE-063\\\",\\\"README-3\\\",\\\"README-5\\\",\\\"LORE-060-R2\\\",\\\"README-9\\\",\\\"DOC-7\\\",\\\"LORE-070\\\",\\\"DOC-8\\\",\\\"PERF-3\\\",\\\"README-11-R2\\\",\\\"DOC-5-R2\\\",\\\"DOC-9\\\",\\\"QA-LORE-4-SUP-1\\\"}; rows={}; [rows.__setitem__(x[\\\"id\\\"],x) for x in map(json.loads,pathlib.Path(\\\".coding-hermes/board/tasks.jsonl\\\").read_text().splitlines()) if x.get(\\\"id\\\") in ids]; assert len(rows)==21 and all(i in rows and i in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") and (\\\"none:\\\" in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") or any(pathlib.Path(p).is_file() for p in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\").split() if not p.startswith(\\\"http\\\"))) for i in ids); events=pathlib.Path(\\\".coding-hermes/board/events.jsonl\\\").read_text(); assert \\\"170\\\" in events and \\\"171\\\" in events and \\\"174\\\" in events\"\nThe DOC-15 commit added resolvable citations to only 15 of the 21 named rows \u2014 audit event 502 wrongly exempted LORE-046, LORE-055, LORE-056, LORE-062 and LORE-20261008 as 'already resolvable' when their key=value citations resolve under no path check \u2014 so the criterion's own proof command exits 1 with AssertionError despite the 588-test suite passing (uv run pytest: 588 passed in 5.69s).",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": false,
+          "output": "INCOMPLETE\n  \u2717 FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174.: Criterion's PROOF command run verbatim from repo root: exit_code=1, AssertionError. Decomposition: all 21 rows exist in .coding-hermes/board/tasks.jsonl and every foreman_note contains its row id (conjunct 1 ok); events 170/171/174 exist as real event rows (qa_recurrence, QA-LORE-2/QA-LORE-3) and are cited in new audit event 502 events_reviewed=[170,171,174] (conjunct 3 ok). Failing conjunct 2: 5 complete rows have neither a 'none:' substring nor any whitespace-separated token resolving via pathlib.Path(p).is_file(): LORE-046 (note cites 'test=tests/test_lore046_match_output.py evidence=gitreins-verdict-c3bf13c9' \u2014 key=value tokens never resolve), LORE-055, LORE-056, LORE-062, LORE-20261008. Identical failure against committed state (git show HEAD:.coding-hermes/board/tasks.jsonl \u2192 committed BAD rows: same 5). Root cause: audit event 502 in commit 9a04f1a (merged 0ab9b17) lists rows_already_resolvable=['LORE-046','LORE-20261008','LORE-055','LORE-056','LORE-062','README-3'] and only edited rows_corrected (15 rows); that exemption was wrong for 5 of the 6 rows (only README-3 actually resolves), leaving 15/21 rows compliant instead of 21/21.\n  \u2717 Coverage FAILED \u2014 ungraded: FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174. PROOF: python3 -c \"import json, pathlib; ids={\\\"LORE-046\\\",\\\"LORE-047\\\",\\\"SUP-DEPS-LORE-20261006\\\",\\\"SUP-DEPS-20261013-LORE\\\",\\\"LORE-20261008\\\",\\\"LORE-055\\\",\\\"LORE-056\\\",\\\"LORE-062\\\",\\\"LORE-063\\\",\\\"README-3\\\",\\\"README-5\\\",\\\"LORE-060-R2\\\",\\\"README-9\\\",\\\"DOC-7\\\",\\\"LORE-070\\\",\\\"DOC-8\\\",\\\"PERF-3\\\",\\\"README-11-R2\\\",\\\"DOC-5-R2\\\",\\\"DOC-9\\\",\\\"QA-LORE-4-SUP-1\\\"}; rows={}; [rows.__setitem__(x[\\\"id\\\"],x) for x in map(json.loads,pathlib.Path(\\\".coding-hermes/board/tasks.jsonl\\\").read_text().splitlines()) if x.get(\\\"id\\\") in ids]; assert len(rows)==21 and all(i in rows and i in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") and (\\\"none:\\\" in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") or any(pathlib.Path(p).is_file() for p in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\").split() if not p.startswith(\\\"http\\\"))) for i in ids); events=pathlib.Path(\\\".coding-hermes/board/events.jsonl\\\").read_text(); assert \\\"170\\\" in events and \\\"171\\\" in events and \\\"174\\\" in events\"\nThe DOC-15 commit added resolvable citations to only 15 of the 21 named rows \u2014 audit event 502 wrongly exempted LORE-046, LORE-055, LORE-056, LORE-062 and LORE-20261008 as 'already resolvable' when their key=value citations resolve under no path check \u2014 so the criterion's own proof command exits 1 with AssertionError despite the 588-test suite passing (uv run pytest: 588 passed in 5.69s).",
+          "error": "",
+          "data": {
+            "verdict": "INCOMPLETE",
+            "items": [
+              {
+                "criterion": "FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174.",
+                "status": "FAIL",
+                "detail": "Criterion's PROOF command run verbatim from repo root: exit_code=1, AssertionError. Decomposition: all 21 rows exist in .coding-hermes/board/tasks.jsonl and every foreman_note contains its row id (conjunct 1 ok); events 170/171/174 exist as real event rows (qa_recurrence, QA-LORE-2/QA-LORE-3) and are cited in new audit event 502 events_reviewed=[170,171,174] (conjunct 3 ok). Failing conjunct 2: 5 complete rows have neither a 'none:' substring nor any whitespace-separated token resolving via pathlib.Path(p).is_file(): LORE-046 (note cites 'test=tests/test_lore046_match_output.py evidence=gitreins-verdict-c3bf13c9' \u2014 key=value tokens never resolve), LORE-055, LORE-056, LORE-062, LORE-20261008. Identical failure against committed state (git show HEAD:.coding-hermes/board/tasks.jsonl \u2192 committed BAD rows: same 5). Root cause: audit event 502 in commit 9a04f1a (merged 0ab9b17) lists rows_already_resolvable=['LORE-046','LORE-20261008','LORE-055','LORE-056','LORE-062','README-3'] and only edited rows_corrected (15 rows); that exemption was wrong for 5 of the 6 rows (only README-3 actually resolves), leaving 15/21 rows compliant instead of 21/21."
+              }
+            ],
+            "summary": "The DOC-15 commit added resolvable citations to only 15 of the 21 named rows \u2014 audit event 502 wrongly exempted LORE-046, LORE-055, LORE-056, LORE-062 and LORE-20261008 as 'already resolvable' when their key=value citations resolve under no path check \u2014 so the criterion's own proof command exits 1 with AssertionError despite the 588-test suite passing (uv run pytest: 588 passed in 5.69s).",
+            "ungraded_criteria": [
+              "FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174. PROOF: python3 -c \"import json, pathlib; ids={\\\"LORE-046\\\",\\\"LORE-047\\\",\\\"SUP-DEPS-LORE-20261006\\\",\\\"SUP-DEPS-20261013-LORE\\\",\\\"LORE-20261008\\\",\\\"LORE-055\\\",\\\"LORE-056\\\",\\\"LORE-062\\\",\\\"LORE-063\\\",\\\"README-3\\\",\\\"README-5\\\",\\\"LORE-060-R2\\\",\\\"README-9\\\",\\\"DOC-7\\\",\\\"LORE-070\\\",\\\"DOC-8\\\",\\\"PERF-3\\\",\\\"README-11-R2\\\",\\\"DOC-5-R2\\\",\\\"DOC-9\\\",\\\"QA-LORE-4-SUP-1\\\"}; rows={}; [rows.__setitem__(x[\\\"id\\\"],x) for x in map(json.loads,pathlib.Path(\\\".coding-hermes/board/tasks.jsonl\\\").read_text().splitlines()) if x.get(\\\"id\\\") in ids]; assert len(rows)==21 and all(i in rows and i in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") and (\\\"none:\\\" in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") or any(pathlib.Path(p).is_file() for p in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\").split() if not p.startswith(\\\"http\\\"))) for i in ids); events=pathlib.Path(\\\".coding-hermes/board/events.jsonl\\\").read_text(); assert \\\"170\\\" in events and \\\"171\\\" in events and \\\"174\\\" in events\""
+            ],
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6910
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "ungraded_criteria": [
+        "FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174. PROOF: python3 -c \"import json, pathlib; ids={\\\"LORE-046\\\",\\\"LORE-047\\\",\\\"SUP-DEPS-LORE-20261006\\\",\\\"SUP-DEPS-20261013-LORE\\\",\\\"LORE-20261008\\\",\\\"LORE-055\\\",\\\"LORE-056\\\",\\\"LORE-062\\\",\\\"LORE-063\\\",\\\"README-3\\\",\\\"README-5\\\",\\\"LORE-060-R2\\\",\\\"README-9\\\",\\\"DOC-7\\\",\\\"LORE-070\\\",\\\"DOC-8\\\",\\\"PERF-3\\\",\\\"README-11-R2\\\",\\\"DOC-5-R2\\\",\\\"DOC-9\\\",\\\"QA-LORE-4-SUP-1\\\"}; rows={}; [rows.__setitem__(x[\\\"id\\\"],x) for x in map(json.loads,pathlib.Path(\\\".coding-hermes/board/tasks.jsonl\\\").read_text().splitlines()) if x.get(\\\"id\\\") in ids]; assert len(rows)==21 and all(i in rows and i in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") and (\\\"none:\\\" in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") or any(pathlib.Path(p).is_file() for p in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\").split() if not p.startswith(\\\"http\\\"))) for i in ids); events=pathlib.Path(\\\".coding-hermes/board/events.jsonl\\\").read_text(); assert \\\"170\\\" in events and \\\"171\\\" in events and \\\"174\\\" in events\""
+      ],
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6910
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"DOC-15\"}",
+          "exit_code": 0,
+          "output_sha": "28c6fe99395c5382ffafe6fd2bfec1b40bfa14d377e99ad2dd9a105e36627985"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"DOC-15 board evidence citation corrections. Single criterion (index 0): FAILIF any of the 21 named rows lacks id-bearing foreman_note with resolvable repo-relative path or 'none:' reason; audit event must include ids 170, 171, 174. Proof is an inline python3 assertion. Plan: 1) read .coding-hermes/board/tasks.jsonl & events.jsonl, 2) run the exact proof command, 3) read diff to understand what changed, 4) check .gitreins/config.yaml for test_command, run tests fresh.\", \"key\": \"checked\"}",
+          "exit_code": 0,
+          "output_sha": "608fa36d7ae7c2ba3ce7647bb78f997a1d1fc7ccefc382a4b03046c2fcc742de"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 -c \"import json, pathlib; ids={\\\"LORE-046\\\",\\\"LORE-047\\\",\\\"SUP-DEPS-LORE-20261006\\\",\\\"SUP-DEPS-20261013-LORE\\\",\\\"LORE-20261008\\\",\\\"LORE-055\\\",\\\"LORE-056\\\",\\\"LORE-062\\\",\\\"LORE-063\\\",\\\"README-3\\\",\\\"README-5\\\",\\\"LORE-060-R2\\\",\\\"README-9\\\",\\\"DOC-7\\\",\\\"LORE-070\\\",\\\"DOC-8\\\",\\\"PERF-3\\\",\\\"README-11-R2\\\",\\\"DOC-5-R2\\\",\\\"DOC-9\\\",\\\"QA-LORE-4-SUP-1\\\"}; rows={}; [rows.__setitem__(x[\\\"id\\\"],x) for x in map(json.loads,pathlib.Path(\\\".coding-hermes/board/tasks.jsonl\\\").read_text().splitlines()) if x.get(\\\"id\\\") in ids]; assert len(rows)==21 and all(i in rows and i in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") and (\\\"none:\\\" in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") or any(pathlib.Path(p).is_file() for p in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\").split() if not p.startswith(\\\"http\\\"))) for i in ids); events=pathlib.Path(\\\".coding-hermes/board/events.jsonl\\\").read_text(); assert \\\"170\\\" in events and \\\"171\\\" in events and \\\"174\\\" in events\"; echo \"PROOF_EXIT_CODE=$?\"",
+          "exit_code": 0,
+          "output_sha": "2796a7a71aa925812810f143c9cd824421f4184039919e2f4015b66b08cbbee5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && cat .gitreins/config.yaml 2>/dev/null | head -40",
+          "exit_code": 0,
+          "output_sha": "ace5230ff617f7db84c8d8087b795866bf067e1f8d9072c7e6fd55c9b2ddc45a"
+        },
+        {
+          "tool": "read_diff",
+          "command": "read_diff {}",
+          "exit_code": 0,
+          "output_sha": "9091bee05364fd848dc108626d94d8e93c13d6bdbb222e623be2ce6bc8ed135c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 - <<'EOF'\nimport json, pathlib\nids={\"LORE-046\",\"LORE-047\",\"SUP-DEPS-LORE-20261006\",\"SUP-DEPS-20261013-LORE\",\"LORE-20261008\",\"LORE-055\",\"LORE-056\",\"LORE-062\",\"LORE-063\",\"README-3\",\"README-5\",\"LORE-060-R2\",\"README-9\",\"DOC-7\",\"LORE-070\",\"DOC-8\",\"PERF-3\",\"README-11-R2\",\"DOC-5-R2\",\"DOC-9\",\"QA-LORE-4-SUP-1\"}\nrows={}\nfor x in map(json.loads,pathlib.Path(\".coding-hermes/board/tasks.jsonl\").read_text().splitlines()):\n    if x.get(\"id\") in ids:\n        rows[x[\"id\"]]=x\nprint(\"n_rows_found:\", len(rows))\nmissing=ids-set(rows)\nprint(\"missing_ids:\", sorted(missing))\nfor i in sorted(rows):\n    fn = rows[i].get(\"foreman_note\") or \"\"\n    has_id = i in fn\n    has_none = \"none:\" in fn\n    paths = [p for p in fn.split() if not p.startswith(\"http\")]\n    resolvable = [p for p in paths if pathlib.Path(p).is_file()]\n    ok = has_id and (has_none or bool(resolvable))\n    if not ok:\n        print(\"BAD ROW:\", i, \"| has_id:\", has_id, \"| has_none:\", has_none, \"| paths:\", paths[:6])\n        print(\"   foreman_note:\", repr(fn))\nevents=pathlib.Path(\".coding-hermes/board/events.jsonl\").read_text()\nfor e in (\"170\",\"171\",\"174\"):\n    print(\"events contains\", e, \":\", e in events)\nEOF\necho \"DEBUG_EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "b64138d6c45c2b9385e34cfd93a32ab372a15104ccd58e80f0e62b356e856ab5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git status --short && echo \"---LOG---\" && git log --oneline -3 && echo \"---COMMIT DIFF STAT---\" && git show --stat HEAD | head -20",
+          "exit_code": 0,
+          "output_sha": "e6ab17c7923ebe9db667a6473149f21c882e53dc65fbff3fbb82487cb23bc56f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show HEAD:.coding-hermes/board/tasks.jsonl | python3 -c \"\nimport json, sys, pathlib\nids={'LORE-046','LORE-047','SUP-DEPS-LORE-20261006','SUP-DEPS-20261013-LORE','LORE-20261008','LORE-055','LORE-056','LORE-062','LORE-063','README-3','README-5','LORE-060-R2','README-9','DOC-7','LORE-070','DOC-8','PERF-3','README-11-R2','DOC-5-R2','DOC-9','QA-LORE-4-SUP-1'}\nrows={}\nfor x in map(json.loads,sys.stdin.read().splitlines()):\n    if x.get('id') in ids: rows[x['id']]=x\nprint('committed rows:', len(rows))\nbad=[]\nfor i in ids:\n    fn = rows.get(i,{}).get('foreman_note') or ''\n    has_id = i in fn\n    has_none = 'none:' in fn\n    resolvable = any(pathlib.Path(p).is_file() for p in fn.split() if not p.startswith('http'))\n    if not (has_id and (has_none or resolvable)):\n        bad.append((i, has_id, has_none, resolvable))\nprint('committed BAD rows:', bad)\nev = pathlib.Path('.coding-hermes/board/events.jsonl').read_text()\nprint('events 170/171/174 present:', all(e in ev for e in ('170','171','174')))\n\"",
+          "exit_code": 0,
+          "output_sha": "6b1683ea673c897f947cee86ea43cb0885d8cfb4abe8fd43db22f39d5b8cde70"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git diff -- .coding-hermes/board/ | head -30 && echo \"---UNSTAGED EVENTS TAIL---\" && tail -1 .coding-hermes/board/events.jsonl | cut -c1-400",
+          "exit_code": 0,
+          "output_sha": "9799ad35df5add0750fe611631a3f27799d034df3de0bef97e0b61359d99b1e0"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 9a04f1a:.coding-hermes/board/events.jsonl | tail -1 | cut -c1-700 && echo \"---EVENTS 170/171/174---\" && python3 -c \"\nimport json, pathlib\nlines = pathlib.Path('.coding-hermes/board/events.jsonl').read_text().splitlines()\nfor ln in lines:\n    if '\\\"170\\\"' in ln or '\\\"171\\\"' in ln or '\\\"174\\\"' in ln:\n        print(ln[:500]); print('---')\n\" | head -20",
+          "exit_code": 0,
+          "output_sha": "ad8bdf2f044bbb8269288c050e04578b07b9223f625aa37a8421e127f8c64b44"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 -c \"\nimport json, pathlib\nids=['LORE-047','DOC-9','PERF-3']\nfor x in map(json.loads,pathlib.Path('.coding-hermes/board/tasks.jsonl').read_text().splitlines()):\n    if x.get('id') in ids:\n        print(x['id'], '=>', repr(x.get('foreman_note'))[:400]); print()\n\"",
+          "exit_code": 0,
+          "output_sha": "3b992384b6abd466b11f29e5d684454d42290f002ea6d77ce4c7b0ef0d351831"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 -c \"\nimport json, pathlib\nlines = pathlib.Path('.coding-hermes/board/events.jsonl').read_text().splitlines()\nfound = {}\nfor ln in lines:\n    try: x = json.loads(ln)\n    except Exception: continue\n    if x.get('id') in (170, 171, 174):\n        found[x['id']] = (x.get('event_type'), x.get('task_id'), str(x.get('detail'))[:120])\nprint('real event rows 170/171/174:', found)\nprint('total event rows:', len(lines))\n\"",
+          "exit_code": 0,
+          "output_sha": "bbef38337a0d92cc6ce7d6bd6b3fada33d34b2c0a5ea67cbf8d175d2e87e21a9"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 9a04f1a:.coding-hermes/board/events.jsonl | tail -1 | python3 -c \"\nimport json, sys\nx = json.loads(sys.stdin.read())\nprint('id:', x['id'], 'type:', x['event_type'], 'task:', x.get('task_id'))\nd = x['detail'] if isinstance(x['detail'], dict) else json.loads(x['detail'])\nfor k, v in d.items():\n    if k == 'rows_corrected': print('rows_corrected:', len(v), v)\n    elif k == 'rows_already_resolvable': print('rows_already_resolvable:', len(v), v)\n    else: print(k, ':', str(v)[:200])\n\"",
+          "exit_code": 0,
+          "output_sha": "da66471fd3b909581f91fdae569505f7a1562a5906c9b2ae33066b09e1e81232"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git diff 9a04f1a~1 9a04f1a -- .coding-hermes/board/tasks.jsonl | grep -E '^[-+]' | grep -vE '^[-+]{3}' | head -8 | cut -c1-260 && echo \"===FIELDS CHANGED===\" && git diff 9a04f1a~1 9a04f1a -- .coding-hermes/board/tasks.jsonl | python3 -c \"\nimport sys, json\nrem_keys=set(); add_keys=set()\nfor ln in sys.stdin:\n    if ln.startswith(('+','-' )) and not ln.startswith(('+++','---')):\n        try: keys = set(json.loads(ln[1:]).keys())\n        except Exception: continue\n        (add_keys if ln[0]=='+' else rem_keys).update(keys)\nprint('keys removed:', rem_keys - add_keys if rem_keys-add_keys else 'none (all same keys)')\nprint('keys only added:', add_keys - rem_keys if add_keys-rem_keys else 'none')\n\"",
+          "exit_code": 0,
+          "output_sha": "7e696be00f968806f86fd09407a50944cd72d1556446e31452b9bd3b7e7eace9"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"verified_0 = FAIL.\\nExact PROOF command from criterion run verbatim: exit_code=1, AssertionError.\\nDebug decomposition (both committed HEAD:.coding-hermes/board/tasks.jsonl AND working tree):\\n- all 21 named rows exist; every foreman_note contains its own id (first conjunct passes)\\n- audit event ids 170, 171, 174 exist as REAL event rows (event_type qa_recurrence, task_ids QA-LORE-2/QA-LORE-3); also referenced in new audit event 502 events_reviewed=[170,171,174] -> third conjunct passes\\n- FAILING conjunct: 5 rows have no whitespace-separated token resolving to a file and no 'none:' substring: LORE-046, LORE-055, LORE-056, LORE-062, LORE-20261008. Their citations are key=value form (test=tests/test_lore046_match_output.py, evidence=gitreins-verdict-c3bf13c9) which pathlib.Path(p).is_file() cannot resolve.\\nRoot cause in repo: event 502 (commit 9a04f1a, merged in 0ab9b17) explicitly claims these rows in rows_already_resolvable=['LORE-046','LORE-20261008','LORE-055','LORE-056','LORE-062','README-3'] and skipped editing them; only rows_corrected (15 rows) got resolvable citations. The worker's resolvability assessment of the 5 rows was wrong under the criterion's mechanical standard (README-3 does resolve; the other 5 do not).\\nEdits are additive (keys unchanged across the diff; no immutable text rewritten) \\u2014 that part is fine, but the deliverable's own acceptance proof fails.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "8ba7c4a5dbb8c893735fdc615b2153748f601345d4491687100bb94a996e522c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 -c \"\nimport json, pathlib\nbad=['LORE-046','LORE-055','LORE-056','LORE-062','LORE-20261008']\nfor x in map(json.loads,pathlib.Path('.coding-hermes/board/tasks.jsonl').read_text().splitlines()):\n    if x.get('id') in bad:\n        print(x['id'], '| status:', x.get('status'), '| worker_status:', x.get('worker_status'))\n\" && uv run pytest -x --tb=short -q 2>&1 | tail -3",
+          "exit_code": 0,
+          "output_sha": "8bc227034a1e08427be2be2cee1af540ace94e98e069d9896300a58c219b9767"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged line content could not be resolved to verify .coding-hermes/board/tasks.jsonl; reported unhandled (fail-closed)\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged line content could not be resolved to verify .coding-hermes/board/tasks.jsonl; reported unhandled (fail-closed)\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)",
+          "error": "",
+          "data": {
+            "dispositions": [
+              {
+                "finding_id": "tier2:item_0",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged line content could not be resolved to verify .coding-hermes/board/tasks.jsonl; reported unhandled (fail-closed)",
+                "path": ".coding-hermes/board/tasks.jsonl",
+                "line": null
+              }
+            ],
+            "counts": {
+              "not_fixed": 1
+            },
+            "verdict_cap": "needs_review",
+            "capped_findings": [
+              "tier2:item_0"
+            ]
+          }
+        }
+      ],
+      "dispositions": [
+        {
+          "finding_id": "tier2:item_0",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged line content could not be resolved to verify .coding-hermes/board/tasks.jsonl; reported unhandled (fail-closed)",
+          "path": ".coding-hermes/board/tasks.jsonl",
+          "line": null
+        }
+      ],
+      "verdict_cap": "needs_review"
+    }
+  },
+  "ungraded_criteria": [
+    "FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174. PROOF: python3 -c \"import json, pathlib; ids={\\\"LORE-046\\\",\\\"LORE-047\\\",\\\"SUP-DEPS-LORE-20261006\\\",\\\"SUP-DEPS-20261013-LORE\\\",\\\"LORE-20261008\\\",\\\"LORE-055\\\",\\\"LORE-056\\\",\\\"LORE-062\\\",\\\"LORE-063\\\",\\\"README-3\\\",\\\"README-5\\\",\\\"LORE-060-R2\\\",\\\"README-9\\\",\\\"DOC-7\\\",\\\"LORE-070\\\",\\\"DOC-8\\\",\\\"PERF-3\\\",\\\"README-11-R2\\\",\\\"DOC-5-R2\\\",\\\"DOC-9\\\",\\\"QA-LORE-4-SUP-1\\\"}; rows={}; [rows.__setitem__(x[\\\"id\\\"],x) for x in map(json.loads,pathlib.Path(\\\".coding-hermes/board/tasks.jsonl\\\").read_text().splitlines()) if x.get(\\\"id\\\") in ids]; assert len(rows)==21 and all(i in rows and i in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") and (\\\"none:\\\" in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") or any(pathlib.Path(p).is_file() for p in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\").split() if not p.startswith(\\\"http\\\"))) for i in ids); events=pathlib.Path(\\\".coding-hermes/board/events.jsonl\\\").read_text(); assert \\\"170\\\" in events and \\\"171\\\" in events and \\\"174\\\" in events\""
+  ],
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6910
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "",
+    "error": "unparseable reviewer reply: no parseable JSON object in reply: ''",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": ""
+    },
+    "review_state": {
+      "emitted": [],
+      "carried": []
+    }
+  },
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: FAIL\n  INCOMPLETE\n  \u2717 FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174.: Criterion's PROOF command run verbatim from repo root: exit_code=1, AssertionError. Decomposition: all 21 rows exist in .coding-hermes/board/tasks.jsonl and every foreman_note contains its row id (conjunct 1 ok); events 170/171/174 exist as real event rows (qa_recurrence, QA-LORE-2/QA-LORE-3) and are cited in new audit event 502 events_reviewed=[170,171,174] (conjunct 3 ok). Failing conjunct 2: 5 complete rows have neither a 'none:' substring nor any whitespace-separated token resolving via pathlib.Path(p).is_file(): LORE-046 (note cites 'test=tests/test_lore046_match_output.py evidence=gitreins-verdict-c3bf13c9' \u2014 key=value tokens never resolve), LORE-055, LORE-056, LORE-062, LORE-20261008. Identical failure against committed state (git show HEAD:.coding-hermes/board/tasks.jsonl \u2192 committed BAD rows: same 5). Root cause: audit event 502 in commit 9a04f1a (merged 0ab9b17) lists rows_already_resolvable=['LORE-046','LORE-20261008','LORE-055','LORE-056','LORE-062','README-3'] and only edited rows_corrected (15 rows); that exemption was wrong for 5 of the 6 rows (only README-3 actually resolves), leaving 15/21 rows compliant instead of 21/21.\n  \u2717 Coverage FAILED \u2014 ungraded: FAILIF: any of the 21 named complete rows lacks an id-bearing foreman_note with a resolvable repo-relative path or none: reason, or the new audit event omits event ids 170, 171, 174. PROOF: python3 -c \"import json, pathlib; ids={\\\"LORE-046\\\",\\\"LORE-047\\\",\\\"SUP-DEPS-LORE-20261006\\\",\\\"SUP-DEPS-20261013-LORE\\\",\\\"LORE-20261008\\\",\\\"LORE-055\\\",\\\"LORE-056\\\",\\\"LORE-062\\\",\\\"LORE-063\\\",\\\"README-3\\\",\\\"README-5\\\",\\\"LORE-060-R2\\\",\\\"README-9\\\",\\\"DOC-7\\\",\\\"LORE-070\\\",\\\"DOC-8\\\",\\\"PERF-3\\\",\\\"README-11-R2\\\",\\\"DOC-5-R2\\\",\\\"DOC-9\\\",\\\"QA-LORE-4-SUP-1\\\"}; rows={}; [rows.__setitem__(x[\\\"id\\\"],x) for x in map(json.loads,pathlib.Path(\\\".coding-hermes/board/tasks.jsonl\\\").read_text().splitlines()) if x.get(\\\"id\\\") in ids]; assert len(rows)==21 and all(i in rows and i in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") and (\\\"none:\\\" in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\") or any(pathlib.Path(p).is_file() for p in (rows[i].get(\\\"foreman_note\\\") or \\\"\\\").split() if not p.startswith(\\\"http\\\"))) for i in ids); events=pathlib.Path(\\\".coding-hermes/board/events.jsonl\\\").read_text(); assert \\\"170\\\" in events and \\\"171\\\" in events and \\\"174\\\" in events\"\nThe DOC-15 commit added resolvable citations to only 15 of the 21 named rows \u2014 audit event 502 wrongly exempted LORE-046, LORE-055, LORE-056, LORE-062 and LORE-20261008 as 'already resolvable' when their key=value citations resolve under no path check \u2014 so the criterion's own proof command exits 1 with AssertionError despite the 588-test suite passing (uv run pytest: 588 passed in 5.69s).\n\nStage fix_verification: PASS\n  fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged line content could not be resolved to verify .coding-hermes/board/tasks.jsonl; reported unhandled (fail-closed)\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)\n\nOverall: FAIL \u2717",
+  "evaluated_at": "2026-11-29T01:28:17.471068",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-11-29T01:28:17.505910+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 515,
+        "truncated": false,
+        "source": "git show 0ab9b176f047"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 45628,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "DOC-15"
+  }
+}

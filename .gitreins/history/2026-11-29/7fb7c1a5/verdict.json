@@ -1,0 +1,298 @@
+{
+  "task_id": "README-12",
+  "task_title": "README Quickstart compile sample fidelity",
+  "task_criteria": [
+    "PROOF: README.md Quickstart compile sample uses the same fenced check-command rendering as `uv run python -m lore compile --class gateway-drain-window --format md`; FAILIF: a check command remains as a bare four-space-indented line without the renderer fence, or the README keeps an unconditional pasted-verbatim claim over reformatted output."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "a1b8a8b735a29fb769007f25240063c341c642bd",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "6f0ea40b262067b8562c4199e7cee4dcf1c1084d68c0f2c06f117c59f8b3e970",
+  "working_tree_dirty_path_count": 31,
+  "items": [
+    {
+      "criterion": "PROOF: README.md Quickstart compile sample uses the same fenced check-command rendering as `uv run python -m lore compile --class gateway-drain-window --format md`; FAILIF: a check command remains as a bare four-space-indented line without the renderer fence, or the README keeps an unconditional pasted-verbatim claim over reformatted output.",
+      "status": "PASS",
+      "detail": "Commit 3ac2c65 changed README.md:114-116 from a bare 4-space-indented logsey line to a ```sh fenced block. README.md:101-120 (the ````text sample, intro'd by 'Abridged real output') now shows Check 1 exactly as lore/runbook.py:126-130 renders it: '### Check 1 (read-only)', blank, '```sh', c.command, '```', then '- Healthy/- Incident/- Decision'. Ran `uv run python -m lore compile --class gateway-drain-window --format md` (exit=0): its Check 1 section is byte-identical to the README sample's shown lines, and the only omitted lines are trailing (Checks 2-7, Recovery ladder, Guardrails, plus the local-history 'Last lint-validated' line that appears after the shown prefix) \u2014 licensed by the 'Abridged' qualifier, so no unconditional pasted-verbatim claim remains. Repo-wide `grep -nP '^(    \\S)' README.md` finds only lines 312/318, which are JSON keys inside the fenced ```json consult example, not check commands. Fresh test run `uv run pytest -q` exit_code=0 \u2192 '588 passed in 5.24s'."
+    }
+  ],
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n5:33AM INF scanned ~6017931 bytes (6.02 MB) in 2.71s\n5:33AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 360 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.7\ncollected 588 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  7%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 15%]\ntests/test_compiler.py .............................                     [ 20%]\ntests/test_consult.py ....................                               [ 23%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 26%]\ntests/test_evidence.py ......................                            [ 30%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 35%]\ntests/test_lore017_gateway_guard.py ........                             [ 36%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 38%]\ntests/test_lore030_ux_guard.py ....                                      [ 39%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 41%]\ntests/test_lore041_collision_canonical.py ...........                    [ 43%]\ntests/test_lore043_short_text_threshold.py ....................          [ 46%]\ntests/test_lore045_validate_history.py ....................              [ 50%]\ntests/test_lore046_match_output.py ...........                           [ 52%]\ntests/test_lore049_finding_list_guard_failure.py ..........              [ 53%]\n\n\u2026 [800 chars omitted \u2014 10 line(s)] \u2026\ntests/test_lore061_env_absent_rendering.py .......                       [ 66%]\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 73%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 75%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 79%]\ntests/test_prom_export.py .......                                        [ 80%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 80%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 82%]\ntests/test_review002_recall.py ........                                  [ 83%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 588 passed in 5.57s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: README.md Quickstart compile sample uses the same fenced check-command rendering as `uv run python -m lore compile --class gateway-drain-window --format md`; FAILIF: a check command remains as a bare four-space-indented line without the renderer fence, or the README keeps an unconditional pasted-verbatim claim over reformatted output.: Commit 3ac2c65 changed README.md:114-116 from a bare 4-space-indented logsey line to a ```sh fenced block. README.md:101-120 (the ````text sample, intro'd by 'Abridged real output') now shows Check 1 exactly as lore/runbook.py:126-130 renders it: '### Check 1 (read-only)', blank, '```sh', c.command, '```', then '- Healthy/- Incident/- Decision'. Ran `uv run python -m lore compile --class gateway-drain-window --format md` (exit=0): its Check 1 section is byte-identical to the README sample's shown lines, and the only omitted lines are trailing (Checks 2-7, Recovery ladder, Guardrails, plus the local-history 'Last lint-validated' line that appears after the shown prefix) \u2014 licensed by the 'Abridged' qualifier, so no unconditional pasted-verbatim claim remains. Repo-wide `grep -nP '^(    \\S)' README.md` finds only lines 312/318, which are JSON keys inside the fenced ```json consult example, not check commands. Fresh test run `uv run pytest -q` exit_code=0 \u2192 '588 passed in 5.24s'.\nREADME-12 is complete: the Quickstart compile sample's Check 1 command now carries the same ```sh fence the binary prints (lore/runbook.py:127-130), no bare indented check commands remain anywhere in README.md, and the abridged sample remains a byte-identical prefix of fresh `lore compile --class gateway-drain-window --format md` output (exit 0), with the full suite green (588 passed). [uncovered failure paths: failure mode 0 (Future changes to runbook.py's markdown renderer (e.g. reordering bullets or renaming the sh fence) would silently desync the README sample again): detected_by is empty \u2014 uncovered failure path]",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 PROOF: README.md Quickstart compile sample uses the same fenced check-command rendering as `uv run python -m lore compile --class gateway-drain-window --format md`; FAILIF: a check command remains as a bare four-space-indented line without the renderer fence, or the README keeps an unconditional pasted-verbatim claim over reformatted output.: Commit 3ac2c65 changed README.md:114-116 from a bare 4-space-indented logsey line to a ```sh fenced block. README.md:101-120 (the ````text sample, intro'd by 'Abridged real output') now shows Check 1 exactly as lore/runbook.py:126-130 renders it: '### Check 1 (read-only)', blank, '```sh', c.command, '```', then '- Healthy/- Incident/- Decision'. Ran `uv run python -m lore compile --class gateway-drain-window --format md` (exit=0): its Check 1 section is byte-identical to the README sample's shown lines, and the only omitted lines are trailing (Checks 2-7, Recovery ladder, Guardrails, plus the local-history 'Last lint-validated' line that appears after the shown prefix) \u2014 licensed by the 'Abridged' qualifier, so no unconditional pasted-verbatim claim remains. Repo-wide `grep -nP '^(    \\S)' README.md` finds only lines 312/318, which are JSON keys inside the fenced ```json consult example, not check commands. Fresh test run `uv run pytest -q` exit_code=0 \u2192 '588 passed in 5.24s'.\nREADME-12 is complete: the Quickstart compile sample's Check 1 command now carries the same ```sh fence the binary prints (lore/runbook.py:127-130), no bare indented check commands remain anywhere in README.md, and the abridged sample remains a byte-identical prefix of fresh `lore compile --class gateway-drain-window --format md` output (exit 0), with the full suite green (588 passed). [uncovered failure paths: failure mode 0 (Future changes to runbook.py's markdown renderer (e.g. reordering bullets or renaming the sh fence) would silently desync the README sample again): detected_by is empty \u2014 uncovered failure path]",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: README.md Quickstart compile sample uses the same fenced check-command rendering as `uv run python -m lore compile --class gateway-drain-window --format md`; FAILIF: a check command remains as a bare four-space-indented line without the renderer fence, or the README keeps an unconditional pasted-verbatim claim over reformatted output.",
+                "status": "PASS",
+                "detail": "Commit 3ac2c65 changed README.md:114-116 from a bare 4-space-indented logsey line to a ```sh fenced block. README.md:101-120 (the ````text sample, intro'd by 'Abridged real output') now shows Check 1 exactly as lore/runbook.py:126-130 renders it: '### Check 1 (read-only)', blank, '```sh', c.command, '```', then '- Healthy/- Incident/- Decision'. Ran `uv run python -m lore compile --class gateway-drain-window --format md` (exit=0): its Check 1 section is byte-identical to the README sample's shown lines, and the only omitted lines are trailing (Checks 2-7, Recovery ladder, Guardrails, plus the local-history 'Last lint-validated' line that appears after the shown prefix) \u2014 licensed by the 'Abridged' qualifier, so no unconditional pasted-verbatim claim remains. Repo-wide `grep -nP '^(    \\S)' README.md` finds only lines 312/318, which are JSON keys inside the fenced ```json consult example, not check commands. Fresh test run `uv run pytest -q` exit_code=0 \u2192 '588 passed in 5.24s'."
+              }
+            ],
+            "summary": "README-12 is complete: the Quickstart compile sample's Check 1 command now carries the same ```sh fence the binary prints (lore/runbook.py:127-130), no bare indented check commands remain anywhere in README.md, and the abridged sample remains a byte-identical prefix of fresh `lore compile --class gateway-drain-window --format md` output (exit 0), with the full suite green (588 passed). [uncovered failure paths: failure mode 0 (Future changes to runbook.py's markdown renderer (e.g. reordering bullets or renaming the sh fence) would silently desync the README sample again): detected_by is empty \u2014 uncovered failure path]",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6116
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6116
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"README-12\"}",
+          "exit_code": 0,
+          "output_sha": "e6f1a40b752d4789146b50687c15ed0c104ca4f693259c04a091c26facc4cbd8"
+        },
+        {
+          "tool": "run_command",
+          "command": "cat .gitreins/config.yaml 2>/dev/null | head -50",
+          "exit_code": 0,
+          "output_sha": "551e72a5b90605ddbffad99ad1a3374e960ef1da338f81b0d035ecb5095240ae"
+        },
+        {
+          "tool": "run_command",
+          "command": "wc -l README.md && grep -n \"Quickstart\\|quickstart\" README.md | head -20",
+          "exit_code": 0,
+          "output_sha": "137167d33a4efa52423c593851b2d948010b61acb0d890e1a03e4d3d871d5636"
+        },
+        {
+          "tool": "run_command",
+          "command": "git log --oneline -15 && git log --oneline --all -- README.md | head -15",
+          "exit_code": 0,
+          "output_sha": "fb2731b04a280f24bd080d4ac1d02d35af91f471aeaf1a32b1c9d5feba83102c"
+        },
+        {
+          "tool": "run_command",
+          "command": "git show 3ac2c65 --stat && git show 3ac2c65 -- README.md",
+          "exit_code": 0,
+          "output_sha": "7258a1e4b158e1143fd042757899a630de00621eb9c5412c5787b072653288de"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 110, \"offset\": 60, \"path\": \"README.md\"}",
+          "exit_code": 0,
+          "output_sha": "730186bbb0c24ad08fa9a4ac9b126892d17cc2cd23eaae2ee6839bb23a60c239"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n \"runbook\\|fence\\|compile --class\" lore/runbook.py | head -20",
+          "exit_code": 0,
+          "output_sha": "722db17945175f8d9c2a71aa752391ded25208302e8524abe33160a517c41834"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 60, \"offset\": 95, \"path\": \"lore/runbook.py\"}",
+          "exit_code": 0,
+          "output_sha": "80f9be0479a966b64fe1cd02f424c9820505c4b40176cad1825199171eded9f5"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -nP '^(    \\S)' README.md | head -20; echo \"---fences---\"; grep -n '^````' README.md",
+          "exit_code": 0,
+          "output_sha": "b4d4096f3074a885c820977a9e639f56be1d5209857b46e27de6c2a3b249b096"
+        },
+        {
+          "tool": "run_command",
+          "command": "uv run python -m lore compile --class gateway-drain-window --format md > /tmp/compile_out.md 2>/tmp/compile_err.txt; echo \"exit=$?\"; head -30 /tmp/compile_out.md",
+          "exit_code": 0,
+          "output_sha": "88cbb0122d10217db7af5571bcebdc4a7590b6d3abba65ad658b96f9e1b43dde"
+        },
+        {
+          "tool": "run_command",
+          "command": "uv run pytest -x -q tests/test_readme_links.py tests/test_audit_help_docs.py 2>&1 | tail -5",
+          "exit_code": 0,
+          "output_sha": "8f1d3b57a2069c9b138c865c71bd43a61fafbac6a64c803dc0665ef07b7cee85"
+        },
+        {
+          "tool": "run_command",
+          "command": "uv run pytest -q 2>&1 | tail -3",
+          "exit_code": 0,
+          "output_sha": "741c1e0da9cfaf77d68686b4160d06430abf8bb56636735b5f5edf8177d20d04"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -nP '^(    |```)' README.md | head; echo \"===\"; sed -n 300,325p README.md",
+          "exit_code": 0,
+          "output_sha": "2768dd98ac19347c96f08d388601bcd38b3fa0f2b843db5ffbc1574eac1c4553"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -nP '^(    \\S)' README.md; echo \"rc=$?\"",
+          "exit_code": 0,
+          "output_sha": "62e1f6e81a53170d86785b2bc5429d247ef9ac3b6cd420515d112b433b117964"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: README.md Quickstart compile sample now renders Check 1's logsey command inside a fenced block: README.md:114-116 shows ```sh / logsey query ... / ``` inside the ````text block (README.md:106/124), exactly matching lore/runbook.py:127-130 which appends \\\"```sh\\\" / c.command / \\\"```\\\" for every check. Repo-wide grep for bare 4-space-indented code lines (`grep -nP '^(    \\\\S)' README.md`) returns only lines 312/318, which are JSON keys inside a fenced ```json block (Real output of consult --json), not check commands. The FAILIF \\\"unconditional pasted-verbatim claim\\\" does not apply: the sample is intro'd by README.md:101-102 \\\"Abridged real output\\\", and the shown lines (through Check 1's Decision bullet at README.md:119) are a byte-identical prefix of fresh `uv run python -m lore compile --class gateway-drain-window --format md` run in this session (exit 0); the only omitted lines are trailing (Checks 2-7, Recovery ladder, Guardrails), licensed by \\\"Abridged\\\". The local-history line \\\"Last lint-validated ...\\\" appearing only in live output sits after the shown prefix and is elided along with the rest.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "60c3a38be32d2ca09af8982c93fa357f78d331750243c4babad1dc5899dfa71f"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6116
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": ".coding-hermes/board/tasks.jsonl",
+        "line": 160,
+        "detection": "a completed row's commit_hash no longer matches any commit hash named in that row's own worker_summary or foreman_note, breaking the consistency every other completed row in the file maintains",
+        "detail": "README-12's commit_hash was rewritten from 8ef64bf62f3c89d29fac17b79850e1ba95a77fde to a1b8a8b735a29fb769007f25240063c341c642bd while the same row's worker_summary still asserts 'Worker commit 3ac2c65 merged as 8ef64bf' and 'origin/main=8ef64bf'; a1b8a8b735a29fb769007f25240063c341c642bd is cited nowhere in the row, unlike LORE-20261013, INFRA-LORE-046, DOC-10-R2, DOC-13 and DOC-5-R2-R2 whose commit_hash values each appear in their own summaries/notes.",
+        "category": "unknown",
+        "fingerprint": "c46ceeefd17b8312bf47bcac5ed2babee4c7dac23aa65ee1469e6e28f21c8c25",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] .coding-hermes/board/tasks.jsonl:160 \u2014 a completed row's commit_hash no longer matches any commit hash named in that row's own worker_summary or foreman_note, breaking the consistency every other completed row in the file maintains\nREADME-12's commit_hash was rewritten from 8ef64bf62f3c89d29fac17b79850e1ba95a77fde to a1b8a8b735a29fb769007f25240063c341c642bd while the same row's worker_summary still asserts 'Worker commit 3ac2c65 merged as 8ef64bf' and 'origin/main=8ef64bf'; a1b8a8b735a29fb769007f25240063c341c642bd is cited nowhere in the row, unlike LORE-20261013, INFRA-LORE-046, DOC-10-R2, DOC-13 and DOC-5-R2-R2 whose commit_hash values each appear in their own summaries/notes."
+      }
+    ],
+    "summary": "The only substantive edit swaps README-12's commit_hash to a hash (a1b8a8b\u2026) that the row's own worker_summary (which twice names 8ef64bf as the merge and origin/main) does not reference, leaving the completed row's provenance pointer inconsistent with its recorded evidence.",
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": ".coding-hermes/board/tasks.jsonl",
+          "line": 160,
+          "detection": "a completed row's commit_hash no longer matches any commit hash named in that row's own worker_summary or foreman_note, breaking the consistency every other completed row in the file maintains",
+          "detail": "README-12's commit_hash was rewritten from 8ef64bf62f3c89d29fac17b79850e1ba95a77fde to a1b8a8b735a29fb769007f25240063c341c642bd while the same row's worker_summary still asserts 'Worker commit 3ac2c65 merged as 8ef64bf' and 'origin/main=8ef64bf'; a1b8a8b735a29fb769007f25240063c341c642bd is cited nowhere in the row, unlike LORE-20261013, INFRA-LORE-046, DOC-10-R2, DOC-13 and DOC-5-R2-R2 whose commit_hash values each appear in their own summaries/notes.",
+          "category": "unknown",
+          "fingerprint": "c46ceeefd17b8312bf47bcac5ed2babee4c7dac23aa65ee1469e6e28f21c8c25",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] .coding-hermes/board/tasks.jsonl:160 \u2014 a completed row's commit_hash no longer matches any commit hash named in that row's own worker_summary or foreman_note, breaking the consistency every other completed row in the file maintains\nREADME-12's commit_hash was rewritten from 8ef64bf62f3c89d29fac17b79850e1ba95a77fde to a1b8a8b735a29fb769007f25240063c341c642bd while the same row's worker_summary still asserts 'Worker commit 3ac2c65 merged as 8ef64bf' and 'origin/main=8ef64bf'; a1b8a8b735a29fb769007f25240063c341c642bd is cited nowhere in the row, unlike LORE-20261013, INFRA-LORE-046, DOC-10-R2, DOC-13 and DOC-5-R2-R2 whose commit_hash values each appear in their own summaries/notes."
+        }
+      ],
+      "carried": []
+    }
+  },
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: README.md Quickstart compile sample uses the same fenced check-command rendering as `uv run python -m lore compile --class gateway-drain-window --format md`; FAILIF: a check command remains as a bare four-space-indented line without the renderer fence, or the README keeps an unconditional pasted-verbatim claim over reformatted output.: Commit 3ac2c65 changed README.md:114-116 from a bare 4-space-indented logsey line to a ```sh fenced block. README.md:101-120 (the ````text sample, intro'd by 'Abridged real output') now shows Check 1 exactly as lore/runbook.py:126-130 renders it: '### Check 1 (read-only)', blank, '```sh', c.command, '```', then '- Healthy/- Incident/- Decision'. Ran `uv run python -m lore compile --class gateway-drain-window --format md` (exit=0): its Check 1 section is byte-identical to the README sample's shown lines, and the only omitted lines are trailing (Checks 2-7, Recovery ladder, Guardrails, plus the local-history 'Last lint-validated' line that appears after the shown prefix) \u2014 licensed by the 'Abridged' qualifier, so no unconditional pasted-verbatim claim remains. Repo-wide `grep -nP '^(    \\S)' README.md` finds only lines 312/318, which are JSON keys inside the fenced ```json consult example, not check commands. Fresh test run `uv run pytest -q` exit_code=0 \u2192 '588 passed in 5.24s'.\nREADME-12 is complete: the Quickstart compile sample's Check 1 command now carries the same ```sh fence the binary prints (lore/runbook.py:127-130), no bare indented check commands remain anywhere in README.md, and the abridged sample remains a byte-identical prefix of fresh `lore compile --class gateway-drain-window --format md` output (exit 0), with the full suite green (588 passed). [uncovered failure paths: failure mode 0 (Future changes to runbook.py's markdown renderer (e.g. reordering bullets or renaming the sh fence) would silently desync the README sample again): detected_by is empty \u2014 uncovered failure path]\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-11-29T10:34:16.849597",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-11-29T10:34:16.880139+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 45457,
+        "truncated": false,
+        "source": "git show a1b8a8b735a2"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 41859,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "README-12"
+  }
+}
