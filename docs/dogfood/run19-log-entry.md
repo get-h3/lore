@@ -1,0 +1,7 @@
+## Run 19 — current live export contract
+
+The installed logsey 0.2.1 producer was run as `logsey export --window 1h --format md`: rc 0, `## logsey evidence block`, 42 Markdown table rows, no fenced block and no bare ISO evidence lines. Feeding that exact saved output to `lore absorb --window 1h --source dogfood-dagger --trail-file ...` returned rc 0 with `no classifiable evidence blocks in the trail (no blocks found — nothing proposed, nothing written)`, reproduced twice. This is a new recurrence of the LORE-020 contract seam: the shipped producer's non-empty Markdown payload is silently treated as empty by the current parser. Filed as LORE-020-R2.
+
+The lore match path was not slow: hyperfine warm `uv run python -m lore match "drain 503"`, 8 runs, measured 78.8 ms ± 4.2 ms (74.0–85.2 ms), all rc 0, host 16 cores/loadavg 12.95/11.45/10.49. No PERF row. The upstream logsey export took 96.87 s with a stale-index warning; that is upstream cost and ended in the consumer correctness failure, not a lore PERF finding.
+
+Fresh bunker evidence: bunker-mvp agent 9546f6cf, tested a38e231, durable manifest digest 8ed1ab3baa9aaf672b8d7bcf2d9af30a42afb6dc167f7b2e2919aa1f6af63b5e, 28 rows, local `verify-evidence` MATCH. Fresh install/lint/tests/CI/upgrade/corruption/resource/network cells passed or were informational; Docker/UI were N/A/safety-skipped. Chaos-errorpath repeated existing QA-LORE-9 and is harness-owned, so no duplicate lore row.

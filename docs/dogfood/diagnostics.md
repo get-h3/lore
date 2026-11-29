@@ -922,3 +922,16 @@ match 102.3±12.3 ms documented / 98.6±14.0 raw, gate+export 54.7±5.6 ms, cold
 ## 2026-11-26 dogfood diagnostics
 
 Tick lore-dogfood-2026-11-26-14-57-21: `compile --format json` returns an array; treating it as an object caused a jq error. `consult` does not accept `--format`. Neither is established as a defect by this run. Fresh-machine battery agent b7ce8053 installed lore successfully; its removal was verified after the destroy command timed out. See 2026-11-26-integration.md for evidence and timing limitations.
+
+
+## Run 19 — live logsey export does not feed lore absorb
+
+At measured tree `a38e231`, the installed logsey producer was driven exactly as a user would drive it: `logsey export --window 1h --format md`. It returned rc 0 and a real `## logsey evidence block` with captured/corpus/window metadata and 42 Markdown table rows. The output contained no fenced block and no bare ISO-timestamp evidence lines. Feeding that exact output to `uv run python -m lore absorb --window 1h --source dogfood-dagger --trail-file <export>` returned rc 0: `no classifiable evidence blocks in the trail (no blocks found — nothing proposed, nothing written)`. A second export produced the same consumer result.
+
+This is a real producer payload, not an empty source. The parser's accepted shape and the live producer's shape have drifted: `parse_logsey_export` still expects the older header plus fenced block plus bare-ISO-line contract, while logsey now emits Markdown table rows. The empty result is silent at the exit-code level, so a user can believe a post-incident trail was ingested when it was not. The fix belongs at the producer/consumer contract seam: consume the shipped Markdown shape or make the producer emit the documented parser shape, and add an integration fixture proving that a non-empty export cannot become an exit-0 empty proposal.
+
+This is distinct from LORE-020's original undocumented shape/source-plumbing finding and from LORE-053/LORE-20261008's older error-message family. It is filed as recurrence `LORE-020-R2` because the same contract surface now fails through the actual shipped producer.
+
+Lore remained fast: hyperfine warm match was 78.8 ms ± 4.2 ms across eight successful runs on a 16-core host at loadavg 12.95/11.45/10.49. The first upstream logsey export took 96.87 s and warned that its index was stale; that upstream time is not assigned to lore or filed as a lore PERF row.
+
+The fresh bunker battery installed get-h3-lore 0.3.0 and completed the native install/lint/test/CI/upgrade/corruption/resource/network cells. Its chaos-errorpath cell repeated the existing QA-LORE-9 harness-owned false green: the detail says missing config but `ep.log` contains only argparse's missing-subcommand error. No second lore row was filed for that existing owner surface.

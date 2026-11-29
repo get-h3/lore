@@ -1,0 +1,14 @@
+# Bunker cell summary — run 19
+
+Source: `/home/kara/.hermes/qa/evidence/lore/qa-20261129T163004Z/evidence.jsonl`
+Digest: `8ed1ab3baa9aaf672b8d7bcf2d9af30a42afb6dc167f7b2e2919aa1f6af63b5e`
+Rows: 28; `bunker-qa.sh verify-evidence` returned MATCH.
+
+OK: target-binding, toolchain bootstrap, fresh-install, lint, tests, ci-pass, upgrade, chaos-corruption.
+PASS: chaos-resource.
+INFO: chaos-disconnect (no network dependency).
+N/A or safety-skipped: docker_build, compose_config, ui-probe, docker-deploy, chaos-shutdown.
+
+Existing harness-owned issue: chaos-errorpath detail says missing config, while the harvested `ep.log` contains only argparse's missing-subcommand error. This is QA-LORE-9 and was not filed again.
+
+Teardown boundary: the first post-collect `bunker --server bunker-mvp list --status all` still showed agent 9546f6cf running. A later collect returned `COLLECTED already-collected`; this evidence bundle does not prove the agent was absent, so the run record explicitly leaves teardown absence unverified.

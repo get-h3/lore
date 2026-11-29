@@ -412,3 +412,8 @@ cold match 0.05–0.07 s; fresh-box battery 24 rows, applicable cells all OK/PAS
 ## 2026-11-26 observed CLI forms
 
 `lore compile --class gateway-drain-window --format json` returns an array; `lore consult --failure "spawn 503 while restarting"` uses its own human-readable output and does not accept `--format`. Default `lore validate` is plan-only; use `--execute` only after reviewing the checks and environment. See `docs/dogfood/2026-11-26-integration.md` for the bounded run and its installation follow-up.
+
+
+## Dogfood run 19 — shipped logsey export shape is not absorb-compatible
+
+The installed logsey 0.2.1 command `logsey export --window 1h --format md` emits a `## logsey evidence block` followed by Markdown table rows. At the measured lore tree, the exact saved export had 42 rows, no fenced block and no bare ISO evidence lines. Feeding it to `lore absorb --window 1h --source dogfood-dagger --trail-file ...` returned exit 0 with `no classifiable evidence blocks in the trail`, and produced no proposals; a second export reproduced it. The earlier trail contract below remains useful for hand-built fixtures, but it is not the live producer contract. This recurrence is filed as LORE-020-R2.

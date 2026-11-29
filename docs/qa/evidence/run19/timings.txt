@@ -1,0 +1,10 @@
+# Run 19 timing record
+
+Host window: 16 cores; `/proc/loadavg` immediately before hyperfine: `12.95 11.45 10.49`.
+
+- `hyperfine --warmup 3 --runs 8 'uv run python -m lore match "drain 503"'`: mean 0.078816506675 s, stddev 0.0042481308849 s, median 0.0787679853 s, min 0.0739856148 s, max 0.0851515908 s, all eight exit codes 0.
+- One-shot first-observed local CLI timings: match 0.10 s, consult 0.11 s, compile 0.09 s, audit 0.11 s. These are not OS-cache-cold timings.
+- `logsey export --window 1h --format md`: producer rc 0; first pipeline wall 96.87 s, stderr warned the index was stale; the output contained 42 table rows.
+- File-fed `lore absorb --window 1h --source dogfood-dagger --trail-file export2.md`: rc 0, wall 0.34 s, output was the no-classifiable-evidence empty result.
+
+No profile was taken: the successful lore path is subsecond and not user-noticeable. The 96.87 s belongs to the upstream producer and the operation ended in the consumer correctness failure, so it is not a lore PERF measurement.
