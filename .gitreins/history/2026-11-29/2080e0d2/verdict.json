@@ -1,0 +1,296 @@
+{
+  "task_id": "DOC-14",
+  "task_title": "P5 \u2014 README freshness sentence carries a stale 'in v0.1' qualifier at the v0.3.0 stamp",
+  "task_criteria": [
+    "grep -c 'never auto-populated in v0.1' README.md -> 0; the replacement sentence stays true against lore/compiler.py:20 (last_validated=None, never a fabricated date); bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0"
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "c90649c063dcb2c7fbe85ad2c76ca1583b309674",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "f1c1f1a15d41e077f6e00338f88cf83a8f6f2158b2712ed053b5fbdb6bd1bceb",
+  "working_tree_dirty_path_count": 7,
+  "items": [
+    {
+      "criterion": "grep -c 'never auto-populated in v0.1' README.md -> 0; the replacement sentence stays true against lore/compiler.py:20 (last_validated=None, never a fabricated date); bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0",
+      "status": "PASS",
+      "detail": "(a) grep -c 'never auto-populated in v0.1' README.md returned 0 (grep exit=1, no matches); README.md:469 now reads '`last_validated` is never auto-populated (unchanged since v0.1) \u2014 no code path writes it'. (b) Replacement is true against lore/compiler.py:20 which states runbooks compiled without validated evidence carry last_validated=None (never a fabricated date); corroborated by lore/runbook.py:66 ('None = NEVER validated') and lore/validate.py:1091 ('this NEVER sets ``last_validated``'), so no code path auto-populates the field and the present-tense sentence holds at the v0.3.0 stamp (README.md:381 'Development version stamp **0.3.0**'). (c) bash scripts/check-test-count.sh -> exit_code=0, 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs'. (d) uv run pytest -x -q -> exit_code=0, '588 passed in 14.65s'."
+    },
+    {
+      "criterion": "Reword does not break the doc-pin tests or the audit output that share this sentence",
+      "status": "PASS",
+      "detail": "tests/test_lore022_freshness_docs.py:57 pins 'never auto-populated' in README.md (still present at README.md:469) and :59 pins 'operator attestation' (still present at README.md:471); lore/__main__.py:709 keeps the summary note ('never auto-populated in v0.1 (operator attestation planned, not implemented)') untouched, so tests/test_cli_surface.py:104 stays green. Fresh-run evidence: uv run pytest -x -q tests/test_lore022_freshness_docs.py tests/test_cli_surface.py tests/test_readme_links.py tests/test_count_guard.py -> exit_code=0, '41 passed in 1.59s'; full suite 588 passed. Working tree clean (only untracked harness/evidence files).",
+      "derived": true
+    }
+  ],
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n11:53AM INF scanned ~6062908 bytes (6.06 MB) in 2.81s\n11:53AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 361 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.7\ncollected 588 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  7%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 15%]\ntests/test_compiler.py .............................                     [ 20%]\ntests/test_consult.py ....................                               [ 23%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 26%]\ntests/test_evidence.py ......................                            [ 30%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 35%]\ntests/test_lore017_gateway_guard.py ........                             [ 36%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 38%]\ntests/test_lore030_ux_guard.py ....                                      [ 39%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 41%]\ntests/test_lore041_collision_canonical.py ...........                    [ 43%]\ntests/test_lore043_short_text_threshold.py ....................          [ 46%]\ntests/test_lore045_validate_history.py ....................              [ 50%]\ntests/test_lore046_match_output.py ...........                           [ 52%]\ntests/test_lore049_finding_list_guard_failure.py ..........              [ 53%]\n\n\u2026 [800 chars omitted \u2014 10 line(s)] \u2026\ntests/test_lore061_env_absent_rendering.py .......                       [ 66%]\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 73%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 75%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 79%]\ntests/test_prom_export.py .......                                        [ 80%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 80%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 82%]\ntests/test_review002_recall.py ........                                  [ 83%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 588 passed in 5.63s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 grep -c 'never auto-populated in v0.1' README.md -> 0; the replacement sentence stays true against lore/compiler.py:20 (last_validated=None, never a fabricated date); bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0: (a) grep -c 'never auto-populated in v0.1' README.md returned 0 (grep exit=1, no matches); README.md:469 now reads '`last_validated` is never auto-populated (unchanged since v0.1) \u2014 no code path writes it'. (b) Replacement is true against lore/compiler.py:20 which states runbooks compiled without validated evidence carry last_validated=None (never a fabricated date); corroborated by lore/runbook.py:66 ('None = NEVER validated') and lore/validate.py:1091 ('this NEVER sets ``last_validated``'), so no code path auto-populates the field and the present-tense sentence holds at the v0.3.0 stamp (README.md:381 'Development version stamp **0.3.0**'). (c) bash scripts/check-test-count.sh -> exit_code=0, 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs'. (d) uv run pytest -x -q -> exit_code=0, '588 passed in 14.65s'.\n  \u2713 Reword does not break the doc-pin tests or the audit output that share this sentence: tests/test_lore022_freshness_docs.py:57 pins 'never auto-populated' in README.md (still present at README.md:469) and :59 pins 'operator attestation' (still present at README.md:471); lore/__main__.py:709 keeps the summary note ('never auto-populated in v0.1 (operator attestation planned, not implemented)') untouched, so tests/test_cli_surface.py:104 stays green. Fresh-run evidence: uv run pytest -x -q tests/test_lore022_freshness_docs.py tests/test_cli_surface.py tests/test_readme_links.py tests/test_count_guard.py -> exit_code=0, '41 passed in 1.59s'; full suite 588 passed. Working tree clean (only untracked harness/evidence files).\nThe stale 'in v0.1' qualifier is gone (grep count 0), the replacement '(unchanged since v0.1)' wording remains truthful against lore/compiler.py:20's last_validated=None honesty law, check-test-count.sh exited 0, and the full suite passed fresh (588 passed) \u2014 plus the reword leaves every doc-pinned phrase and the audit summary note intact.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 grep -c 'never auto-populated in v0.1' README.md -> 0; the replacement sentence stays true against lore/compiler.py:20 (last_validated=None, never a fabricated date); bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0: (a) grep -c 'never auto-populated in v0.1' README.md returned 0 (grep exit=1, no matches); README.md:469 now reads '`last_validated` is never auto-populated (unchanged since v0.1) \u2014 no code path writes it'. (b) Replacement is true against lore/compiler.py:20 which states runbooks compiled without validated evidence carry last_validated=None (never a fabricated date); corroborated by lore/runbook.py:66 ('None = NEVER validated') and lore/validate.py:1091 ('this NEVER sets ``last_validated``'), so no code path auto-populates the field and the present-tense sentence holds at the v0.3.0 stamp (README.md:381 'Development version stamp **0.3.0**'). (c) bash scripts/check-test-count.sh -> exit_code=0, 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs'. (d) uv run pytest -x -q -> exit_code=0, '588 passed in 14.65s'.\n  \u2713 Reword does not break the doc-pin tests or the audit output that share this sentence: tests/test_lore022_freshness_docs.py:57 pins 'never auto-populated' in README.md (still present at README.md:469) and :59 pins 'operator attestation' (still present at README.md:471); lore/__main__.py:709 keeps the summary note ('never auto-populated in v0.1 (operator attestation planned, not implemented)') untouched, so tests/test_cli_surface.py:104 stays green. Fresh-run evidence: uv run pytest -x -q tests/test_lore022_freshness_docs.py tests/test_cli_surface.py tests/test_readme_links.py tests/test_count_guard.py -> exit_code=0, '41 passed in 1.59s'; full suite 588 passed. Working tree clean (only untracked harness/evidence files).\nThe stale 'in v0.1' qualifier is gone (grep count 0), the replacement '(unchanged since v0.1)' wording remains truthful against lore/compiler.py:20's last_validated=None honesty law, check-test-count.sh exited 0, and the full suite passed fresh (588 passed) \u2014 plus the reword leaves every doc-pinned phrase and the audit summary note intact.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "grep -c 'never auto-populated in v0.1' README.md -> 0; the replacement sentence stays true against lore/compiler.py:20 (last_validated=None, never a fabricated date); bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0",
+                "status": "PASS",
+                "detail": "(a) grep -c 'never auto-populated in v0.1' README.md returned 0 (grep exit=1, no matches); README.md:469 now reads '`last_validated` is never auto-populated (unchanged since v0.1) \u2014 no code path writes it'. (b) Replacement is true against lore/compiler.py:20 which states runbooks compiled without validated evidence carry last_validated=None (never a fabricated date); corroborated by lore/runbook.py:66 ('None = NEVER validated') and lore/validate.py:1091 ('this NEVER sets ``last_validated``'), so no code path auto-populates the field and the present-tense sentence holds at the v0.3.0 stamp (README.md:381 'Development version stamp **0.3.0**'). (c) bash scripts/check-test-count.sh -> exit_code=0, 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs'. (d) uv run pytest -x -q -> exit_code=0, '588 passed in 14.65s'."
+              },
+              {
+                "criterion": "Reword does not break the doc-pin tests or the audit output that share this sentence",
+                "status": "PASS",
+                "detail": "tests/test_lore022_freshness_docs.py:57 pins 'never auto-populated' in README.md (still present at README.md:469) and :59 pins 'operator attestation' (still present at README.md:471); lore/__main__.py:709 keeps the summary note ('never auto-populated in v0.1 (operator attestation planned, not implemented)') untouched, so tests/test_cli_surface.py:104 stays green. Fresh-run evidence: uv run pytest -x -q tests/test_lore022_freshness_docs.py tests/test_cli_surface.py tests/test_readme_links.py tests/test_count_guard.py -> exit_code=0, '41 passed in 1.59s'; full suite 588 passed. Working tree clean (only untracked harness/evidence files).",
+                "derived": true
+              }
+            ],
+            "summary": "The stale 'in v0.1' qualifier is gone (grep count 0), the replacement '(unchanged since v0.1)' wording remains truthful against lore/compiler.py:20's last_validated=None honesty law, check-test-count.sh exited 0, and the full suite passed fresh (588 passed) \u2014 plus the reword leaves every doc-pinned phrase and the audit summary note intact.",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 5992
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 5992
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"DOC-14\"}",
+          "exit_code": 0,
+          "output_sha": "d125fa0c0d6ffcabf14a05dd6b6fb30bef8915d764859f45b80936587da4063b"
+        },
+        {
+          "tool": "read_diff",
+          "command": "read_diff {}",
+          "exit_code": 0,
+          "output_sha": "ebbfddd04c8c71afcf97ab48d443e1a2c7b337a6e7712f86e9b11788297f10c5"
+        },
+        {
+          "tool": "run_command",
+          "command": "git -C /home/kara/get-h3/lore show HEAD --stat && git -C /home/kara/get-h3/lore show HEAD",
+          "exit_code": 0,
+          "output_sha": "83fc07ce685b162e4013cc43d32c46a4dc980974e393279a258fd0edb37cf4a1"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -c 'never auto-populated in v0.1' README.md; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "c8b74e97e58e57bfde3633539cc7477652a8c16a671982445362deabeddafae5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n 1,30p lore/compiler.py",
+          "exit_code": 0,
+          "output_sha": "01d954df7893007c0dc97b49a29649d02dc28a4ec7e804107f599bc9492a11b2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n 455,485p README.md && grep -n 'last_validated' README.md",
+          "exit_code": 0,
+          "output_sha": "563126b358bb5b4a5c140821822d9898da0800270e7e8cce7ea2583893f333b6"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn 'last_validated' lore/ --include=*.py | head -50",
+          "exit_code": 0,
+          "output_sha": "ea2be5a712050fd71629004c03f691f745b653eede9d7cf9eb5761182678cb12"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn 'v0\\.1' tests/ README.md | grep -i 'freshness\\|auto-populated\\|unchanged since' | head -20; echo ---; grep -rn 'auto-populated' tests/ | head -20",
+          "exit_code": 0,
+          "output_sha": "06f49ed20e3f8500b74492018ccd539d24caf3b9750a42f61b7bd180918a954b"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && cat tests/test_lore022_freshness_docs.py",
+          "exit_code": 0,
+          "output_sha": "49de72a212ee9b1b4983dec241c4e24db4e067a74ce534c53611e5711b1805d9"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && ls scripts/ && cat .gitreins/config.yaml 2>/dev/null | head -40",
+          "exit_code": 0,
+          "output_sha": "cfe80714dfa39795f41ebf97ce8929330e3ece16e0c546905c88c5d0c6060e49"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -n 'in v0\\.1\\|since v0\\.1\\|v0\\.3\\.0' README.md | head -30",
+          "exit_code": 0,
+          "output_sha": "1158a7d6c5e37c39f562e68dbc20cf6ecd86fb79e25640c4bb2c09639bf06c6d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && bash scripts/check-test-count.sh; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "693cce112a211e55ca2894100365d64785b49c723550d2cecdc29bbb1db87fe6"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n 378,392p README.md",
+          "exit_code": 0,
+          "output_sha": "880c54bb58229a358a453f17e3a9a92a9443904b43ea02b7639438b2f2a92f59"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -x -q 2>&1 | tail -5; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "8c86228d3a6f6a951309c58df89b3acf5a4a977c3171033cc8fe06b2efd25f50"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -x -q tests/test_lore022_freshness_docs.py tests/test_cli_surface.py tests/test_readme_links.py tests/test_count_guard.py 2>&1 | tail -3; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "2c6cec8cd5c73e0f884fd975f53c98bf3a71d2a057eaf9ffe306fbb7ca1b0095"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git status --porcelain && grep -c 'last_validated\\` is never auto-populated' README.md",
+          "exit_code": 1,
+          "output_sha": "d6705bc5172af2b4d92a5f1e6aacaeb1ce6c3ecd2863fbf6ed4cdcd1409cb7bf"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: (a) `grep -c 'never auto-populated in v0.1' README.md` -> 0 (grep exit=1, count 0); README.md:469 now reads \\\"`last_validated` is never auto-populated (unchanged since v0.1) \\u2014 no code path writes it\\\". (b) Replacement stays true vs lore/compiler.py:20 (\\\"last_validated=None (never a fabricated date)\\\"); lore/runbook.py:66 (`last_validated: str | None = None  # ISO-8601, None = NEVER validated`), lore/validate.py:1091 (\\\"this NEVER sets ``last_validated``\\\") \\u2014 no code path auto-populates, so the present-tense claim holds at v0.3.0. (c) `bash scripts/check-test-count.sh` -> exit=0, \\\"PASS: test-count guard: canonical=588 matches live=588\\\". (d) `uv run pytest -x -q` -> exit=0, \\\"588 passed in 14.65s\\\".\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "e7a9ba7ff185895b9967786858ba2744f03373c13e3d4a069d9a3bb5a2e8e14b"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: Reword preserves every phrase pinned by the doc-pin tests \\u2014 tests/test_lore022_freshness_docs.py:57 pins \\\"never auto-populated\\\" in README (still present at README.md:469) and :57-59 pins \\\"operator attestation\\\" (still present at README.md:471); targeted run `uv run pytest -x -q tests/test_lore022_freshness_docs.py tests/test_cli_surface.py tests/test_readme_links.py tests/test_count_guard.py` -> exit=0, \\\"41 passed in 1.59s\\\".\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "854555f4b688deedc872c5103a90b8191b42a5b69bcf43922fab20333adcad7c"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 5992
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "Documentation-only rewording in README.md that preserves the original claim ('no code path writes last_validated') without introducing code, wiring, or tests to review.",
+    "review_state": {
+      "emitted": [],
+      "carried": []
+    }
+  },
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 grep -c 'never auto-populated in v0.1' README.md -> 0; the replacement sentence stays true against lore/compiler.py:20 (last_validated=None, never a fabricated date); bash scripts/check-test-count.sh exits 0; pytest -x -q exits 0: (a) grep -c 'never auto-populated in v0.1' README.md returned 0 (grep exit=1, no matches); README.md:469 now reads '`last_validated` is never auto-populated (unchanged since v0.1) \u2014 no code path writes it'. (b) Replacement is true against lore/compiler.py:20 which states runbooks compiled without validated evidence carry last_validated=None (never a fabricated date); corroborated by lore/runbook.py:66 ('None = NEVER validated') and lore/validate.py:1091 ('this NEVER sets ``last_validated``'), so no code path auto-populates the field and the present-tense sentence holds at the v0.3.0 stamp (README.md:381 'Development version stamp **0.3.0**'). (c) bash scripts/check-test-count.sh -> exit_code=0, 'PASS: test-count guard: canonical=588 matches live=588; class-count=13; no stale count literals in living docs'. (d) uv run pytest -x -q -> exit_code=0, '588 passed in 14.65s'.\n  \u2713 Reword does not break the doc-pin tests or the audit output that share this sentence: tests/test_lore022_freshness_docs.py:57 pins 'never auto-populated' in README.md (still present at README.md:469) and :59 pins 'operator attestation' (still present at README.md:471); lore/__main__.py:709 keeps the summary note ('never auto-populated in v0.1 (operator attestation planned, not implemented)') untouched, so tests/test_cli_surface.py:104 stays green. Fresh-run evidence: uv run pytest -x -q tests/test_lore022_freshness_docs.py tests/test_cli_surface.py tests/test_readme_links.py tests/test_count_guard.py -> exit_code=0, '41 passed in 1.59s'; full suite 588 passed. Working tree clean (only untracked harness/evidence files).\nThe stale 'in v0.1' qualifier is gone (grep count 0), the replacement '(unchanged since v0.1)' wording remains truthful against lore/compiler.py:20's last_validated=None honesty law, check-test-count.sh exited 0, and the full suite passed fresh (588 passed) \u2014 plus the reword leaves every doc-pinned phrase and the audit summary note intact.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-11-29T16:54:37.281386",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-11-29T16:54:37.296678+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 1577,
+        "truncated": false,
+        "source": "git show c90649c063dc"
+      }
+    ],
+    "task_id": "DOC-14"
+  }
+}

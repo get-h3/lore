@@ -1,0 +1,20 @@
+{
+  "tick_id": "lore-foreman-2026-11-29-16-44-11",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 5,
+  "mode": "foreman-direct-serial",
+  "wave_floor_note": "only one dispatchable row existed: QA-LORE-9 (P3) is deferred/owner-routed to coding-hermes-tools QA; DOC-14 (P5) is a one-file docs fix executed foreman-direct per the lore runbook's direct docs/mechanical-fix clause",
+  "rows": [
+    {
+      "id": "DOC-14",
+      "status_at_manifest_write": "in_progress (gitreins) / pending (board)",
+      "action": "foreman-direct implement + judge + close",
+      "worktree": null,
+      "branch": "main",
+      "implementation_commit": "c90649c"
+    }
+  ],
+  "started_at": "2026-11-29T16:44:11-05:00"
+}

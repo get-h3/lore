@@ -1,0 +1,33 @@
+commit c90649c063dcb2c7fbe85ad2c76ca1583b309674
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Sun Nov 29 11:52:45 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Sun Nov 29 11:52:45 2026 -0500
+
+    docs: reword README freshness qualifier to version-stable phrasing
+    
+    'in v0.1' scoped a present-tense honesty-law sentence to an obsolete stamp;
+    '(unchanged since v0.1)' keeps the historical note without letting a v0.3.0
+    reader think the sentence expired. Premise verified against
+    lore/compiler.py:20 (last_validated=None, never a fabricated date).
+    Addresses DOC-14.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ README.md | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index 598a1e6..6419878 100644
+--- a/README.md
++++ b/README.md
+@@ -466,7 +466,8 @@ does not:
+ - `lore audit [--format table|json|md]` — the PRD US-3 coverage + freshness
+   matrix: per registry class, runbook-compiled, check count, real-command count
+   (vs the honest `no data` sentinel), and freshness. Freshness is honest:
+-  `last_validated` is never auto-populated in v0.1 — no code path writes it
++  `last_validated` is never auto-populated (unchanged since v0.1) — no code path
++  writes it
+   (a lint run is not operator attestation; operator attestation is planned,
+   not implemented) — so every runbook says `no data` until a human attests.
+   Never a fabricated date. Today's freshness signal is the lint itself:
