@@ -115,8 +115,9 @@ JSON):
 
 ### Check 1 (read-only)
 
-    logsey query "SELECT message, ts FROM logs WHERE message LIKE '%drain 503%' AND ts >= now() - INTERVAL 30 MINUTE"
-
+```sh
+logsey query "SELECT message, ts FROM logs WHERE message LIKE '%drain 503%' AND ts >= now() - INTERVAL 30 MINUTE"
+```
 - Healthy: no rows
 - Incident: 503s on in-flight requests while the gateway restarts/reloads
 - Decision: confirm the class signature before touching anything
