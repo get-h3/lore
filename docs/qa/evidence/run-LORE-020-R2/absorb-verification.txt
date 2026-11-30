@@ -1,0 +1,10 @@
+LORE-020-R2 live seam verification (foreman-direct finish of crashed session work)
+date: 2026-11-30T17:13:18Z
+input: exact saved logsey 0.2.1 export from dogfood run 19 (export2.md, scratch lore-dogfood-20261129-160529)
+command: uv run python -m lore absorb --window 1h --source dogfood-dagger --trail-file export2.md
+absorb rc: 0 (was rc 0 EMPTY at measured tree a38e231 — the regression)
+proposals: 1
+source: dogfood-dagger
+blocks_total: 44  blocks_classified: 44
+evidence_trail entries: 44
+result: PASS — non-empty export consumed; proposals carry source=dogfood-dagger

@@ -153,7 +153,9 @@ class EvidenceBlock:
 
 
 # ---------------------------------------------------------- logsey export parse
-_EXPORT_HEADER_RE = re.compile(r"logsey\s+export\b")
+_EXPORT_HEADER_RE = re.compile(
+    r"logsey\s+(export|evidence\s*[-/]?\s*block)|##\s*logsey\b", re.IGNORECASE
+)
 _FENCE_RE = re.compile(r"^```(\w*)\s*$")
 _TS_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)\s+")
 _KV_RE = re.compile(r"(\w[\w.-]*)=(\S+)")
@@ -245,6 +247,27 @@ def parse_logsey_export(text: str) -> list[EvidenceBlock]:
             break
 
     if fence_start is None:
+        md_rows = _markdown_table_rows(lines)
+        # Shipped logsey (>= 0.2.1) emits a Markdown export: a "## logsey
+        # evidence block" header followed by pipe-table rows, with no fence
+        # and no bare ISO lines. Consume that shape here rather than silently
+        # returning [] (which is what the old behaviour did).
+        if has_header and md_rows:
+            blocks: list[EvidenceBlock] = []
+            window = None
+            wm = re.search(r"--window\s+(\S+)", " ".join(lines))
+            if wm:
+                window = wm.group(1)
+            for cells in md_rows:
+                b = _block_from_markdown_row(cells, window=window)
+                if b is not None:
+                    blocks.append(b)
+            if not blocks:
+                raise LogseyExportParseError(
+                    "markdown export marker present but no parseable evidence rows; "
+                    f"{LOGSEY_EXPORT_SHAPE_HINT}"
+                )
+            return blocks
         if has_header:
             raise LogseyExportParseError(
                 f"found export marker but no fenced block; {LOGSEY_EXPORT_SHAPE_HINT}"
@@ -365,3 +388,57 @@ def attach_evidence(
 # Attaching takes the Runbook structurally (duck-typed frozen dataclass with
 # checks/evidence_trail — exactly what dataclasses.replace needs), so there is
 # no import cycle with lore.runbook at module load.
+
+
+def _markdown_table_rows(lines: list[str]) -> list[list[str]]:
+    """Return the data rows of the first markdown table found in lines."""
+    collected: list[list[str]] = []
+    for ln in lines:
+        s = ln.strip()
+        if not s.startswith("|"):
+            continue
+        if re.fullmatch(r"[\s|:-]+", s):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if not any(cells):
+            continue
+        collected.append(cells)
+    if len(collected) >= 2:
+        header_words = {
+            "timestamp",
+            "kind",
+            "source",
+            "severity",
+            "detail",
+            "ts",
+            "id",
+            "level",
+            "message",
+            "component",
+            "unit",
+        }
+        if any(c.lower() in header_words for c in collected[0]):
+            collected = collected[1:]
+    return collected
+
+
+def _block_from_markdown_row(
+    cells: list[str], *, window: str | None
+) -> EvidenceBlock | None:
+    """Build a block from one markdown table data row."""
+    detail = " | ".join(c for c in cells if c)
+    if not detail:
+        return None
+    observed_at = None
+    for c in cells:
+        if re.match(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", c):
+            observed_at = c
+            break
+    return EvidenceBlock(
+        kind="logsey-export",
+        detail=detail,
+        source=None,
+        observed_at=observed_at,
+        window=window,
+        fields={"row": list(cells)},
+    )
