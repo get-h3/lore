@@ -1,0 +1,448 @@
+commit 6d81c3fcea53246be0c0660112fa2ee1e05e6bb3
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Mon Nov 30 12:14:10 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Mon Nov 30 12:14:10 2026 -0500
+
+    fix(absorb): parse shipped logsey Markdown export shape. Addresses LORE-020-R2.
+    
+    logsey >= 0.2.1 emits '## logsey evidence block' plus a Markdown pipe table —
+    no fenced block, no bare ISO lines. parse_logsey_export fell through every
+    branch and returned [], so lore absorb answered exit 0 with 'no classifiable
+    evidence blocks' for a non-empty 44-row export (dogfood run 19, tree a38e231).
+    
+    Widen the export-header regex, consume the first Markdown table into
+    logsey-export blocks (derived counts), and keep the explicit failures:
+    marker without table rows still raises; legacy fenced shape unchanged;
+    pipe tables without the logsey header stay unclaimed empty input.
+    
+    Tests: tests/test_lore020r2_logsey_md_export.py (5) — fixture-backed parse,
+    absorb integration (rc 0, source=dogfood-dagger, blocks_total==classified),
+    explicit-failure arm, two near-miss guards. Count sync 588->593 across
+    README/CONTRIBUTING/INSTALL/skills/test-count.txt. Live seam proof vs the
+    real run-19 export: docs/qa/evidence/run-LORE-020-R2/.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ CONTRIBUTING.md                                    |   2 +-
+ README.md                                          |   4 +-
+ docs/INSTALL.md                                    |   4 +-
+ docs/qa/evidence/run-LORE-020-R2/README.md         |  44 +++++++
+ .../run-LORE-020-R2/absorb-verification.txt        |  10 ++
+ lore/evidence.py                                   |  79 +++++++++++-
+ scripts/test-count.txt                             |   2 +-
+ skills/lore-usage/SKILL.md                         |   2 +-
+ tests/fixtures/logsey-export-021-md.md             |  15 +++
+ tests/test_lore020r2_logsey_md_export.py           | 140 +++++++++++++++++++++
+ 10 files changed, 294 insertions(+), 8 deletions(-)
+
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index e18e766..510ad6c 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -25,7 +25,7 @@ skipped it; the suite fails fast with that reminder.
+ Once `.venv` exists, run the full gate from the repository root:
+ 
+ ```sh
+-uv run pytest -q                    # tests (green at 588 passed)
++uv run pytest -q                    # tests (green at 593 passed)
+ uv run ruff check .                 # lint — "All checks passed!"
+ uv run ruff format --check .        # formatting — "N files already formatted"
+ uv run scripts/check-test-count.sh  # test-count sync guard
+diff --git a/README.md b/README.md
+index 6419878..4e1d376 100644
+--- a/README.md
++++ b/README.md
+@@ -139,7 +139,7 @@ Run the tests and lint that gate every change (see
+ [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor workflow):
+ 
+ ```sh
+-uv run pytest -q        # 588 passed
++uv run pytest -q        # 593 passed
+ uv run ruff check .     # All checks passed!
+ ```
+ 
+@@ -393,7 +393,7 @@ does not:
+ ### Shipped — runs today, verified on `main`
+ 
+ - The failure-class taxonomy + classifier (13 curated classes + `unclassified`),
+-  with **588 tests passing** and a clean `ruff check`.
++  with **593 tests passing** and a clean `ruff check`.
+ - The `lore match "<symptoms>"` command — the responder's entry point.
+   Flags: `match [--class CLASS_ID]` filters results to only the named registry
+   class (ships today; not planned-only).
+diff --git a/docs/INSTALL.md b/docs/INSTALL.md
+index e7dfa9b..b0ad299 100644
+--- a/docs/INSTALL.md
++++ b/docs/INSTALL.md
+@@ -82,14 +82,14 @@ Real output on the current tree:
+ ........................................................................ [ 55%]
+ ........................................................................ [ 83%]
+ ........................................................................ [100%]
+-588 passed
++593 passed
+ ```
+ 
+ ```
+ All checks passed!
+ ```
+ 
+-The count to expect is **588 tests** (51 test files: taxonomy, classifier,
++The count to expect is **593 tests** (51 test files: taxonomy, classifier,
+ compiler, evidence, validate, and the CLI/QA-coverage suites added since). If
+ your run says something else, you are on a different revision — check
+ `git log` before trusting this document.
+diff --git a/docs/qa/evidence/run-LORE-020-R2/README.md b/docs/qa/evidence/run-LORE-020-R2/README.md
+new file mode 100644
+index 0000000..2454c92
+--- /dev/null
++++ b/docs/qa/evidence/run-LORE-020-R2/README.md
+@@ -0,0 +1,44 @@
++# LORE-020-R2 — shipped logsey Markdown export consumed by lore absorb
++
++Fix tree: foreman-direct finish of a crashed session's implementation
++(`lore/evidence.py` Markdown-export branch, mtime 2026-11-30 05:34, no live
++writer at tick lore-foreman-2026-11-30-17-08-30; recovered per dirty-state
++clause 15).
++
++## Red arm (the regression, committed evidence)
++
++docs/dogfood/2026-11-29-run19-integration.md + docs/qa/evidence/run19/INDEX.md
++(measured tree a38e231): producer `logsey export --window 1h --format md`
++returned rc 0, `## logsey evidence block`, 42+ Markdown table rows, no fenced
++block; consumer `lore absorb --trail-file <export>` returned rc 0 with "no
++classifiable evidence blocks — nothing proposed, nothing written".
++
++## Green arm
++
++1. Live seam: the exact run-19 command against the exact saved export
++   (scratch `lore-dogfood-20261129-160529/export2.md`) now returns rc 0 with
++   ONE proposal, source=dogfood-dagger, blocks_total=44, blocks_classified=44,
++   evidence_trail=44. Summary: absorb-verification.txt (this directory).
++2. Fixture-backed tests: tests/test_lore020r2_logsey_md_export.py against
++   tests/fixtures/logsey-export-021-md.md (synthetic wire-shape twin of the
++   real 0.2.1 export; no host log data committed to the public repo):
++   - shipped Markdown shape parses to DERIVED-count logsey-export blocks;
++   - absorb --trail-file fixture: rc 0, proposal source=dogfood-dagger,
++     blocks_total == blocks_classified == derived rows > 0, non-empty trail;
++   - header without table rows raises LogseyExportParseError (never silent []);
++   - legacy fenced shape still parses; pipe table without the logsey header
++     stays unclaimed empty input.
++
++## Gates
++
++- uv run pytest -q: 593 passed (was 588; +5 tests here).
++- bash scripts/check-test-count.sh: PASS canonical=593 live=593, class-count=13,
++  no stale count literals (README, CONTRIBUTING, docs/INSTALL, skills/lore-usage
++  synced in the same commit).
++- uv run ruff check .: All checks passed.
++
++## Disclosure
++
++The real export's row texts are fleet-internal; the committed fixture is a
++synthetic shape twin, and the live verification against the real export is
++summarized (counts only, no row contents) in absorb-verification.txt.
+diff --git a/docs/qa/evidence/run-LORE-020-R2/absorb-verification.txt b/docs/qa/evidence/run-LORE-020-R2/absorb-verification.txt
+new file mode 100644
+index 0000000..aaa1db9
+--- /dev/null
++++ b/docs/qa/evidence/run-LORE-020-R2/absorb-verification.txt
+@@ -0,0 +1,10 @@
++LORE-020-R2 live seam verification (foreman-direct finish of crashed session work)
++date: 2026-11-30T17:13:18Z
++input: exact saved logsey 0.2.1 export from dogfood run 19 (export2.md, scratch lore-dogfood-20261129-160529)
++command: uv run python -m lore absorb --window 1h --source dogfood-dagger --trail-file export2.md
++absorb rc: 0 (was rc 0 EMPTY at measured tree a38e231 — the regression)
++proposals: 1
++source: dogfood-dagger
++blocks_total: 44  blocks_classified: 44
++evidence_trail entries: 44
++result: PASS — non-empty export consumed; proposals carry source=dogfood-dagger
+diff --git a/lore/evidence.py b/lore/evidence.py
+index f66a90e..082976b 100644
+--- a/lore/evidence.py
++++ b/lore/evidence.py
+@@ -153,7 +153,9 @@ class EvidenceBlock:
+ 
+ 
+ # ---------------------------------------------------------- logsey export parse
+-_EXPORT_HEADER_RE = re.compile(r"logsey\s+export\b")
++_EXPORT_HEADER_RE = re.compile(
++    r"logsey\s+(export|evidence\s*[-/]?\s*block)|##\s*logsey\b", re.IGNORECASE
++)
+ _FENCE_RE = re.compile(r"^```(\w*)\s*$")
+ _TS_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)\s+")
+ _KV_RE = re.compile(r"(\w[\w.-]*)=(\S+)")
+@@ -245,6 +247,27 @@ def parse_logsey_export(text: str) -> list[EvidenceBlock]:
+             break
+ 
+     if fence_start is None:
++        md_rows = _markdown_table_rows(lines)
++        # Shipped logsey (>= 0.2.1) emits a Markdown export: a "## logsey
++        # evidence block" header followed by pipe-table rows, with no fence
++        # and no bare ISO lines. Consume that shape here rather than silently
++        # returning [] (which is what the old behaviour did).
++        if has_header and md_rows:
++            blocks: list[EvidenceBlock] = []
++            window = None
++            wm = re.search(r"--window\s+(\S+)", " ".join(lines))
++            if wm:
++                window = wm.group(1)
++            for cells in md_rows:
++                b = _block_from_markdown_row(cells, window=window)
++                if b is not None:
++                    blocks.append(b)
++            if not blocks:
++                raise LogseyExportParseError(
++                    "markdown export marker present but no parseable evidence rows; "
++                    f"{LOGSEY_EXPORT_SHAPE_HINT}"
++                )
++            return blocks
+         if has_header:
+             raise LogseyExportParseError(
+                 f"found export marker but no fenced block; {LOGSEY_EXPORT_SHAPE_HINT}"
+@@ -365,3 +388,57 @@ def attach_evidence(
+ # Attaching takes the Runbook structurally (duck-typed frozen dataclass with
+ # checks/evidence_trail — exactly what dataclasses.replace needs), so there is
+ # no import cycle with lore.runbook at module load.
++
++
++def _markdown_table_rows(lines: list[str]) -> list[list[str]]:
++    """Return the data rows of the first markdown table found in lines."""
++    collected: list[list[str]] = []
++    for ln in lines:
++        s = ln.strip()
++        if not s.startswith("|"):
++            continue
++        if re.fullmatch(r"[\s|:-]+", s):
++            continue
++        cells = [c.strip() for c in s.strip("|").split("|")]
++        if not any(cells):
++            continue
++        collected.append(cells)
++    if len(collected) >= 2:
++        header_words = {
++            "timestamp",
++            "kind",
++            "source",
++            "severity",
++            "detail",
++            "ts",
++            "id",
++            "level",
++            "message",
++            "component",
++            "unit",
++        }
++        if any(c.lower() in header_words for c in collected[0]):
++            collected = collected[1:]
++    return collected
++
++
++def _block_from_markdown_row(
++    cells: list[str], *, window: str | None
++) -> EvidenceBlock | None:
++    """Build a block from one markdown table data row."""
++    detail = " | ".join(c for c in cells if c)
++    if not detail:
++        return None
++    observed_at = None
++    for c in cells:
++        if re.match(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", c):
++            observed_at = c
++            break
++    return EvidenceBlock(
++        kind="logsey-export",
++        detail=detail,
++        source=None,
++        observed_at=observed_at,
++        window=window,
++        fields={"row": list(cells)},
++    )
+diff --git a/scripts/test-count.txt b/scripts/test-count.txt
+index 9745b4b..651c401 100644
+--- a/scripts/test-count.txt
++++ b/scripts/test-count.txt
+@@ -1 +1 @@
+-588
++593
+diff --git a/skills/lore-usage/SKILL.md b/skills/lore-usage/SKILL.md
+index cc719f0..adb831b 100644
+--- a/skills/lore-usage/SKILL.md
++++ b/skills/lore-usage/SKILL.md
+@@ -124,7 +124,7 @@ exist", run `uv tool upgrade lore` before filing a bug.
+ ## Dev loop
+ 
+ ```sh
+-uv run pytest -q    # expect: 588 passed (count synced to scripts/test-count.txt, LORE-029)
++uv run pytest -q    # expect: 593 passed (count synced to scripts/test-count.txt, LORE-029)
+ uv run ruff check . # expect: All checks passed!
+ ```
+ 
+diff --git a/tests/fixtures/logsey-export-021-md.md b/tests/fixtures/logsey-export-021-md.md
+new file mode 100644
+index 0000000..d22ec01
+--- /dev/null
++++ b/tests/fixtures/logsey-export-021-md.md
+@@ -0,0 +1,15 @@
++## logsey evidence block
++
++- captured: 2026-11-29T16:32:18Z
++- corpus: /home/example/.local/share/logsey/corpus.jsonl
++- window: last 1h (rows before 2026-11-29T15:32:18Z or without a parsable ts are excluded)
++- engine: JSONL corpus mini-engine (pre-DuckDB, LOGSEY-006)
++
++| rowid | source | ts | level | message |
++|---|---|---|---|---|
++| 1001 | app-watchdog | 2026-11-29T15:35:01Z | INFO | WATCHDOG: example service restarted |
++| 1002 | app-scheduler | 2026-11-29T15:36:23Z | WARN | provider lane drained (example incident) |
++| 1003 | app-composite | 2026-11-29T15:39:20Z | INFO | [gateway-memory] rc=0 out=0b |
++| 1004 | app-watchdog | 2026-11-29T15:45:01Z | INFO | WATCHDOG: heartbeat ok |
++| 1005 | app-skill-lock | 2026-11-29T16:17:19Z | WARN | DRIFT in example-skill — reverting |
++| 1006 | app-watchdog | 2026-11-29T16:30:01Z | INFO | WATCHDOG: no process (restart in progress?) |
+diff --git a/tests/test_lore020r2_logsey_md_export.py b/tests/test_lore020r2_logsey_md_export.py
+new file mode 100644
+index 0000000..1d54997
+--- /dev/null
++++ b/tests/test_lore020r2_logsey_md_export.py
+@@ -0,0 +1,140 @@
++"""LORE-020-R2 — shipped logsey Markdown export must not silently become empty.
++
++Recurrence of LORE-020 with a new mechanism: logsey 0.2.1 (shipped) emits a
++``## logsey evidence block`` header plus a Markdown pipe table — no fenced
++block, no bare ISO lines. ``parse_logsey_export`` used to fall through every
++shape branch and return ``[]``, so ``lore absorb`` answered exit 0 with "no
++classifiable evidence blocks" for a non-empty 40+ row export (dogfood run 19,
++measured tree a38e231: producer rc 0, consumer rc 0, zero proposals).
++
++Contracts pinned here:
++
++1. The shipped Markdown export shape parses into ``logsey-export`` blocks
++   (fixture mirrors the real producer wire shape; row counts are DERIVED from
++   the fixture file, never hardcoded).
++2. Producer-to-consumer integration: the exact dogfood command
++   (``absorb --window 1h --source dogfood-dagger --trail-file <export>``)
++   yields a proposal carrying ``source=dogfood-dagger`` with every block
++   classified — an exit-0 "no classifiable evidence blocks" result for this
++   fixture FAILS.
++3. Header present but no Markdown table rows stays an explicit failure
++   (never a silent empty result).
++4. Near-miss guards: the legacy fenced shape still parses; pipe-table text
++   WITHOUT the logsey header stays unclaimed empty input (no false positive).
++"""
++
++from __future__ import annotations
++
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++from lore.evidence import LogseyExportParseError, parse_logsey_export
++
++FIXTURE = Path(__file__).parent / "fixtures" / "logsey-export-021-md.md"
++
++
++def _fixture_text() -> str:
++    return FIXTURE.read_text(encoding="utf-8")
++
++
++def _fixture_row_count() -> int:
++    """DERIVED count: data rows of the fixture's pipe table."""
++    rows = 0
++    for line in _fixture_text().splitlines():
++        s = line.strip()
++        if s.startswith("|") and not _is_separator(s) and not _is_header_row(s):
++            rows += 1
++    return rows
++
++
++def _is_separator(s: str) -> bool:
++    import re
++
++    return bool(re.fullmatch(r"[\s|:-]+", s))
++
++
++def _is_header_row(s: str) -> bool:
++    return "rowid" in s
++
++
++def test_md_export_shape_parses_to_blocks():
++    """The shipped 0.2.1 Markdown export shape parses into evidence blocks."""
++    text = _fixture_text()
++    blocks = parse_logsey_export(text)
++    expected = _fixture_row_count()
++    assert len(blocks) == expected, (len(blocks), expected)
++    assert expected >= 2  # sanity: the fixture is a real table, not degenerate
++    for b in blocks:
++        assert b.kind == "logsey-export"
++        assert b.observed_at is not None  # the ts column parsed
++        assert b.detail  # row cells joined, never blank
++    assert blocks[0].detail.startswith("1001 | app-watchdog")
++
++
++def test_md_export_header_without_table_rows_is_explicit_failure():
++    """Marker present, no Markdown table: explicit error, NOT a silent []."""
++    text = "## logsey evidence block\n\n- captured: 2026-11-29T16:32:18Z\n\nno table here\n"
++    with pytest.raises(LogseyExportParseError) as ei:
++        parse_logsey_export(text)
++    assert "export" in str(ei.value).lower() or "fenced" in str(ei.value).lower()
++
++
++def test_legacy_fenced_export_still_parses():
++    """Near-miss guard: the older header+fenced shape still goes through."""
++    text = (
++        "logsey export --window 1h\n"
++        "```\n"
++        '2026-10-18T14:30:00Z kind=logsey-export detail="legacy fenced row"\n'
++        "```\n"
++    )
++    blocks = parse_logsey_export(text)
++    assert len(blocks) == 1
++    assert blocks[0].kind == "logsey-export"
++    assert blocks[0].observed_at is not None
++
++
++def test_pipe_table_without_header_stays_unclaimed_empty():
++    """Pipe-table text with NO logsey marker: still empty (unclaimed input)."""
++    text = "| a | b |\n|---|---|\n| 1 | 2 |\n"
++    assert parse_logsey_export(text) == []
++
++
++def test_absorb_md_export_fixture_produces_dogfood_dagger_proposals():
++    """Integration: the exact run-19 consumer command classifies every row.
++
++    FAILIF: exit 0 with "no classifiable evidence blocks" (the LORE-020
++    regression) — the fixture is non-empty, so the proposal must carry
++    source=dogfood-dagger with blocks_total == blocks_classified > 0.
++    """
++    r = subprocess.run(
++        [
++            sys.executable,
++            "-m",
++            "lore",
++            "absorb",
++            "--window",
++            "1h",
++            "--source",
++            "dogfood-dagger",
++            "--trail-file",
++            str(FIXTURE),
++        ],
++        capture_output=True,
++        text=True,
++        check=False,
++    )
++    assert "no classifiable evidence blocks" not in r.stdout
++    assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
++    proposals = json.loads(r.stdout)
++    assert isinstance(proposals, list) and proposals
++    p = proposals[0]
++    assert p["source"] == "dogfood-dagger"
++    sweep = p["sweep"]
++    assert sweep["blocks_total"] == sweep["blocks_class"]
++    assert sweep["blocks_total"] == _fixture_row_count()
++    assert sweep["blocks_total"] > 0
++    assert p["added"]["evidence_trail"], "proposal must carry the parsed trail"
