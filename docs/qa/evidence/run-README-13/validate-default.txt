@@ -1,0 +1,54 @@
+tip=8d0066f5c67a99092daab33acd137b4a8ac8c97a readme_sha256=716fcf7e6c15865798b05abbda4b3baf6276a043253aff209cbe671073773d8f
+### CMD: uv run python -m lore validate --help
+usage: lore validate [-h] [--class CLASS_ID] [--format {json,md}] [--execute]
+
+options:
+  -h, --help          show this help message and exit
+  --class CLASS_ID    lint one class; omit to lint every registry class
+  --format {json,md}  output format (default: json)
+  --execute           OPT-IN: actually run the gate-approved read-only
+                      commands (default is plan-only, nothing is executed)
+### RC: 0
+
+### CMD: uv run python -m lore validate   (no --format: default mode)
+[
+  {
+    "class_id": "gateway-drain-window",
+    "mode": "plan",
+    "note": "plan only \u2014 no command was executed; pass --execute to run the gate-approved read-only commands",
+    "would_run": [
+      {
+        "order": 1,
+        "command": "logsey query \"SELECT message, ts FROM logs WHERE message LIKE '%drain 503%' AND ts >= now() - INTERVAL 30 MINUTE\""
+      },
+      {
+        "order": 2,
+        "command": "grep -c 'drain 503' <gateway-log-path>"
+      },
+      {
+        "order": 3,
+        "command": "curl -s -o /dev/null -w '%{http_code}' <gateway-health-url>"
+      },
+      {
+        "order": 4,
+        "command": "grep -c 'enabled.*false' <scheduler-fleet-config>"
+      },
+      {
+        "order": 5,
+        "command": "curl -s <gateway-metrics-url> | grep -c 'in_flight'"
+### RC: 0
+
+### README claim lines:
+- The read-only command lint (`lore validate`): re-runs each runbook's checks and
+  flips a drifted runbook to `stale`, carrying the reason. **Default is plan
+  mode** — it lists what *would* run and executes nothing; `--execute` opts in.
+  `validate [--format {json,md}]` renders the report as JSON or markdown
+  instead of the default table.
+  The report carries a machine-checkable honesty label: the lint proves commands
+  *parse and answer*, **not** that recovery *succeeds*. Executed checks grade the
+
+### source: format help strings with defaults
+881:        help="output format (default: json)",
+903:        help="output format (default: json)",
+1055:        help="output format (default: md)",
+1080:        help="output format (default: table)",

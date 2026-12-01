@@ -349,3 +349,5 @@
 {"id":509,"event_type":"task_completed","event":null,"actor":"foreman","task_id":"LORE-020-R2","timestamp":"2026-11-30T17:19:16Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"complete\"}"}
 {"id":510,"event_type":"task_created","event":null,"actor":"foreman","task_id":"LORE-20261014","timestamp":"2026-12-01T09:36:25Z","tick":null,"ch_trace":null,"detail":"{\"id\":\"LORE-20261014\",\"status\":\"pending\"}"}
 {"id":511,"event_type":"task_completed","event":null,"actor":"foreman","task_id":"LORE-20261014","timestamp":"2026-12-01T10:22:43Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"d583f838\"}"}
+{"id":512,"event_type":"task_created","event":null,"actor":"foreman","task_id":"README-13","timestamp":"2026-12-01T21:29:37Z","tick":null,"ch_trace":null,"detail":"{\"id\":\"README-13\",\"status\":\"pending\"}"}
+{"id":513,"event_type":"task_created","event":null,"actor":"foreman","task_id":"README-14","timestamp":"2026-12-01T21:29:37Z","tick":null,"ch_trace":null,"detail":"{\"id\":\"README-14\",\"status\":\"pending\"}"}

@@ -1,0 +1,22 @@
+tip=8d0066f5c67a99092daab33acd137b4a8ac8c97a readme_sha256=716fcf7e6c15865798b05abbda4b3baf6276a043253aff209cbe671073773d8f
+### CMD: uv run python -m lore audit   (last line = summary)
+
+summary: 14 classes; 1 with zero real commands; last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented — a lint run is not attestation); today's freshness signal is the lint itself — the stale flag and its drift reason — and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation).
+### RC: 0
+
+### README claim lines 470-480:
+  writes it
+  (a lint run is not operator attestation; operator attestation is planned,
+  not implemented) — so every runbook says `no data` until a human attests.
+  Never a fabricated date. Today's freshness signal is the lint itself:
+  `lore validate --execute` flips a drifted runbook to `stale` and carries
+  the drift reason. The registry has 13 curated classes PLUS the
+  `unclassified` catch-all bucket (14 rows, never 14 classes): the bucket
+  row is marked so scripted consumers can tell them apart — JSON carries
+  `bucket: true` on the unclassified entry only (curated entries have no
+  `bucket` key), and the table/md render it as `[bucket] unclassified` with
+  `yes` in the dedicated bucket column (curated rows show `-`).
+
+### source: audit summary renderers
+754:            f"**Summary:** {len(rows)} classes; {zero_command} with zero real "
+805:        f"summary: {len(rows)} classes; {zero_command} with zero real "
