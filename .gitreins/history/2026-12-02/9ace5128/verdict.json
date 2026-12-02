@@ -1,0 +1,260 @@
+{
+  "task_id": "README-4-R2",
+  "task_title": "docs/INSTALL.md stale test-file count (51 vs 52)",
+  "task_criteria": [
+    "PROOF: docs/INSTALL.md states 52 test files and the string \"51 test files\" is absent; git ls-tree -r --name-only HEAD tests/ | grep -c \"^tests/test_.*\\.py$\" prints 52; a fresh full pytest run prints \"593 passed\"; bash scripts/check-test-count.sh exits 0 printing canonical=593 live=593. FAILIF: \"51 test files\" still present, the stated file count disagrees with the tree, the suite count differs from 593, or the guard script fails."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "2bd5d89de8b5d230835a54a0d1276b4833446d9e",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "a79591c8fc793f43d46753f05b4a562b9ff74068754b735b0b020a32b2851965",
+  "working_tree_dirty_path_count": 15,
+  "items": [
+    {
+      "criterion": "PROOF: docs/INSTALL.md states 52 test files and the string \"51 test files\" is absent; git ls-tree -r --name-only HEAD tests/ | grep -c \"^tests/test_.*\\.py$\" prints 52; a fresh full pytest run prints \"593 passed\"; bash scripts/check-test-count.sh exits 0 printing canonical=593 live=593. FAILIF: \"51 test files\" still present, the stated file count disagrees with the tree, the suite count differs from 593, or the guard script fails.",
+      "status": "PASS",
+      "detail": "docs/INSTALL.md:92 reads 'The count to expect is **593 tests** (52 test files: taxonomy, classifier, ...)'; grep -rn '51 test files' docs/INSTALL.md exits 1 (absent); `git ls-tree -r --name-only HEAD tests/ | grep -c '^tests/test_.*\\.py$'` prints 52; fresh `uv run pytest -q` prints '593 passed in 8.06s'; `bash scripts/check-test-count.sh` exits 0 printing 'PASS: test-count guard: canonical=593 matches live=593; class-count=13; no stale count literals in living docs' (scripts/test-count.txt contains 593)."
+    }
+  ],
+  "not_reviewed": {
+    "reason": "full coverage \u2014 the single criterion was verified end-to-end with command output (doc grep, git ls-tree count, fresh pytest run, guard script) and the changed doc file read in full.",
+    "areas": []
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n2:44PM INF scanned ~6348560 bytes (6.35 MB) in 4.55s\n2:44PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 384 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 593 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  7%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 15%]\ntests/test_compiler.py .............................                     [ 20%]\ntests/test_consult.py ....................                               [ 23%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 26%]\ntests/test_evidence.py ......................                            [ 30%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 36%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\ntests/test_lore045_validate_history.py ....................              [ 50%]\ntests/test_lore046_match_output.py ...........                           [ 52%]\n\n\u2026 [880 chars omitted \u2014 11 line(s)] \u2026\ntests/test_lore061_env_absent_rendering.py .......                       [ 67%]\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 73%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 75%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 79%]\ntests/test_prom_export.py .......                                        [ 80%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 82%]\ntests/test_review002_recall.py ........                                  [ 83%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 593 passed in 7.63s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: docs/INSTALL.md states 52 test files and the string \"51 test files\" is absent; git ls-tree -r --name-only HEAD tests/ | grep -c \"^tests/test_.*\\.py$\" prints 52; a fresh full pytest run prints \"593 passed\"; bash scripts/check-test-count.sh exits 0 printing canonical=593 live=593. FAILIF: \"51 test files\" still present, the stated file count disagrees with the tree, the suite count differs from 593, or the guard script fails.: docs/INSTALL.md:92 reads 'The count to expect is **593 tests** (52 test files: taxonomy, classifier, ...)'; grep -rn '51 test files' docs/INSTALL.md exits 1 (absent); `git ls-tree -r --name-only HEAD tests/ | grep -c '^tests/test_.*\\.py$'` prints 52; fresh `uv run pytest -q` prints '593 passed in 8.06s'; `bash scripts/check-test-count.sh` exits 0 printing 'PASS: test-count guard: canonical=593 matches live=593; class-count=13; no stale count literals in living docs' (scripts/test-count.txt contains 593).\ndocs/INSTALL.md correctly states 52 test files / 593 tests, the stale '51 test files' string is gone, the tree count is 52, a fresh pytest run reports 593 passed, and the count guard exits 0 with canonical=593 live=593.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 PROOF: docs/INSTALL.md states 52 test files and the string \"51 test files\" is absent; git ls-tree -r --name-only HEAD tests/ | grep -c \"^tests/test_.*\\.py$\" prints 52; a fresh full pytest run prints \"593 passed\"; bash scripts/check-test-count.sh exits 0 printing canonical=593 live=593. FAILIF: \"51 test files\" still present, the stated file count disagrees with the tree, the suite count differs from 593, or the guard script fails.: docs/INSTALL.md:92 reads 'The count to expect is **593 tests** (52 test files: taxonomy, classifier, ...)'; grep -rn '51 test files' docs/INSTALL.md exits 1 (absent); `git ls-tree -r --name-only HEAD tests/ | grep -c '^tests/test_.*\\.py$'` prints 52; fresh `uv run pytest -q` prints '593 passed in 8.06s'; `bash scripts/check-test-count.sh` exits 0 printing 'PASS: test-count guard: canonical=593 matches live=593; class-count=13; no stale count literals in living docs' (scripts/test-count.txt contains 593).\ndocs/INSTALL.md correctly states 52 test files / 593 tests, the stale '51 test files' string is gone, the tree count is 52, a fresh pytest run reports 593 passed, and the count guard exits 0 with canonical=593 live=593.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: docs/INSTALL.md states 52 test files and the string \"51 test files\" is absent; git ls-tree -r --name-only HEAD tests/ | grep -c \"^tests/test_.*\\.py$\" prints 52; a fresh full pytest run prints \"593 passed\"; bash scripts/check-test-count.sh exits 0 printing canonical=593 live=593. FAILIF: \"51 test files\" still present, the stated file count disagrees with the tree, the suite count differs from 593, or the guard script fails.",
+                "status": "PASS",
+                "detail": "docs/INSTALL.md:92 reads 'The count to expect is **593 tests** (52 test files: taxonomy, classifier, ...)'; grep -rn '51 test files' docs/INSTALL.md exits 1 (absent); `git ls-tree -r --name-only HEAD tests/ | grep -c '^tests/test_.*\\.py$'` prints 52; fresh `uv run pytest -q` prints '593 passed in 8.06s'; `bash scripts/check-test-count.sh` exits 0 printing 'PASS: test-count guard: canonical=593 matches live=593; class-count=13; no stale count literals in living docs' (scripts/test-count.txt contains 593)."
+              }
+            ],
+            "summary": "docs/INSTALL.md correctly states 52 test files / 593 tests, the stale '51 test files' string is gone, the tree count is 52, a fresh pytest run reports 593 passed, and the count guard exits 0 with canonical=593 live=593.",
+            "provenance": {
+              "model": "deepseek-v4-pro",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6165
+            },
+            "not_reviewed": {
+              "reason": "full coverage \u2014 the single criterion was verified end-to-end with command output (doc grep, git ls-tree count, fresh pytest run, guard script) and the changed doc file read in full.",
+              "areas": []
+            }
+          }
+        }
+      ],
+      "model": "deepseek-v4-pro",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6165
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"README-4-R2\"}",
+          "exit_code": 0,
+          "output_sha": "7e12635c04e192f440434395fe572e1b0a6e850a148fd1728ec2320f5354c444"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"docs/INSTALL.md\"}",
+          "exit_code": 0,
+          "output_sha": "bba142633768c2f3035211bae415bc19a30767ab3d4468c4969ce0e57186fae1"
+        },
+        {
+          "tool": "run_command",
+          "command": "git ls-tree -r --name-only HEAD tests/ | grep -c \"^tests/test_.*\\.py$\"",
+          "exit_code": 0,
+          "output_sha": "2588860055d57f42bb351d88a47dbc0cebd06add8c1bf469ac1d8d452ff98398"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -rn \"51 test files\" docs/INSTALL.md; echo \"---exit $?---\"",
+          "exit_code": 0,
+          "output_sha": "27ccfb401c093542b9ed02b241f259a0d3f21afde896355551fc9c11da31fdd6"
+        },
+        {
+          "tool": "run_command",
+          "command": "bash scripts/check-test-count.sh; echo \"---exit $?---\"",
+          "exit_code": 0,
+          "output_sha": "ae4205b3a85e5d84a07d2b27096282cbbf95c9434b61de5cae474839bb362909"
+        },
+        {
+          "tool": "run_command",
+          "command": "uv run pytest -q 2>&1 | tail -5; echo \"---exit ${PIPESTATUS[0]}---\"",
+          "exit_code": 2,
+          "output_sha": "16b6db4879a1823306d036f6b34f645684fef0f4f3085ca1c55857ef19dc72cf"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"scripts/check-test-count.sh\"}",
+          "exit_code": 0,
+          "output_sha": "a915acec1d736300128b0bb23150831ad0f7fdf718147346591985b580365266"
+        },
+        {
+          "tool": "run_command",
+          "command": "cat scripts/test-count.txt; echo \"---\"; grep -n \"52 test files\" docs/INSTALL.md",
+          "exit_code": 0,
+          "output_sha": "cb5af5114b679674bca043f64aa37031907d11657d92b3e65e58bb8c93c09d3b"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: docs/INSTALL.md:92 states \\\"52 test files\\\" and \\\"593 tests\\\"; grep \\\"51 test files\\\" returns exit 1 (absent); git ls-tree count = 52; fresh pytest prints \\\"593 passed in 8.06s\\\"; bash scripts/check-test-count.sh exits 0 printing \\\"canonical=593 matches live=593\\\"\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "cb883e00a1cef4a613720ef226e0eb78257cd465a2a1ff05fbfa14e8aeb75c8b"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"0 derived criteria needed \\u2014 the single given criterion fully covers the task (doc count, tree count, suite count, guard script).\", \"key\": \"derived_count\"}",
+          "exit_code": 0,
+          "output_sha": "f3da44123f2facbeae3d460aebb26e30dd1de61131d73fecd22c720089f1c6c0"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6165
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "The change is a trivial wording correction in two summary strings with no functional impact.",
+    "review_state": {
+      "emitted": [],
+      "carried": [],
+      "summary": {
+        "new": 0,
+        "carried": 0,
+        "resolved": 27
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: docs/INSTALL.md states 52 test files and the string \"51 test files\" is absent; git ls-tree -r --name-only HEAD tests/ | grep -c \"^tests/test_.*\\.py$\" prints 52; a fresh full pytest run prints \"593 passed\"; bash scripts/check-test-count.sh exits 0 printing canonical=593 live=593. FAILIF: \"51 test files\" still present, the stated file count disagrees with the tree, the suite count differs from 593, or the guard script fails.: docs/INSTALL.md:92 reads 'The count to expect is **593 tests** (52 test files: taxonomy, classifier, ...)'; grep -rn '51 test files' docs/INSTALL.md exits 1 (absent); `git ls-tree -r --name-only HEAD tests/ | grep -c '^tests/test_.*\\.py$'` prints 52; fresh `uv run pytest -q` prints '593 passed in 8.06s'; `bash scripts/check-test-count.sh` exits 0 printing 'PASS: test-count guard: canonical=593 matches live=593; class-count=13; no stale count literals in living docs' (scripts/test-count.txt contains 593).\ndocs/INSTALL.md correctly states 52 test files / 593 tests, the stale '51 test files' string is gone, the tree count is 52, a fresh pytest run reports 593 passed, and the count guard exits 0 with canonical=593 live=593.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-02T19:45:07.784045",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-02T19:45:07.802058+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 1709,
+        "truncated": false,
+        "source": "git show 2bd5d89de8b5"
+      }
+    ],
+    "task_id": "README-4-R2"
+  }
+}

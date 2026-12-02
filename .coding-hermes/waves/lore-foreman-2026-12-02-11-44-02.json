@@ -34,5 +34,6 @@
     }
   ],
   "started_at": "2026-12-02T12:20:00Z",
-  "finished_at": null
+  "finished_at": "2026-12-02T19:52:00Z",
+  "recovery_note": "Recovered at tick lore-foreman-2026-12-02-19-19-10. Both worker branches existed with one commit each and were STALE (base cfca0f8, main had advanced to 2330c39), so each was rebased onto the current main and its gates re-run. wt/README-4-R2 -> ed1fa35 (docs/INSTALL.md 51->52 test files) FF-merged first, gates green on the merged tree (593 passed, guard canonical=live=593). wt/README-14 -> 1437076 (lore/__main__.py audit renderers count rows not classes) rebased onto ed1fa35 and gated again (593 passed, ruff format+check clean) before its FF-merge. Main tip 2bd5d89. Both rows judged PASS on the deepseek-v4-pro direct lane (README-4-R2 9ace5128, README-14 a907925e, pass_class=judged, COMPLETE coverage); earlier z.ai 429 / 9router kimi 503 runs are preserved as superseded degraded verdicts. Neither branch touched .coding-hermes/board (SCHED-GAP-1699 clean). Worktrees reaped, branches deleted, board rows complete with evidence."
 }

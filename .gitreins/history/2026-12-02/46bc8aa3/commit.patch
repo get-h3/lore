@@ -1,0 +1,41 @@
+commit 2bd5d89de8b5d230835a54a0d1276b4833446d9e
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Wed Dec 2 07:55:57 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Wed Dec 2 14:30:08 2026 -0500
+
+    fix(audit): summary counts rows, not classes (README-14)
+    
+    The audit summary line counted the `unclassified` catch-all bucket as one
+    of the classes ("14 classes" = 13 curated + bucket), contradicting
+    README.md:476's "14 rows, never 14 classes". Both renderers (table and md)
+    now print "14 rows" — same number, honest noun. Existing tests pin only
+    the "summary:"/"**Summary:**" prefixes, so no test changes were needed.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ lore/__main__.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/lore/__main__.py b/lore/__main__.py
+index 24e2a31..4a4b36f 100644
+--- a/lore/__main__.py
++++ b/lore/__main__.py
+@@ -751,7 +751,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
+         print("\n".join(lines))
+         print()
+         print(
+-            f"**Summary:** {len(rows)} classes; {zero_command} with zero real "
++            f"**Summary:** {len(rows)} rows; {zero_command} with zero real "
+             f"commands{stale_clause}; {summary_note}"
+         )
+         return 0
+@@ -802,7 +802,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
+         print(_fmt(row))
+     print()
+     print(
+-        f"summary: {len(rows)} classes; {zero_command} with zero real "
++        f"summary: {len(rows)} rows; {zero_command} with zero real "
+         f"commands{stale_clause}; {summary_note}"
+     )
+     return 0
