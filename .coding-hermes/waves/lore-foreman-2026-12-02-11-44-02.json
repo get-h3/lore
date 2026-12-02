@@ -1,0 +1,38 @@
+{
+  "tick_id": "lore-foreman-2026-12-02-11-44-02",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "wave",
+  "wave_floor_note": "QA-LORE-9 (P3) is owner-routed to coding-hermes-tools/QA per its defer_reason + foreman_note (not dispatchable in this repo). Two independent docs rows dispatched: file-disjoint (README.md vs docs/INSTALL.md), no depends_on edges.",
+  "base_sha": "cfca0f8",
+  "rows": [
+    {
+      "id": "README-4-R2",
+      "priority": "P4",
+      "status_at_manifest_write": "pending (board) / in_progress (gitreins)",
+      "worktree": "/home/kara/worktrees/lore-README-4-R2",
+      "branch": "wt/README-4-R2",
+      "base": "origin/main",
+      "base_sha": "cfca0f8",
+      "seat": "glm-5.3-flash@ollama-cloud",
+      "brief": "/tmp/lore-brief-README-4-R2-20261202.txt",
+      "acceptance": "docs/INSTALL.md states the live test-file count at the graded commit (52 test_*.py), replacing stale '51 test files'; 593-test claim confirmed by fresh suite; scripts/check-test-count.sh passes"
+    },
+    {
+      "id": "README-14",
+      "priority": "P5",
+      "status_at_manifest_write": "pending (board) / in_progress (gitreins)",
+      "worktree": "/home/kara/worktrees/lore-README-14",
+      "branch": "wt/README-14",
+      "base": "origin/main",
+      "base_sha": "cfca0f8",
+      "seat": "glm-5.3-flash@ollama-cloud",
+      "brief": "/tmp/lore-brief-README-14-20261202.txt",
+      "acceptance": "README.md's audit paragraph acknowledges the shipped audit summary line prints '14 classes' (13 curated + unclassified bucket) instead of claiming it never prints classes; fresh suite + check-test-count.sh pass"
+    }
+  ],
+  "started_at": "2026-12-02T12:20:00Z",
+  "finished_at": null
+}
