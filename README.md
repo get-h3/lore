@@ -415,7 +415,7 @@ does not:
   flips a drifted runbook to `stale`, carrying the reason. **Default is plan
   mode** — it lists what *would* run and executes nothing; `--execute` opts in.
   `validate [--format {json,md}]` renders the report as JSON or markdown
-  instead of the default table.
+  instead of the default JSON.
   The report carries a machine-checkable honesty label: the lint proves commands
   *parse and answer*, **not** that recovery *succeeds*. Executed checks grade the
   runbook against the live box's logsey index state: with a stale-or-missing
