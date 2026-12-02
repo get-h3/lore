@@ -32,6 +32,8 @@ Accepted shapes (documented, tolerant, UNFROZEN):
   land in ``fields``), then the human-readable message. Field names follow
   logsey's indexed vocabulary (journald: ts/unit/severity/pid; app logs:
   level/component/session-id) — no invented vocabulary.
+- A JSON document with ``columns`` and ``rows`` arrays, as emitted by
+  ``logsey --format json``; each row is mapped by its column names.
 - Text with no export header and no fenced block is NOT claimed to be an
   export: it yields an explicit empty list ("no blocks found"), never a
   fabricated block.
@@ -232,6 +234,43 @@ def parse_logsey_export(text: str) -> list[EvidenceBlock]:
     """
     if not text or not text.strip():
         return []
+
+    # A machine-readable logsey result is a document, not JSONL. Treat only
+    # objects claiming the columns/rows contract as such; ordinary prose and
+    # unrelated JSON retain the existing unclaimed-input behaviour.
+    try:
+        document = json.loads(text)
+    except json.JSONDecodeError:
+        document = None
+    if isinstance(document, dict) and ("columns" in document or "rows" in document):
+        columns, rows = document.get("columns"), document.get("rows")
+        if (
+            not isinstance(columns, list)
+            or not all(isinstance(c, str) for c in columns)
+            or not isinstance(rows, list)
+            or any(
+                not isinstance(row, list) or len(row) != len(columns) for row in rows
+            )
+        ):
+            raise LogseyExportParseError("invalid logsey JSON document columns/rows")
+        blocks = []
+        for row in rows:
+            fields = dict(zip((c.lower() for c in columns), row, strict=True))
+            message = fields.get("message")
+            if message is None or not str(message).strip():
+                raise LogseyExportParseError("logsey JSON document row has no message")
+            source = fields.get("source") or fields.get("class")
+            timestamp = fields.get("ts") or fields.get("time")
+            blocks.append(
+                EvidenceBlock(
+                    kind="logsey-export",
+                    detail=str(message),
+                    source=source if isinstance(source, str) else None,
+                    observed_at=timestamp if isinstance(timestamp, str) else None,
+                    fields=fields,
+                )
+            )
+        return blocks
 
     lines = text.splitlines()
     has_header = any(_EXPORT_HEADER_RE.search(ln) for ln in lines)
