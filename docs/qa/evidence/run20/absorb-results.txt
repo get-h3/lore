@@ -1,0 +1,33 @@
+Run 20 consumer tallies (counts only; export row text is fleet-internal and not committed)
+
+Measured tree: 3c36efa31725bb650ad1ae5f2bb832371d026647
+Consumer build: uv venv + uv pip install -e '.[dev]' from git archive HEAD
+
+1) md export, 24h window (fresh producer run, 2026-12-02)
+   export-fresh.md: 23084 bytes, 212 lines, 201 pipe-table data rows
+   command: lore absorb --window 24h --source dogfood-dagger --trail-file export-fresh.md
+   rc: 0
+   proposals: 1
+   proposal[0]: class_id=unclassified action=update added.evidence_trail=201
+   => non-empty proposal (run 19 at tree a38e231: rc 0, no proposals)
+
+2) md export, absolute range 2026-10-03 22:20-22:30 (real gateway drain window)
+   export-drain.md: 35166 bytes, 212 lines
+   command: lore absorb --window 10m --source dogfood-dagger --trail-file export-drain.md
+   rc: 0
+   proposals: 2
+   proposal[0]: class_id=unclassified action=update added.evidence_trail=199
+   proposal[1]: class_id=gateway-drain-window action=update added.evidence_trail=2
+
+3) same trail on stdin (documented stdin path)
+   command: cat export-drain.md | lore absorb --window 10m --source dogfood-dagger
+   rc: 0
+   grouping identical to (2): unclassified added=199, gateway-drain-window added=2
+
+4) json export of the same range (logsey --format json: one raw JSON document)
+   export-drain.json: 43598 bytes, top-level keys {"columns":[...],"rows":[...]}, 200 rows
+   command: lore absorb --window 10m --source dogfood-dagger --trail-file export-drain.json
+   rc: 0
+   stdout: no classifiable evidence blocks in the trail (no blocks found — nothing proposed, nothing written)
+   proposals: 0
+   => a 200-row machine-consumer document is reported as an empty source (LORE-20261016)

@@ -935,3 +935,48 @@ This is distinct from LORE-020's original undocumented shape/source-plumbing fin
 Lore remained fast: hyperfine warm match was 78.8 ms ± 4.2 ms across eight successful runs on a 16-core host at loadavg 12.95/11.45/10.49. The first upstream logsey export took 96.87 s and warned that its index was stale; that upstream time is not assigned to lore or filed as a lore PERF row.
 
 The fresh bunker battery installed get-h3-lore 0.3.0 and completed the native install/lint/test/CI/upgrade/corruption/resource/network cells. Its chaos-errorpath cell repeated the existing QA-LORE-9 harness-owned false green: the detail says missing config but `ep.log` contains only argparse's missing-subcommand error. No second lore row was filed for that existing owner surface.
+
+## Run 20 — the parser was widened, the teaching surfaces were not
+
+At measured tree `3c36efa`, the LORE-020-R2 fix (6d81c3f) was re-walked with
+exports produced FRESH by the installed producer on the same day: a 24-hour
+Markdown export (23,084 bytes, 201 pipe-table rows) and an absolute-range
+export covering a real gateway drain window. Both now yield proposals —
+`unclassified` with 201 entries for the 24h sweep, and a split of 199
+`unclassified` + 2 `gateway-drain-window` for the drain window — and the
+documented stdin path produces the identical grouping. The consumer seam this
+repo's last dogfood run filed as broken is genuinely fixed.
+
+What the fix did not touch is everything that teaches the contract. The parser
+branch added in 6d81c3f accepts `## logsey evidence block` plus a pipe table,
+but `LOGSEY_EXPORT_SHAPE_HINT` — the user-facing error text LORE-053 was
+specifically about — still says the accepted shape is a fenced code block of
+bare-ISO lines, and the module docstring's "Accepted shapes" list never gained
+the new branch. The shipped docs go further and state the old contract as a
+requirement: `docs/INSTALL.md` ("a header line plus a fenced block of log
+lines"), three paragraphs of `skills/lore-usage/SKILL.md` ("must be a
+logsey-export payload: … a fenced block"), and `README.md`'s claim that the
+parser "still targets the documented PRD-level contract shapes". An integrator
+who reads any of them and then receives a working proposal from the real
+export has no way to tell which statement is true. Filed LORE-20261015.
+
+The second seam is the producer's other advertised form. `logsey export --help`
+says `--format json` exists "so a machine consumer (jq, a pipeline) can parse
+stdout directly". Fed to `lore absorb --trail-file`, that 43,598-byte document
+with 200 rows is answered rc 0 with `no classifiable evidence blocks in the
+trail (no blocks found — nothing proposed, nothing written)` — the exact silent
+absence LORE-020-R2 fixed for the Markdown form, on a path the parser cannot
+recognise as claimed input. Filed LORE-20261016.
+
+Performance: warm match 71.2 ± 7.4 ms (hyperfine n=10), warm absorb of the
+201-block export 89.8 ± 8.4 ms (n=10), cold first process 0.07 s, at loadavg
+16.25 on 16 cores. Nothing is user-noticeable; no PERF row. The 109–162 s
+observed on the producer is logsey's stale-index cost and is not a lore result.
+
+Fresh-machine leg: identity must be the remote-resolved `lore`, not the lane
+`get-h3/lore` — the wrong binding is refused `TARGET-INVALID` before any cell
+runs. With the right binding, agent `efb28188` on bunker-mvp installed and
+graded the tree at 3c36efa: fresh-install/lint/tests/ci-pass/upgrade OK,
+chaos-resource PASS, chaos-corruption OK, chaos-disconnect INFO, compose and UI
+cells N/A or safety-skipped, chaos-errorpath still the harness-owned QA-LORE-9
+surface. Agent destroyed, `not_found`, list count 0.

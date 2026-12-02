@@ -417,3 +417,35 @@ cold match 0.05–0.07 s; fresh-box battery 24 rows, applicable cells all OK/PAS
 ## Dogfood run 19 — shipped logsey export shape is not absorb-compatible
 
 The installed logsey 0.2.1 command `logsey export --window 1h --format md` emits a `## logsey evidence block` followed by Markdown table rows. At the measured lore tree, the exact saved export had 42 rows, no fenced block and no bare ISO evidence lines. Feeding it to `lore absorb --window 1h --source dogfood-dagger --trail-file ...` returned exit 0 with `no classifiable evidence blocks in the trail`, and produced no proposals; a second export reproduced it. The earlier trail contract below remains useful for hand-built fixtures, but it is not the live producer contract. This recurrence is filed as LORE-020-R2.
+
+## Dogfood run 20 — the live md export DOES parse now; the json document does not
+
+At measured tree `3c36efa` (fix `6d81c3f`), fresh producer output is consumed.
+`logsey export --window 24h --format md` (23,084 bytes, 201 pipe-table rows,
+`## logsey evidence block` header, no fence) fed to
+`lore absorb --window 24h --source dogfood-dagger --trail-file <export>` gives
+rc 0 and ONE `unclassified` proposal carrying 201 evidence entries. An
+absolute-range export of a real gateway drain window splits correctly into
+`unclassified` (199) + `gateway-drain-window` (2), and the documented stdin
+path (`cat export.md | lore absorb --window 10m`) produces the identical
+grouping. When you have a real export, do NOT hand-build a fenced fixture: the
+table form is accepted.
+
+The fenced-block paragraphs above describe the legacy PRD-level shape. They are
+still accepted, but they are not the shape logsey 0.2.1 emits, and the
+user-facing `LOGSEY_EXPORT_SHAPE_HINT` error text still teaches only that old
+shape (LORE-20261015 tracks the doc/hint contradiction; do not read the hint as
+the current contract).
+
+One format is still silently dropped: `logsey export --format json` (logsey's
+own `--help` advertises it for machine consumers) is one raw JSON document with
+no header and no fence; `lore absorb --trail-file <that document>` returns rc 0
+with `no classifiable evidence blocks in the trail (no blocks found ...)` even
+though the file holds 200 rows. Until LORE-20261016 lands, ask the producer for
+`--format md`.
+
+Cost observed on a 16-core host: absorb of the 201-block export 89.8 ± 8.4 ms
+(hyperfine n=10), match 71.2 ± 7.4 ms. The producer itself took 109–162 s with
+its stale-index warning — that wait is logsey's, not lore's. Fresh-machine
+battery at this tree: identity binding must be the remote-resolved `lore`, and
+`BUNKER_QA_PROJECT_IDENTITY=get-h3/lore` is refused TARGET-INVALID.

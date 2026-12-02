@@ -1,0 +1,28 @@
+target-binding	OK	target=<unset> runner=<unset> repo=lore identity_source=origin-remote remote=https://github.com/get-h3/lore.git head=3c36efa31725bb650ad1ae5f2bb832371d026647 evidence_project=lore
+launch	OK	agent=efb28188 server=bunker-mvp ttl=4h cpu= memory=default script_bytes=210753 — battery started detached (qa-run.sh); phase B: bunker-qa.sh collect --evidence /tmp/bunker-qa-evidence-20261202T164718Z-2149594.jsonl
+toolchain-bootstrap	OK	go 1.27.4 installed (discovered; ~/tools/go; floor=none ambient=1.22.2 installed=1.27.4)
+toolchain-bootstrap	OK	python venv ready + pytest (~/tools/venv)
+toolchain-bootstrap	OK	system gcc/g++ toolchain (~/tools/bin wrappers -> gcc/g++) — preferred over zig-cc for C++ cgo deps (MCP-008)
+toolchain-bootstrap	OK	make available (preinstalled) — GNU Make 4.3
+toolchain-bootstrap	OK	jq installed (static jq-linux64 -> jq-1.8.2 at /home/bunker-efb28188/tools/bin/jq)
+fresh-install	OK	Successfully installed CacheControl-0.15.0 boolean.py-5.0 certifi-2026.11.20 charset_normalizer-3.5.3 cyclonedx-python-lib-11.14.0 defusedxml-0.7.1 filelock-4.3.2 get-h3-lore-0.3.0 idna-3.20 license-expression-30.4.4 mar
+lint	OK	ruff check . (rc=0)
+tests	OK	pytest -x -q (rc=0)
+docker_build	N/A	no Dockerfile trigger
+compose_config	N/A	no compose file trigger
+toolchain-bootstrap	OK	compose plugin installed (~/.docker/cli-plugins/docker-compose)
+toolchain-bootstrap	OK	buildx plugin installed (github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25)
+toolchain-bootstrap	OK	node+npm installed (v22.15.0)
+toolchain-bootstrap	OK	HARNESS-COMPOSE=ok (docker compose version passes)
+toolchain-bootstrap	OK	HARNESS_NODE=ok (node v22.15.0, npm 10.9.2)
+ci-pass	OK	act: 1 jobs green — act_result=pass rc=0 (1 triggerable workflow(s)) jq=/home/bunker-efb28188/tools/bin/jq
+upgrade	OK	previous release v0.2.0 (tree via git archive) → HEAD reinstall clean
+docker-deploy	SKIPPED	safety gate: controller is the live Hermes host; Compose lifecycle cells are forced off
+ui-probe	N/A	no web UI detected
+chaos-disconnect	INFO	passes with network cut (no network dep)
+chaos-shutdown	SKIPPED	safety gate: controller is the live Hermes host; Compose lifecycle cells are forced off
+chaos-corruption	OK	project probe: torn ledger: read past 2 malformed lines, newest record still reported by consult+audit; unreadable ledger: clean degrade, no traceback 
+chaos-resource	PASS	suite survives 3G memory cap (cap mechanism=ulimit -v CAP_REQUESTED=3145728KB CAP_EFFECTIVE=3145728 SUBSHELL_CAP=3145728 PARENT_CAP=unlimited (cap=3145728KB child_saw=3145728 subshell_saw=3145728 parent_saw=unlimited))
+chaos-errorpath	OK	clean error on missing config (rc=2)
+collect	OK	agent=efb28188 (bunker-mvp) — pulled=24 agent_lines=24 evidence row(s), merge-deduped by ts; evidence dir: /home/kara/.hermes/qa/evidence/lore/qa-20261202T165501Z; evidence OUTSIDE the checkout: /tmp/bunker-qa-evidence-2
+evidence-outside-repo	WARN	collect evidence /tmp/bunker-qa-evidence-20261202T164718Z-2149594.jsonl resolves outside the checkout /home/kara/.hermes/scripts — a closeout citing it cites a deletable path

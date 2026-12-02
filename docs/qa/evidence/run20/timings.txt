@@ -1,0 +1,27 @@
+Run 20 timings (host: 16 cores; /proc/loadavg 16.25 15.99 14.60 at measurement)
+
+Consumer build: fresh `git archive HEAD` (3c36efa) + uv venv + uv pip install -e '.[dev]'
+
+warm match (headline op), hyperfine --warmup 3 --runs 10:
+  command: .venv/bin/python -m lore match "drain 503"
+  mean 71.2 ms  sigma 7.4 ms  range 63.2 ms .. 86.8 ms   rc 0 every run
+
+warm absorb of the real 201-block export, hyperfine --warmup 2 --runs 10:
+  command: .venv/bin/python -m lore absorb --window 24h --source dogfood-dagger --trail-file export-fresh.md
+  mean 89.8 ms  sigma 8.4 ms  range 75.1 ms .. 100.0 ms   rc 0 every run
+
+cold (fresh venv, first process):
+  command: .venv/bin/python -m lore match "drain 503"
+  WALL 0.07 s  MAXRSS 20964 KB  rc 0
+
+one-shot absorb samples:
+  201-block md export:  WALL 0.07 s  MAXRSS 19828 KB  rc 0
+  212-line drain export: WALL 0.08 s  MAXRSS 19912 KB  rc 0
+  json document (200 rows, empty result): WALL 0.07 s  rc 0
+
+producer cost (logsey, upstream, stale-index warning emitted by logsey):
+  24h md export:            WALL 162.37 s  MAXRSS 884916 KB  rc 0
+  2026-10-03 window md:     WALL 109.07 s  rc 0
+  same window json:         completed before the timed absorb; rc 0
+
+No lore operation in this run is a wait a user would notice; no PERF row filed.
