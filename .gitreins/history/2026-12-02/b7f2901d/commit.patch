@@ -1,0 +1,210 @@
+commit 9772f56e82754376c9e69807a0b815780c06751c
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Wed Dec 2 15:16:26 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Wed Dec 2 15:16:26 2026 -0500
+
+    fix(evidence): parse logsey JSON documents, lane A (LORE-20261016)
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ CONTRIBUTING.md                 |  2 +-
+ README.md                       |  4 ++--
+ docs/INSTALL.md                 |  4 ++--
+ lore/evidence.py                | 39 +++++++++++++++++++++++++++++++
+ scripts/test-count.txt          |  2 +-
+ skills/lore-usage/SKILL.md      |  2 +-
+ tests/test_evidence_json_doc.py | 52 +++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 98 insertions(+), 7 deletions(-)
+
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 510ad6c..6959571 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -25,7 +25,7 @@ skipped it; the suite fails fast with that reminder.
+ Once `.venv` exists, run the full gate from the repository root:
+ 
+ ```sh
+-uv run pytest -q                    # tests (green at 593 passed)
++uv run pytest -q                    # tests (green at 595 passed)
+ uv run ruff check .                 # lint — "All checks passed!"
+ uv run ruff format --check .        # formatting — "N files already formatted"
+ uv run scripts/check-test-count.sh  # test-count sync guard
+diff --git a/README.md b/README.md
+index ebd567f..e6bda41 100644
+--- a/README.md
++++ b/README.md
+@@ -139,7 +139,7 @@ Run the tests and lint that gate every change (see
+ [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor workflow):
+ 
+ ```sh
+-uv run pytest -q        # 593 passed
++uv run pytest -q        # 595 passed
+ uv run ruff check .     # All checks passed!
+ ```
+ 
+@@ -393,7 +393,7 @@ does not:
+ ### Shipped — runs today, verified on `main`
+ 
+ - The failure-class taxonomy + classifier (13 curated classes + `unclassified`),
+-  with **593 tests passing** and a clean `ruff check`.
++  with **595 tests passing** and a clean `ruff check`.
+ - The `lore match "<symptoms>"` command — the responder's entry point.
+   Flags: `match [--class CLASS_ID]` filters results to only the named registry
+   class (ships today; not planned-only).
+diff --git a/docs/INSTALL.md b/docs/INSTALL.md
+index 251dca5..41e01f1 100644
+--- a/docs/INSTALL.md
++++ b/docs/INSTALL.md
+@@ -82,14 +82,14 @@ Real output on the current tree:
+ ........................................................................ [ 55%]
+ ........................................................................ [ 83%]
+ ........................................................................ [100%]
+-593 passed
++595 passed
+ ```
+ 
+ ```
+ All checks passed!
+ ```
+ 
+-The count to expect is **593 tests** (52 test files: taxonomy, classifier,
++The count to expect is **595 tests** (53 test files: taxonomy, classifier,
+ compiler, evidence, validate, and the CLI/QA-coverage suites added since). If
+ your run says something else, you are on a different revision — check
+ `git log` before trusting this document.
+diff --git a/lore/evidence.py b/lore/evidence.py
+index 082976b..9ea8caf 100644
+--- a/lore/evidence.py
++++ b/lore/evidence.py
+@@ -32,6 +32,8 @@ Accepted shapes (documented, tolerant, UNFROZEN):
+   land in ``fields``), then the human-readable message. Field names follow
+   logsey's indexed vocabulary (journald: ts/unit/severity/pid; app logs:
+   level/component/session-id) — no invented vocabulary.
++- A JSON document with ``columns`` and ``rows`` arrays, as emitted by
++  ``logsey --format json``; each row is mapped by its column names.
+ - Text with no export header and no fenced block is NOT claimed to be an
+   export: it yields an explicit empty list ("no blocks found"), never a
+   fabricated block.
+@@ -233,6 +235,43 @@ def parse_logsey_export(text: str) -> list[EvidenceBlock]:
+     if not text or not text.strip():
+         return []
+ 
++    # A machine-readable logsey result is a document, not JSONL. Treat only
++    # objects claiming the columns/rows contract as such; ordinary prose and
++    # unrelated JSON retain the existing unclaimed-input behaviour.
++    try:
++        document = json.loads(text)
++    except json.JSONDecodeError:
++        document = None
++    if isinstance(document, dict) and ("columns" in document or "rows" in document):
++        columns, rows = document.get("columns"), document.get("rows")
++        if (
++            not isinstance(columns, list)
++            or not all(isinstance(c, str) for c in columns)
++            or not isinstance(rows, list)
++            or any(
++                not isinstance(row, list) or len(row) != len(columns) for row in rows
++            )
++        ):
++            raise LogseyExportParseError("invalid logsey JSON document columns/rows")
++        blocks = []
++        for row in rows:
++            fields = dict(zip((c.lower() for c in columns), row, strict=True))
++            message = fields.get("message")
++            if message is None or not str(message).strip():
++                raise LogseyExportParseError("logsey JSON document row has no message")
++            source = fields.get("source") or fields.get("class")
++            timestamp = fields.get("ts") or fields.get("time")
++            blocks.append(
++                EvidenceBlock(
++                    kind="logsey-export",
++                    detail=str(message),
++                    source=source if isinstance(source, str) else None,
++                    observed_at=timestamp if isinstance(timestamp, str) else None,
++                    fields=fields,
++                )
++            )
++        return blocks
++
+     lines = text.splitlines()
+     has_header = any(_EXPORT_HEADER_RE.search(ln) for ln in lines)
+ 
+diff --git a/scripts/test-count.txt b/scripts/test-count.txt
+index 651c401..42a0faf 100644
+--- a/scripts/test-count.txt
++++ b/scripts/test-count.txt
+@@ -1 +1 @@
+-593
++595
+diff --git a/skills/lore-usage/SKILL.md b/skills/lore-usage/SKILL.md
+index b3eda26..f2601af 100644
+--- a/skills/lore-usage/SKILL.md
++++ b/skills/lore-usage/SKILL.md
+@@ -124,7 +124,7 @@ exist", run `uv tool upgrade lore` before filing a bug.
+ ## Dev loop
+ 
+ ```sh
+-uv run pytest -q    # expect: 593 passed (count synced to scripts/test-count.txt, LORE-029)
++uv run pytest -q    # expect: 595 passed (count synced to scripts/test-count.txt, LORE-029)
+ uv run ruff check . # expect: All checks passed!
+ ```
+ 
+diff --git a/tests/test_evidence_json_doc.py b/tests/test_evidence_json_doc.py
+new file mode 100644
+index 0000000..f707721
+--- /dev/null
++++ b/tests/test_evidence_json_doc.py
+@@ -0,0 +1,52 @@
++"""Machine-readable logsey documents flow through the absorb CLI."""
++
++import json
++import subprocess
++import sys
++
++from lore.absorb import absorb_sweep
++from lore.evidence import LOGSEY_EXPORT_SHAPE_HINT, parse_logsey_export
++
++COLUMNS = ["rowid", "source", "ts", "level", "message"]
++ROWS = [
++    [1, "gateway", "2026-10-18T14:30:00Z", "error", "gateway drain 503"],
++    [2, "worker", "2026-10-18T14:31:00Z", "info", "worker recovered"],
++]
++
++
++def run_absorb(text):
++    return subprocess.run(
++        [sys.executable, "-m", "lore", "absorb", "--window", "2h"],
++        input=text,
++        text=True,
++        capture_output=True,
++        check=False,
++    )
++
++
++def test_json_document_to_proposals_and_markdown_grouping():
++    document = json.dumps({"columns": COLUMNS, "rows": ROWS}, indent=2)
++    blocks = parse_logsey_export(document)
++    assert len(blocks) == len(ROWS)
++    assert [b.detail for b in blocks] == [r[4] for r in ROWS]
++    assert [b.source for b in blocks] == [r[1] for r in ROWS]
++    assert [b.observed_at for b in blocks] == [r[2] for r in ROWS]
++    md = "## logsey evidence block\n| " + " | ".join(COLUMNS) + " |\n"
++    md += "| " + " | ".join("---" for _ in COLUMNS) + " |\n"
++    md += "".join("| " + " | ".join(map(str, row)) + " |\n" for row in ROWS)
++    assert [p["class_id"] for p in absorb_sweep(blocks)] == [
++        p["class_id"] for p in absorb_sweep(parse_logsey_export(md))
++    ]
++    result = run_absorb(document)
++    assert result.returncode == 0, result.stderr
++    proposals = json.loads(result.stdout)
++    assert sum(p["sweep"]["blocks_class"] for p in proposals) == len(ROWS)
++
++
++def test_negative_controls():
++    plain = run_absorb("ordinary prose\n")
++    assert plain.returncode == 0
++    assert "no classifiable evidence blocks" in plain.stdout
++    claimed = run_absorb("## logsey evidence block\n")
++    assert claimed.returncode != 0
++    assert LOGSEY_EXPORT_SHAPE_HINT in claimed.stderr
