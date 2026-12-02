@@ -26,6 +26,12 @@
 #   .venv/bin/python -m lore absorb --window 10m --source dogfood-dagger \
 #       --trail-file export-drain.json
 #
+# Producer, custom --sql projection (non-vocabulary column names), and the consumer:
+#   logsey export --window "2026-10-03 22:20-22:30" --format md \
+#       --sql "SELECT class, count(*) FROM logs GROUP BY class" > export-classes.md
+#   .venv/bin/python -m lore absorb --window 10m --source dogfood-dagger \
+#       --trail-file export-classes.md
+#
 # Headline op timing (warm):
 #   hyperfine --warmup 3 --runs 10 '.venv/bin/python -m lore match "drain 503"'
 #   hyperfine --warmup 2 --runs 10 '.venv/bin/python -m lore absorb --window 24h \

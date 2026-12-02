@@ -31,3 +31,16 @@ Consumer build: uv venv + uv pip install -e '.[dev]' from git archive HEAD
    stdout: no classifiable evidence blocks in the trail (no blocks found — nothing proposed, nothing written)
    proposals: 0
    => a 200-row machine-consumer document is reported as an empty source (LORE-20261016)
+
+5) md export built with a custom --sql projection (non-vocabulary columns)
+   command: logsey export --window "2026-10-03 22:20-22:30" --format md \
+       --sql "SELECT class, count(*) FROM logs GROUP BY class"
+   rc: 0; export has 145 pipe lines = header + alignment row + 143 data rows
+   table header cells: class | count  (neither is in the parser's header_words set)
+   consumer: lore absorb --window 10m --source dogfood-dagger --trail-file export-classes.md
+   rc: 0
+   proposals: unclassified 139 + guard-degradation 1 + gateway-drain-window 3 = 144 evidence entries
+   first evidence detail: "class | count"   <= the TABLE HEADER parsed as an evidence block
+   => 143 real rows + 1 fabricated header block; recurrence of the LORE-020-R2 judge
+      residual, filed LORE-020-R2-R2
+

@@ -69,6 +69,18 @@ documentation against the fixed behaviour.
   unsupported-shape diagnosis instead of a bare empty, while keeping plain
   non-export noise an honest rc 0 empty.
 
+- LORE-020-R2-R2 (P3, recurrence of the closed parser fix) — a logsey md export
+  built with a custom `--sql` projection gains a phantom evidence row. The
+  table header is dropped only when one of its cells is in a fixed vocabulary
+  (`timestamp/kind/source/severity/detail/ts/id/level/message/component/unit`);
+  `logsey export --sql "SELECT class, count(*) FROM logs GROUP BY class"` emits
+  a `class | count` header, which is not in that set, so the header itself
+  becomes an evidence block: 143 real rows + 1 fabricated entry, whose detail
+  reads literally `class | count`. The closed row's own judge note predicted
+  this residual ("header-word drop is vocabulary-sensitive … phantom header
+  row risk"); this run is its first live measurement. Fix direction: detect the
+  header by the markdown alignment row, which the producer always emits.
+
 ## Performance
 
 Host: 16 cores, loadavg 16.25/15.99/14.60 during measurement.

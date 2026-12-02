@@ -449,3 +449,11 @@ Cost observed on a 16-core host: absorb of the 201-block export 89.8 ± 8.4 ms
 its stale-index warning — that wait is logsey's, not lore's. Fresh-machine
 battery at this tree: identity binding must be the remote-resolved `lore`, and
 `BUNKER_QA_PROJECT_IDENTITY=get-h3/lore` is refused TARGET-INVALID.
+
+One parser caveat when you use the producer's `--sql` option: a projection
+whose column names are outside the parser's fixed header vocabulary (for
+example `SELECT class, count(*) FROM logs GROUP BY class`, header
+`class | count`) makes the table HEADER parse as one evidence block, so the
+proposal carries 143 real rows plus one fabricated `class | count` entry
+(LORE-020-R2-R2, P3). The default export columns (`rowid/source/ts/level/
+message`) are unaffected.

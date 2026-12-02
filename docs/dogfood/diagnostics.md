@@ -968,6 +968,19 @@ trail (no blocks found — nothing proposed, nothing written)` — the exact sil
 absence LORE-020-R2 fixed for the Markdown form, on a path the parser cannot
 recognise as claimed input. Filed LORE-20261016.
 
+Third, and smallest: the parser's own disclosed residual is live. The closed
+LORE-020-R2 row carried a judge note — "header-word drop is vocabulary
+sensitive … phantom header row risk" — and a custom producer projection
+measures it. `logsey export --sql "SELECT class, count(*) FROM logs GROUP BY
+class"` (a documented logsey option) emits a table whose header cells are
+`class | count`; neither word is in the fixed header vocabulary, so the header
+row becomes an evidence block: 143 real rows plus one fabricated entry reading
+`class | count`. The parser's docstring promises it never fabricates a block to
+fill a gap, so this contradicts its own stated contract. Filed
+LORE-020-R2-R2 (P3) with the structural fix direction: drop the header row when
+the markdown alignment row follows it, and keep the vocabulary test only as a
+fallback.
+
 Performance: warm match 71.2 ± 7.4 ms (hyperfine n=10), warm absorb of the
 201-block export 89.8 ± 8.4 ms (n=10), cold first process 0.07 s, at loadavg
 16.25 on 16 cores. Nothing is user-noticeable; no PERF row. The 109–162 s
