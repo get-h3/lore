@@ -1,0 +1,299 @@
+{
+  "task_id": "README-13",
+  "task_title": "Reword README validate default from table to JSON",
+  "task_criteria": [
+    "README.md:417-418 must say \"instead of the default JSON\" not \"instead of the default table\""
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "b3011f74ab39de07b83fbc9e9b34c9e5917644ad",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "aeeb996eb261bed566936f842ac8fe7b16b310bbde4340a427488257d7bb94cb",
+  "working_tree_dirty_path_count": 4,
+  "items": [
+    {
+      "criterion": "README.md:417-418 must say \"instead of the default JSON\" not \"instead of the default table\"",
+      "status": "PASS",
+      "detail": "`sed -n '417,418p' README.md` returns \"`validate [--format {json,md}]` renders the report as JSON or markdown\" / \"instead of the default JSON.\" \u2014 required wording present. `grep -n \"default table\" README.md` exits 1 (zero matches); `grep -rn \"default JSON\" README.md` hits line 418 only. The changed line is reachable at the exact 417-418 range the criterion names."
+    },
+    {
+      "criterion": "The reworded claim must be factually accurate against the actual `lore validate` CLI default (a README edit asserting a default must not itself introduce a false statement)",
+      "status": "PASS",
+      "detail": "`uv run python -m lore validate --help` prints `--format {json,md}  output format (default: json)` (exit 0); lore/__main__.py:899-904 declares `choices=(\"json\", \"md\"), default=\"json\"` for validate's --format, so \"instead of the default JSON\" is true. Residual \"default table\" occurrences at docs/qa/evidence/run-README-13/README.md:10 and validate-default.txt:46 are the QA finding snapshot that reported this very bug (captures the pre-fix README state) \u2014 they are evidence records, not live docs, and correctly left untouched. Fresh test run: `uv run pytest -x --tb=short -q` \u2192 \"593 passed in 7.87s\", exit_code 0 (covers test_readme_links.py and doc-consistency suites).",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "full coverage \u2014 this is a one-line README wording change; the target lines were read in place, the factual claim cross-checked against lore/__main__.py:899-904 and live `validate --help` output, stale-phrase grep run across README.md/docs/CONTRIBUTING.md, and the guard test command (uv run pytest -x --tb=short) run fresh",
+    "areas": []
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n12:29AM INF scanned ~6228267 bytes (6.23 MB) in 3.41s\n12:29AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 376 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 593 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  7%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 15%]\ntests/test_compiler.py .............................                     [ 20%]\ntests/test_consult.py ....................                               [ 23%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 26%]\ntests/test_evidence.py ......................                            [ 30%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 36%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\ntests/test_lore045_validate_history.py ....................              [ 50%]\ntests/test_lore046_match_output.py ...........                           [ 52%]\n\n\u2026 [880 chars omitted \u2014 11 line(s)] \u2026\ntests/test_lore061_env_absent_rendering.py .......                       [ 67%]\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 73%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 75%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 79%]\ntests/test_prom_export.py .......                                        [ 80%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 82%]\ntests/test_review002_recall.py ........                                  [ 83%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 593 passed in 7.10s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 README.md:417-418 must say \"instead of the default JSON\" not \"instead of the default table\": `sed -n '417,418p' README.md` returns \"`validate [--format {json,md}]` renders the report as JSON or markdown\" / \"instead of the default JSON.\" \u2014 required wording present. `grep -n \"default table\" README.md` exits 1 (zero matches); `grep -rn \"default JSON\" README.md` hits line 418 only. The changed line is reachable at the exact 417-418 range the criterion names.\n  \u2713 The reworded claim must be factually accurate against the actual `lore validate` CLI default (a README edit asserting a default must not itself introduce a false statement): `uv run python -m lore validate --help` prints `--format {json,md}  output format (default: json)` (exit 0); lore/__main__.py:899-904 declares `choices=(\"json\", \"md\"), default=\"json\"` for validate's --format, so \"instead of the default JSON\" is true. Residual \"default table\" occurrences at docs/qa/evidence/run-README-13/README.md:10 and validate-default.txt:46 are the QA finding snapshot that reported this very bug (captures the pre-fix README state) \u2014 they are evidence records, not live docs, and correctly left untouched. Fresh test run: `uv run pytest -x --tb=short -q` \u2192 \"593 passed in 7.87s\", exit_code 0 (covers test_readme_links.py and doc-consistency suites).\nREADME.md:417-418 now reads \"instead of the default JSON\" with zero residual \"default table\" in live docs, the claim matches the validate CLI's actual json default, and the full 593-test suite passes fresh.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 README.md:417-418 must say \"instead of the default JSON\" not \"instead of the default table\": `sed -n '417,418p' README.md` returns \"`validate [--format {json,md}]` renders the report as JSON or markdown\" / \"instead of the default JSON.\" \u2014 required wording present. `grep -n \"default table\" README.md` exits 1 (zero matches); `grep -rn \"default JSON\" README.md` hits line 418 only. The changed line is reachable at the exact 417-418 range the criterion names.\n  \u2713 The reworded claim must be factually accurate against the actual `lore validate` CLI default (a README edit asserting a default must not itself introduce a false statement): `uv run python -m lore validate --help` prints `--format {json,md}  output format (default: json)` (exit 0); lore/__main__.py:899-904 declares `choices=(\"json\", \"md\"), default=\"json\"` for validate's --format, so \"instead of the default JSON\" is true. Residual \"default table\" occurrences at docs/qa/evidence/run-README-13/README.md:10 and validate-default.txt:46 are the QA finding snapshot that reported this very bug (captures the pre-fix README state) \u2014 they are evidence records, not live docs, and correctly left untouched. Fresh test run: `uv run pytest -x --tb=short -q` \u2192 \"593 passed in 7.87s\", exit_code 0 (covers test_readme_links.py and doc-consistency suites).\nREADME.md:417-418 now reads \"instead of the default JSON\" with zero residual \"default table\" in live docs, the claim matches the validate CLI's actual json default, and the full 593-test suite passes fresh.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "README.md:417-418 must say \"instead of the default JSON\" not \"instead of the default table\"",
+                "status": "PASS",
+                "detail": "`sed -n '417,418p' README.md` returns \"`validate [--format {json,md}]` renders the report as JSON or markdown\" / \"instead of the default JSON.\" \u2014 required wording present. `grep -n \"default table\" README.md` exits 1 (zero matches); `grep -rn \"default JSON\" README.md` hits line 418 only. The changed line is reachable at the exact 417-418 range the criterion names."
+              },
+              {
+                "criterion": "The reworded claim must be factually accurate against the actual `lore validate` CLI default (a README edit asserting a default must not itself introduce a false statement)",
+                "status": "PASS",
+                "detail": "`uv run python -m lore validate --help` prints `--format {json,md}  output format (default: json)` (exit 0); lore/__main__.py:899-904 declares `choices=(\"json\", \"md\"), default=\"json\"` for validate's --format, so \"instead of the default JSON\" is true. Residual \"default table\" occurrences at docs/qa/evidence/run-README-13/README.md:10 and validate-default.txt:46 are the QA finding snapshot that reported this very bug (captures the pre-fix README state) \u2014 they are evidence records, not live docs, and correctly left untouched. Fresh test run: `uv run pytest -x --tb=short -q` \u2192 \"593 passed in 7.87s\", exit_code 0 (covers test_readme_links.py and doc-consistency suites).",
+                "derived": true
+              }
+            ],
+            "summary": "README.md:417-418 now reads \"instead of the default JSON\" with zero residual \"default table\" in live docs, the claim matches the validate CLI's actual json default, and the full 593-test suite passes fresh.",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 667,
+              "prompt_bytes": 13350
+            },
+            "not_reviewed": {
+              "reason": "full coverage \u2014 this is a one-line README wording change; the target lines were read in place, the factual claim cross-checked against lore/__main__.py:899-904 and live `validate --help` output, stale-phrase grep run across README.md/docs/CONTRIBUTING.md, and the guard test command (uv run pytest -x --tb=short) run fresh",
+              "areas": []
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 667,
+        "prompt_bytes": 13350
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"README-13\"}",
+          "exit_code": 0,
+          "output_sha": "e598a4cbfbff4200793634ddfea5df1d3e66487b32541929ad6bdcdba29d7906"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 40, \"offset\": 400, \"path\": \"README.md\"}",
+          "exit_code": 0,
+          "output_sha": "ecb2ff9ac2072bc80339dbd91c2568fe8c76065af9d8c1227b292e1ce0ba98f1"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n '417,418p' README.md && echo '---' && grep -n \"default table\" README.md ; echo \"grep_exit=$?\" && grep -rn \"default JSON\" README.md",
+          "exit_code": 0,
+          "output_sha": "0326d9fdf41e837606dda7a61a30ba47cc22a1cdfacd7039fe1d1ac78d22a467"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"*.py\", \"regex\": \"--format.*default|default.*format.*=.*\\\"(json|md|table)\\\"|format=\\\\{|add_argument\\\\(\\\\s*\\\"--format\\\"\"}",
+          "exit_code": 0,
+          "output_sha": "bb6cdc377f35371bfaf9396cf1f5dd9348d615cfa418e9a5e600e5925e4253d0"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"*.py\", \"regex\": \"\\\"--format\\\"|'--format'\"}",
+          "exit_code": 0,
+          "output_sha": "a5788c5db1294bb58fe0dbc663b4f7e0e06da24a500752b159e4c3a8fd09aed5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -m lore validate --help 2>&1 | head -30",
+          "exit_code": 0,
+          "output_sha": "ed1e4a68156f8ffc4fbaf0b9b6d93f4808ab51367ae626515b1b0407c598c8ca"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && cat .gitreins/config.yaml 2>/dev/null | head -40 ; echo '---' ; sed -n '1040,1090p' lore/__main__.py",
+          "exit_code": 0,
+          "output_sha": "1e2e413f7f3df3e61d068720986e097a1cdf6b026492ee98678e1a8229b7442e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n '870,915p' lore/__main__.py ; echo '===' ; grep -rn \"default table\" README.md docs/ CONTRIBUTING.md 2>/dev/null ; echo \"grep_exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "76a1f957acf31534c0d5dba643e50a0717031186b1f6d7c5aef91f752882f982"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -x --tb=short -q 2>&1 | tail -5",
+          "exit_code": 0,
+          "output_sha": "28f78e9f175c08fad554fff3867d7e8308e77565b4a5d1a3c305f42ad4575634"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && head -20 docs/qa/evidence/run-README-13/README.md ; echo '---' ; git log --oneline -2 -- docs/qa/evidence/run-README-13/ 2>/dev/null | head -5",
+          "exit_code": 0,
+          "output_sha": "550f7fad3097e7553692273512794b3a68f0913a05471088478f4f05609ccef5"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: `sed -n '417,418p' README.md` returns \\\"`validate [--format {json,md}]` renders the report as JSON or markdown\\\" / \\\"instead of the default JSON.\\\" \\u2014 the required wording is present at README.md:417-418. `grep -n \\\"default table\\\" README.md` exits 1 (no matches). Tests fresh-run: `uv run pytest -x --tb=short -q` \\u2192 \\\"593 passed in 7.87s\\\", exit 0.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "8a338b27c1c5be0ab1508940731149faa5dc8cd84823afe34ec201ae2edcdd71"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"derived_0: The reworded claim must be factually accurate against the actual `lore validate` CLI default (a README edit asserting a default must not itself introduce a false statement).\\nverified_derived_0: PASS \\u2014 `uv run python -m lore validate --help` prints `--format {json,md}  output format (default: json)`, and lore/__main__.py:899-904 declares `default=\\\"json\\\"` with `help=\\\"output format (default: json)\\\"` for validate's --format. The new \\\"instead of the default JSON\\\" wording matches reality. Residual \\\"default table\\\" hits at docs/qa/evidence/run-README-13/* are the QA finding snapshot that *reported* the bug (records the pre-fix state), not live docs \\u2014 leaving them is correct. Fresh suite: `uv run pytest -x --tb=short -q` \\u2192 593 passed, exit 0 (includes tests/test_readme_links.py and tests/test_lore021_naming_docs.py).\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "f88d9e025dbb348b89005c947bfd195421e4c1249e970fc6b378360dd80deb50"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 667,
+    "prompt_bytes": 13350
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "The diff reformats all 169 lines of .coding-hermes/board/tasks.jsonl from compact JSON to spaced JSON with unicode escapes; every field value is semantically unchanged and JSON parsers are transparent to both the whitespace and escape encoding, so there are no correctness, wiring, test-coverage, or convention findings to report.",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": "{\"findings\":[],\"summary\":\"The diff reformats all 169 lines of .coding-hermes/board/tasks.jsonl from compact JSON to spaced JSON with unicode escapes; every field value is semantically unchanged and JSON parsers are transparent to both the whitespace and escape encoding, so there are no correctness, wiring, test-coverage, or convention findings to report.\"}",
+      "reduced_input": true,
+      "input": "reduced"
+    },
+    "review_state": {
+      "emitted": [],
+      "carried": [],
+      "summary": {
+        "new": 0,
+        "carried": 0,
+        "resolved": 27
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 README.md:417-418 must say \"instead of the default JSON\" not \"instead of the default table\": `sed -n '417,418p' README.md` returns \"`validate [--format {json,md}]` renders the report as JSON or markdown\" / \"instead of the default JSON.\" \u2014 required wording present. `grep -n \"default table\" README.md` exits 1 (zero matches); `grep -rn \"default JSON\" README.md` hits line 418 only. The changed line is reachable at the exact 417-418 range the criterion names.\n  \u2713 The reworded claim must be factually accurate against the actual `lore validate` CLI default (a README edit asserting a default must not itself introduce a false statement): `uv run python -m lore validate --help` prints `--format {json,md}  output format (default: json)` (exit 0); lore/__main__.py:899-904 declares `choices=(\"json\", \"md\"), default=\"json\"` for validate's --format, so \"instead of the default JSON\" is true. Residual \"default table\" occurrences at docs/qa/evidence/run-README-13/README.md:10 and validate-default.txt:46 are the QA finding snapshot that reported this very bug (captures the pre-fix README state) \u2014 they are evidence records, not live docs, and correctly left untouched. Fresh test run: `uv run pytest -x --tb=short -q` \u2192 \"593 passed in 7.87s\", exit_code 0 (covers test_readme_links.py and doc-consistency suites).\nREADME.md:417-418 now reads \"instead of the default JSON\" with zero residual \"default table\" in live docs, the claim matches the validate CLI's actual json default, and the full 593-test suite passes fresh.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-02T05:32:23.166240",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-02T05:32:23.218765+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 39786,
+        "truncated": false,
+        "source": "git show b3011f74ab39"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 262176,
+        "truncated": true,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "README-13"
+  }
+}
