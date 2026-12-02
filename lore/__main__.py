@@ -751,7 +751,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         print("\n".join(lines))
         print()
         print(
-            f"**Summary:** {len(rows)} classes; {zero_command} with zero real "
+            f"**Summary:** {len(rows)} rows; {zero_command} with zero real "
             f"commands{stale_clause}; {summary_note}"
         )
         return 0
@@ -802,7 +802,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         print(_fmt(row))
     print()
     print(
-        f"summary: {len(rows)} classes; {zero_command} with zero real "
+        f"summary: {len(rows)} rows; {zero_command} with zero real "
         f"commands{stale_clause}; {summary_note}"
     )
     return 0
