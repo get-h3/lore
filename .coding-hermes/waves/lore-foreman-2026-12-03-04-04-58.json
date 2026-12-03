@@ -1,0 +1,38 @@
+{
+  "tick_id": "lore-foreman-2026-12-03-04-04-58",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "wave",
+  "wave_floor_note": "2 independent ready rows (LORE-20261015 P2, LORE-020-R2-R2 P3), no depends_on edges between them. Both touch lore/evidence.py but DISJOINT regions (LORE-20261015: module docstring + LOGSEY_EXPORT_SHAPE_HINT near lines 21-75; LORE-020-R2-R2: _markdown_table_rows near lines 432-465) plus disjoint doc/test files, so the wave is file-seam independent and git-merge will not conflict. QA-LORE-9 (P3) is owner-routed to coding-hermes-tools/QA (deferred, not dispatchable in this repo).",
+  "base_sha": "04e4ace791431f588b71157c7e292ae1d54eb71e",
+  "rows": [
+    {
+      "id": "LORE-20261015",
+      "priority": "P2",
+      "status_at_manifest_write": "pending (board) / in_progress (gitreins)",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261015",
+      "branch": "wt/LORE-20261015",
+      "base": "origin/main",
+      "base_sha": "04e4ace791431f588b71157c7e292ae1d54eb71e",
+      "seat": "glm-5.3-flash@ollama-cloud",
+      "brief": "/tmp/lore-brief-LORE-20261015-20261203.txt",
+      "acceptance": "LOGSEY_EXPORT_SHAPE_HINT names the markdown-table export (table form first) + legacy fenced; docstring lists the md-table branch; INSTALL/README/usage-skill no longer state a fenced block as a requirement; exit-2 error still quotes the hint and the md-table arm still returns a non-empty proposal (no behaviour regression)."
+    },
+    {
+      "id": "LORE-020-R2-R2",
+      "priority": "P3",
+      "status_at_manifest_write": "pending (board) / in_progress (gitreins)",
+      "worktree": "/home/kara/worktrees/lore-LORE-020-R2-R2",
+      "branch": "wt/LORE-020-R2-R2",
+      "base": "origin/main",
+      "base_sha": "04e4ace791431f588b71157c7e292ae1d54eb71e",
+      "seat": "glm-5.3-flash@ollama-cloud",
+      "brief": "/tmp/lore-brief-LORE-020-R2-R2-20261203.txt",
+      "acceptance": "A custom-SQL md export (class|count header) fed to lore absorb yields an evidence total equal to its DATA row count and no detail equals the header text; default-column path unchanged (201-row fixture -> 201 blocks, drain-window groups into gateway-drain-window); regression test covers the non-vocabulary header; count-guard synced if the test count changes."
+    }
+  ],
+  "started_at": "2026-12-03T04:04:58-05:00",
+  "finished_at": null
+}

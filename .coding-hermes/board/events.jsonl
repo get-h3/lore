@@ -360,3 +360,5 @@
 {"id":520,"event_type":"task_completed","event":null,"actor":"foreman","task_id":"README-4-R2","timestamp":"2026-12-02T19:49:07Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"9ace5128\"}"}
 {"id":521,"event_type":"task_completed","event":null,"actor":"foreman","task_id":"README-14","timestamp":"2026-12-02T19:49:23Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"a907925e\"}"}
 {"id":522,"event_type":"task_completed","event":null,"actor":"foreman","task_id":"LORE-20261016","timestamp":"2026-12-02T20:20:45Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"23d54e39\"}"}
+{"id":523,"event_type":"task_updated","event":null,"actor":"foreman","task_id":"LORE-20261015","timestamp":"2026-12-03T04:09:55Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"in_progress\"}"}
+{"id":524,"event_type":"task_updated","event":null,"actor":"foreman","task_id":"LORE-020-R2-R2","timestamp":"2026-12-03T04:09:55Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"in_progress\"}"}
