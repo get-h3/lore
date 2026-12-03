@@ -403,8 +403,9 @@ does not:
 - Evidence blocks (`lore/evidence.py`): the curated evidence-kind vocabulary
   and the logsey-export contract parser. Logsey's `export` subcommand shipped
   on 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104), but its wire
-  format is not frozen — the observed header is `## logsey evidence block`
-  and the parser still targets the documented PRD-level contract shapes
+  format is not frozen — the observed header is `## logsey evidence block`.
+  The parser accepts both that Markdown-table shape (the default the installed
+  producer emits) and the documented PRD-level contract shapes, tolerantly,
   until upstream freezes the format. The degradation path
   (`degrade_to_command_output`) remains for capturing raw command output
   against pre-0.2.1 logsey installs. Attaching evidence never sets

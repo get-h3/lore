@@ -407,7 +407,9 @@ key-rotation-expiry	confidence=0.90	evidence: signature:rotation expired; keywor
 
 `lore absorb --window <dur>` reads a **prior evidence trail** from stdin (or
 `--trail-file PATH`) in logsey export format (see `lore/evidence.py
-parse_logsey_export` — a header line plus a fenced block of log lines), then:
+parse_logsey_export` — accepted: the shipped Markdown table export (the
+default: a `## logsey evidence block` header line plus pipe-table rows) or the
+legacy fenced block of log lines), then:
 
 1. classifies every parseable block into per-class absorb **proposals**,
    printed on stdout;

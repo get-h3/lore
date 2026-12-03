@@ -57,11 +57,13 @@ exist", run `uv tool upgrade lore` before filing a bug.
   payload carries no `error` key (or pre-validate the id with `lore show X`).
 - `absorb --window 2h [--trail-file P|--ns N|--source ...]` — sweep a PRIOR
   evidence trail into per-class absorb proposals (stdout only). The trail
-  must be a logsey-export payload: a line matching `logsey export`, a fenced
-  block, then one evidence line per row starting with a BARE ISO timestamp
-  (`2026-09-25T06:12:00Z unit=gateway <detail>` — bracketed `[date]` prefixes
-  do NOT parse). Unparseable-but-claimed exports raise; non-claimed input is
-  an explicit empty result (exit 0).
+  must be a logsey-export payload: a line matching `logsey export` followed by
+  either the shipped Markdown table export (a `## logsey evidence block`
+  header + pipe-table rows — the default the installed producer emits) or the
+  legacy fenced block for hand-built fixtures (per-row lines starting with a
+  BARE ISO timestamp, `2026-09-25T06:12:00Z unit=gateway <detail>` — bracketed
+  `[date]` prefixes do NOT parse). Unparseable-but-claimed exports raise;
+  non-claimed input is an explicit empty result (exit 0).
 - `show <class> [--evidence] [--format json|md]` — one compiled runbook,
   human-markdown default, with per-check evidence when asked.
 - `audit [--format table|json|md]` — coverage + freshness matrix over all
@@ -137,9 +139,10 @@ Tier-1 guard runs pre-commit; never commit `.gitreins/` runtime artifacts.
 - `gate` denials exit 1; ALLOWs exit 0 and write a JSONL row ONLY if
   `--record PATH` was passed (opt-in; DENY never writes even with `--record`).
 - `absorb --window` needs a LOGSEY-EXPORT-shaped trail: a `logsey export`
-  line, a fenced block, then per-row lines starting with a BARE ISO
-  timestamp. A plain log is an explicit empty result (exit 0), not an error;
-  an input that CLAIMS an export but does not parse exits 2.
+  line then either the shipped Markdown table export (the default) or the
+  legacy fenced block of per-row lines starting with a BARE ISO timestamp.
+  A plain log is an explicit empty result (exit 0), not an error; an input
+  that CLAIMS an export but does not parse exits 2.
 - `validate --execute` never sets `last_validated` (operator attestation),
   but it appends `./.lore/validate-history.jsonl` **per CWD**, and `consult`
   reads that local history: after a green lint, consult shows
@@ -166,11 +169,12 @@ Tier-1 guard runs pre-commit; never commit `.gitreins/` runtime artifacts.
 - `audit --format json` lists 14 entries: 13 curated classes PLUS the
   `unclassified` bucket (see run-7 LORE-051 — no flag marks the bucket).
   Filter `.class_id != "unclassified"` before counting classes.
-- `absorb --window` trail contract: a `logsey export` marker line, a FENCED
-  ``` block, then one evidence line per row starting with a BARE ISO
-  timestamp. Anything claiming to be an export without the fence → rc=2
-  (error text does not state this contract — LORE-053). No marker at all →
-  rc=0 empty result.
+- `absorb --window` trail contract: a `logsey export` marker line then either
+  the shipped Markdown table export (`## logsey evidence block` header +
+  pipe-table rows) or the legacy FENCED ``` block of per-row lines starting
+  with a BARE ISO timestamp. Anything claiming to be an export with neither
+  parseable shape → rc=2 (the error text now quotes the accepted shapes via
+  the hint constant — LORE-053). No marker at all → rc=0 empty result.
 - `validate --execute` runs commands under bash (LORE-052 switched from
   /bin/sh): process substitution (`diff <(...)`) now works. Missing files
   (fleet.toml, ~/.hermes paths) exit 1 → class flips 'stale' via the

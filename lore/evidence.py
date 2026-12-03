@@ -24,7 +24,11 @@ Accepted shapes (documented, tolerant, UNFROZEN):
   18:30-19:10``. Its presence claims "this is a logsey export"; a header with
   NO parseable evidence block after it is an explicit parse failure, not an
   empty success.
-- A fenced code block (``` or ```jsonl) whose lines are either JSON objects
+- A Markdown pipe table under a ``## logsey evidence block`` header (the shape
+  the installed ``logsey export --format md`` emits, with no fence and no bare
+  ISO lines): one evidence block per table data row, mapped by its cells. This
+  is the DEFAULT shape the installed producer emits.
+- A legacy fenced code block (``` or ```jsonl) whose lines are either JSON objects
   (logsey's structured-JSONL passthrough: native fields preserved verbatim in
   ``fields``) or "timestamped, source-attributed" text lines: a leading
   ISO-8601 timestamp, then ``key=value`` attributes (``unit=`` / ``source=`` /
@@ -69,8 +73,12 @@ LOGSEY_EXPORT_CONTRACT_STATUS = (
 # state (that is what LOGSEY_EXPORT_CONTRACT_STATUS is for — docstrings and
 # tests, never a first-time user's screen).
 LOGSEY_EXPORT_SHAPE_HINT = (
-    "accepted shape: a fenced code block (``` or ```jsonl) containing lines "
-    "that start with a bare ISO-8601 timestamp "
+    "accepted shapes: (1) the shipped Markdown table export — a "
+    "'## logsey evidence block' header line followed by pipe-table rows "
+    "(e.g. | 2026-10-18T14:30:00Z | incident | gateway drain 503 |), the "
+    "default the installed producer emits; or (2) the legacy fenced code "
+    "block (``` or ```jsonl) containing lines that start with a bare "
+    "ISO-8601 timestamp "
     "(e.g. 2026-10-18T14:30:00Z kind=incident detail='gateway drain 503')"
 )
 

@@ -6,9 +6,9 @@ Two contracts pinned at the real process boundary (subprocess against
 1. Input with NO export marker at all is empty/unclaimed input: exit 0 with
    the existing "no classifiable evidence blocks" message — NOT an error.
 2. Input that HAS an export marker but no (valid) fenced block exits 2 with
-   a TEACHING error: names the accepted shape ("fenced code block", bare
-   ISO-8601 timestamp), shows one example line, and quotes NO internal
-   tooling state (no "unfrozen", no LOGSEY_EXPORT_CONTRACT_STATUS text).
+   a TEACHING error: quotes the LOGSEY_EXPORT_SHAPE_HINT constant (naming the
+   accepted shape(s) and one example line) and quotes NO internal tooling
+   state (no "unfrozen", no LOGSEY_EXPORT_CONTRACT_STATUS text).
    The two failure modes are distinguishable: "no fenced block" vs "no
    parseable evidence lines".
 """
@@ -18,7 +18,11 @@ from __future__ import annotations
 import subprocess
 import sys
 
-_ACCEPTED = "accepted shape: a fenced code block (``` or ```jsonl)"
+from lore.evidence import LOGSEY_EXPORT_SHAPE_HINT
+
+# Bind to the LIVE teaching hint (derived, never a hardcoded literal) so the
+# assertion tracks the current constant whether it names one shape or several.
+_ACCEPTED = LOGSEY_EXPORT_SHAPE_HINT
 _EXAMPLE = "2026-10-18T14:30:00Z"
 # Internal tooling state that must NEVER reach the user-facing error.
 _INTERNAL_STATE = "unfrozen — logsey export shipped"
