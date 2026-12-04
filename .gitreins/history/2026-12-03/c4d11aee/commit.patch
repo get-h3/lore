@@ -1,0 +1,180 @@
+commit fedb44738113011195267d2f2bc4039556d95eac
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Wed Dec 2 23:17:04 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Wed Dec 2 23:17:04 2026 -0500
+
+    docs(evidence): teach the markdown-table logsey export shape, not only the fenced one (LORE-20261015)
+    
+    The LORE-020-R2 fix (6d81c3f) already widened parse_logsey_export to accept
+    the shipped logsey Markdown-table export, but every teaching surface still
+    taught the legacy fenced-block-only shape. Update LOGSEY_EXPORT_SHAPE_HINT to
+    name BOTH accepted shapes (table form first) with one example each, add the
+    markdown-table branch to the evidence.py "Accepted shapes" docstring, and
+    rewrite the INSTALL/README/usage-skill paragraphs so a fenced block is no
+    longer stated as a requirement (remaining mentions are labelled legacy).
+    
+    Bind tests/test_lore053_absorb_window_error.py to the LIVE hint constant
+    (derived, not a hardcoded literal) so the teaching-error assertion tracks the
+    current constant. No parser behaviour changed; the exit-2 error still quotes
+    the hint and the md-table arm still returns a non-empty proposal.
+    
+    Gates: 595 passed; ruff clean; check-test-count PASS (canonical=595=live).
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ README.md                                 |  5 +++--
+ docs/INSTALL.md                           |  4 +++-
+ lore/evidence.py                          | 14 +++++++++++---
+ skills/lore-usage/SKILL.md                | 30 +++++++++++++++++-------------
+ tests/test_lore053_absorb_window_error.py | 12 ++++++++----
+ 5 files changed, 42 insertions(+), 23 deletions(-)
+
+diff --git a/README.md b/README.md
+index e6bda41..7609316 100644
+--- a/README.md
++++ b/README.md
+@@ -403,8 +403,9 @@ does not:
+ - Evidence blocks (`lore/evidence.py`): the curated evidence-kind vocabulary
+   and the logsey-export contract parser. Logsey's `export` subcommand shipped
+   on 2026-10-22 (logsey 0.2.1, commit 43e2e55, LOGSEY-104), but its wire
+-  format is not frozen — the observed header is `## logsey evidence block`
+-  and the parser still targets the documented PRD-level contract shapes
++  format is not frozen — the observed header is `## logsey evidence block`.
++  The parser accepts both that Markdown-table shape (the default the installed
++  producer emits) and the documented PRD-level contract shapes, tolerantly,
+   until upstream freezes the format. The degradation path
+   (`degrade_to_command_output`) remains for capturing raw command output
+   against pre-0.2.1 logsey installs. Attaching evidence never sets
+diff --git a/docs/INSTALL.md b/docs/INSTALL.md
+index 41e01f1..37e48d8 100644
+--- a/docs/INSTALL.md
++++ b/docs/INSTALL.md
+@@ -407,7 +407,9 @@ key-rotation-expiry	confidence=0.90	evidence: signature:rotation expired; keywor
+ 
+ `lore absorb --window <dur>` reads a **prior evidence trail** from stdin (or
+ `--trail-file PATH`) in logsey export format (see `lore/evidence.py
+-parse_logsey_export` — a header line plus a fenced block of log lines), then:
++parse_logsey_export` — accepted: the shipped Markdown table export (the
++default: a `## logsey evidence block` header line plus pipe-table rows) or the
++legacy fenced block of log lines), then:
+ 
+ 1. classifies every parseable block into per-class absorb **proposals**,
+    printed on stdout;
+diff --git a/lore/evidence.py b/lore/evidence.py
+index 9ea8caf..01f3341 100644
+--- a/lore/evidence.py
++++ b/lore/evidence.py
+@@ -24,7 +24,11 @@ Accepted shapes (documented, tolerant, UNFROZEN):
+   18:30-19:10``. Its presence claims "this is a logsey export"; a header with
+   NO parseable evidence block after it is an explicit parse failure, not an
+   empty success.
+-- A fenced code block (``` or ```jsonl) whose lines are either JSON objects
++- A Markdown pipe table under a ``## logsey evidence block`` header (the shape
++  the installed ``logsey export --format md`` emits, with no fence and no bare
++  ISO lines): one evidence block per table data row, mapped by its cells. This
++  is the DEFAULT shape the installed producer emits.
++- A legacy fenced code block (``` or ```jsonl) whose lines are either JSON objects
+   (logsey's structured-JSONL passthrough: native fields preserved verbatim in
+   ``fields``) or "timestamped, source-attributed" text lines: a leading
+   ISO-8601 timestamp, then ``key=value`` attributes (``unit=`` / ``source=`` /
+@@ -69,8 +73,12 @@ LOGSEY_EXPORT_CONTRACT_STATUS = (
+ # state (that is what LOGSEY_EXPORT_CONTRACT_STATUS is for — docstrings and
+ # tests, never a first-time user's screen).
+ LOGSEY_EXPORT_SHAPE_HINT = (
+-    "accepted shape: a fenced code block (``` or ```jsonl) containing lines "
+-    "that start with a bare ISO-8601 timestamp "
++    "accepted shapes: (1) the shipped Markdown table export — a "
++    "'## logsey evidence block' header line followed by pipe-table rows "
++    "(e.g. | 2026-10-18T14:30:00Z | incident | gateway drain 503 |), the "
++    "default the installed producer emits; or (2) the legacy fenced code "
++    "block (``` or ```jsonl) containing lines that start with a bare "
++    "ISO-8601 timestamp "
+     "(e.g. 2026-10-18T14:30:00Z kind=incident detail='gateway drain 503')"
+ )
+ 
+diff --git a/skills/lore-usage/SKILL.md b/skills/lore-usage/SKILL.md
+index f2601af..d0cd8c5 100644
+--- a/skills/lore-usage/SKILL.md
++++ b/skills/lore-usage/SKILL.md
+@@ -57,11 +57,13 @@ exist", run `uv tool upgrade lore` before filing a bug.
+   payload carries no `error` key (or pre-validate the id with `lore show X`).
+ - `absorb --window 2h [--trail-file P|--ns N|--source ...]` — sweep a PRIOR
+   evidence trail into per-class absorb proposals (stdout only). The trail
+-  must be a logsey-export payload: a line matching `logsey export`, a fenced
+-  block, then one evidence line per row starting with a BARE ISO timestamp
+-  (`2026-09-25T06:12:00Z unit=gateway <detail>` — bracketed `[date]` prefixes
+-  do NOT parse). Unparseable-but-claimed exports raise; non-claimed input is
+-  an explicit empty result (exit 0).
++  must be a logsey-export payload: a line matching `logsey export` followed by
++  either the shipped Markdown table export (a `## logsey evidence block`
++  header + pipe-table rows — the default the installed producer emits) or the
++  legacy fenced block for hand-built fixtures (per-row lines starting with a
++  BARE ISO timestamp, `2026-09-25T06:12:00Z unit=gateway <detail>` — bracketed
++  `[date]` prefixes do NOT parse). Unparseable-but-claimed exports raise;
++  non-claimed input is an explicit empty result (exit 0).
+ - `show <class> [--evidence] [--format json|md]` — one compiled runbook,
+   human-markdown default, with per-check evidence when asked.
+ - `audit [--format table|json|md]` — coverage + freshness matrix over all
+@@ -137,9 +139,10 @@ Tier-1 guard runs pre-commit; never commit `.gitreins/` runtime artifacts.
+ - `gate` denials exit 1; ALLOWs exit 0 and write a JSONL row ONLY if
+   `--record PATH` was passed (opt-in; DENY never writes even with `--record`).
+ - `absorb --window` needs a LOGSEY-EXPORT-shaped trail: a `logsey export`
+-  line, a fenced block, then per-row lines starting with a BARE ISO
+-  timestamp. A plain log is an explicit empty result (exit 0), not an error;
+-  an input that CLAIMS an export but does not parse exits 2.
++  line then either the shipped Markdown table export (the default) or the
++  legacy fenced block of per-row lines starting with a BARE ISO timestamp.
++  A plain log is an explicit empty result (exit 0), not an error; an input
++  that CLAIMS an export but does not parse exits 2.
+ - `validate --execute` never sets `last_validated` (operator attestation),
+   but it appends `./.lore/validate-history.jsonl` **per CWD**, and `consult`
+   reads that local history: after a green lint, consult shows
+@@ -166,11 +169,12 @@ Tier-1 guard runs pre-commit; never commit `.gitreins/` runtime artifacts.
+ - `audit --format json` lists 14 entries: 13 curated classes PLUS the
+   `unclassified` bucket (see run-7 LORE-051 — no flag marks the bucket).
+   Filter `.class_id != "unclassified"` before counting classes.
+-- `absorb --window` trail contract: a `logsey export` marker line, a FENCED
+-  ``` block, then one evidence line per row starting with a BARE ISO
+-  timestamp. Anything claiming to be an export without the fence → rc=2
+-  (error text does not state this contract — LORE-053). No marker at all →
+-  rc=0 empty result.
++- `absorb --window` trail contract: a `logsey export` marker line then either
++  the shipped Markdown table export (`## logsey evidence block` header +
++  pipe-table rows) or the legacy FENCED ``` block of per-row lines starting
++  with a BARE ISO timestamp. Anything claiming to be an export with neither
++  parseable shape → rc=2 (the error text now quotes the accepted shapes via
++  the hint constant — LORE-053). No marker at all → rc=0 empty result.
+ - `validate --execute` runs commands under bash (LORE-052 switched from
+   /bin/sh): process substitution (`diff <(...)`) now works. Missing files
+   (fleet.toml, ~/.hermes paths) exit 1 → class flips 'stale' via the
+diff --git a/tests/test_lore053_absorb_window_error.py b/tests/test_lore053_absorb_window_error.py
+index 1a2c3b2..a37ed1c 100644
+--- a/tests/test_lore053_absorb_window_error.py
++++ b/tests/test_lore053_absorb_window_error.py
+@@ -6,9 +6,9 @@ Two contracts pinned at the real process boundary (subprocess against
+ 1. Input with NO export marker at all is empty/unclaimed input: exit 0 with
+    the existing "no classifiable evidence blocks" message — NOT an error.
+ 2. Input that HAS an export marker but no (valid) fenced block exits 2 with
+-   a TEACHING error: names the accepted shape ("fenced code block", bare
+-   ISO-8601 timestamp), shows one example line, and quotes NO internal
+-   tooling state (no "unfrozen", no LOGSEY_EXPORT_CONTRACT_STATUS text).
++   a TEACHING error: quotes the LOGSEY_EXPORT_SHAPE_HINT constant (naming the
++   accepted shape(s) and one example line) and quotes NO internal tooling
++   state (no "unfrozen", no LOGSEY_EXPORT_CONTRACT_STATUS text).
+    The two failure modes are distinguishable: "no fenced block" vs "no
+    parseable evidence lines".
+ """
+@@ -18,7 +18,11 @@ from __future__ import annotations
+ import subprocess
+ import sys
+ 
+-_ACCEPTED = "accepted shape: a fenced code block (``` or ```jsonl)"
++from lore.evidence import LOGSEY_EXPORT_SHAPE_HINT
++
++# Bind to the LIVE teaching hint (derived, never a hardcoded literal) so the
++# assertion tracks the current constant whether it names one shape or several.
++_ACCEPTED = LOGSEY_EXPORT_SHAPE_HINT
+ _EXAMPLE = "2026-10-18T14:30:00Z"
+ # Internal tooling state that must NEVER reach the user-facing error.
+ _INTERNAL_STATE = "unfrozen — logsey export shipped"
