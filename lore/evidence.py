@@ -438,34 +438,52 @@ def attach_evidence(
 
 
 def _markdown_table_rows(lines: list[str]) -> list[list[str]]:
-    """Return the data rows of the first markdown table found in lines."""
+    """Return the data rows of the first markdown table found in lines.
+
+    Header detection is STRUCTURAL first: the producer marks a table header
+    unconditionally with a Markdown alignment row (cells of only dashes and
+    colons) immediately after the first pipe-row, so when that pattern is
+    present the first pipe-row IS the header and is dropped regardless of its
+    cell vocabulary (LORE-020-R2-R2 — a custom-SQL export's 'class | count'
+    header is not in the fixed vocabulary below). The vocabulary check
+    remains only as a fallback for tables WITHOUT an alignment row.
+    """
     collected: list[list[str]] = []
-    for ln in lines:
+    first_row_idx: int | None = None
+    alignment_after_first_row = False
+    for idx, ln in enumerate(lines):
         s = ln.strip()
         if not s.startswith("|"):
             continue
         if re.fullmatch(r"[\s|:-]+", s):
+            if first_row_idx is not None and idx == first_row_idx + 1:
+                alignment_after_first_row = True
             continue
         cells = [c.strip() for c in s.strip("|").split("|")]
         if not any(cells):
             continue
+        if first_row_idx is None:
+            first_row_idx = idx
         collected.append(cells)
     if len(collected) >= 2:
-        header_words = {
-            "timestamp",
-            "kind",
-            "source",
-            "severity",
-            "detail",
-            "ts",
-            "id",
-            "level",
-            "message",
-            "component",
-            "unit",
-        }
-        if any(c.lower() in header_words for c in collected[0]):
+        if alignment_after_first_row:
             collected = collected[1:]
+        else:
+            header_words = {
+                "timestamp",
+                "kind",
+                "source",
+                "severity",
+                "detail",
+                "ts",
+                "id",
+                "level",
+                "message",
+                "component",
+                "unit",
+            }
+            if any(c.lower() in header_words for c in collected[0]):
+                collected = collected[1:]
     return collected
 
 
