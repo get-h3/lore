@@ -107,8 +107,11 @@ TARGET-INVALID). 28 evidence rows, digest `a7560d29e4d2ac1022a5bd764253d9586e650
 
 ## Board
 
-Baseline and after: `boardctl validate -C .` → OK, 122 warnings (unchanged). 173 → 174 rows,
-one pending row added (LORE-20261017), one audit event (527). No duplicate task ids.
+Baseline and after: `boardctl validate -C .` → OK, 122 warnings (unchanged). 173 → 175
+rows, two pending rows added (LORE-20261017, LORE-20261018), events 526/527 (task_created
++ audit) and 528 (task_created for the second row). No duplicate task ids. Events 526/527
+were committed by the fleet harvester in 4949158 under the sibling tick label; event 528
+and the two rows' records land with this run's commits.
 
 ## What this run did not do
 
