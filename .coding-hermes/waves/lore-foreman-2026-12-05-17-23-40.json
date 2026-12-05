@@ -1,0 +1,38 @@
+{
+  "tick_id": "lore-foreman-2026-12-05-17-23-40",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "recovery-then-serial",
+  "recovery_summary": "Envelope = wave lore-foreman-2026-12-03-04-04-58 (finished_at was null). LORE-20261015: terminal, worker commit fedb447 landed (FF-merged, judged COMPLETE run 2b6e2098, 0 ahead of origin/main) — no action. LORE-020-R2-R2: 12-03 branch carried only dispatch bookkeeping (preserved as evidence); successor tick 2026-12-05-11-00-10 re-dispatched into lore-LORE-020-R2-R2-r2 whose worker died with zero output (clean tree, 0 commits ahead, session ws_orphan_reap 2026-12-05 11:12). Row stays open, re-dispatched this tick as -r3. The 2026-11-29-16-44-11 wave manifest was already recovered+closed by tick 2026-11-30-17-08-30 (verified recovery_note present).",
+  "serial_note": "Only ONE ready row is dispatchable: QA-LORE-9 is owner-routed to coding-hermes-tools QA (not dispatchable in this repo); LORE-20261017 (P3, filed by dogfood run 21) shares lore/evidence.py + README/INSTALL seams with LORE-020-R2-R2 — not independent, so a wave is not composed. Picked LORE-020-R2-R2 (in_progress since 12-03, two dead dispatches, dogfood-corroborated).",
+  "collision_note": "lore-dogfood lane sessions (16:38 deepseek-flash 'Dogfood lane tick', 16:58 gpt-6.1-terra scheduler tick) were LIVE at tick start and hold the canonical checkout dirty (board events/tasks for LORE-20261017 + run21 dogfood docs + skills/lore-usage edits). No board writes performed while the sibling owns the board file; dispatch provenance recorded here + in the handoff instead. Merge will use disjoint paths; push will re-verify parity.",
+  "base_sha": "dcb42cc1854384fe952f2124ad6344dd9bb3ea96",
+  "rows": [
+    {
+      "id": "LORE-020-R2-R2",
+      "priority": "P3",
+      "status_at_manifest_write": "in_progress (board + gitreins)",
+      "attempt": 3,
+      "worktree": "/home/kara/worktrees/lore-LORE-020-R2-R2-r3",
+      "branch": "wt/LORE-020-R2-R2-r3",
+      "base": "origin/main",
+      "base_sha": "dcb42cc1854384fe952f2124ad6344dd9bb3ea96",
+      "seat": "morph-kimik31@morph",
+      "brief": "/tmp/lore-brief-LORE-020-R2-R2-r3-20261205.txt",
+      "evidence_branches_preserved": [
+        "wt/LORE-020-R2-R2 (bookkeeping-only, 0 product commits)",
+        "wt/LORE-020-R2-R2-r2 (dead dispatch, zero output, clean)"
+      ],
+      "acceptance": "PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count and no evidence detail equals the header text 'class | count'; default-column path unchanged (201-row fixture -> 201 blocks, drain-window fixture groups into gateway-drain-window); regression test covers the non-vocabulary header; count-guard synced if the test count changes. FAILIF: header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.",
+      "outcome": "complete",
+      "commit_hash": "f79ef754884fd6fad4c77325bc237155f792eb88",
+      "merge": "FF onto 826dc33 as f79ef75 (rebased pre-merge per SCHED-GAP-1609; origin/main advanced 3 dogfood commits during the run)",
+      "judge": "PASS/pass_class=judged verdict 373eeec4 (deepseek-v4-pro direct lane); degraded 8e1f7e28 (z.ai 429) superseded; task complete 856414ca PASS",
+      "seat_actual": "kimi-k2.7-code via delegated subagent (gateway session.create + -z dead on all 3 CLI attempts; sanctioned 3-failure failover)"
+    }
+  ],
+  "started_at": "2026-12-05T17:23:40-05:00",
+  "finished_at": "2026-12-05T18:15:00-05:00"
+}

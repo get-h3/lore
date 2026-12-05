@@ -1,0 +1,331 @@
+commit f79ef754884fd6fad4c77325bc237155f792eb88
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Sat Dec 5 12:52:01 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Sat Dec 5 12:54:24 2026 -0500
+
+    fix(evidence): drop md-table header structurally via the alignment row (LORE-020-R2-R2)
+    
+    A custom-SQL logsey export (logsey export --format md --sql "SELECT class,
+    count(*) ...") emits a pipe table whose header cells ('class | count') are
+    not in the parser's fixed header_words vocabulary, so the header row was
+    emitted as an evidence block — a fabricated entry, while the module
+    docstring promises nothing is fabricated to fill the gap (dogfood run 20,
+    docs/qa/evidence/run20/).
+    
+    _markdown_table_rows now detects the header structurally: the producer
+    marks a header unconditionally with a Markdown alignment row (cells of only
+    dashes/colons) immediately after the first pipe-row, so that first
+    pipe-row is dropped regardless of vocabulary. The vocabulary check remains
+    only as a fallback for tables without an alignment row.
+    
+    ch:trace:LORE-020-R2-R2
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ CONTRIBUTING.md                    |   2 +-
+ README.md                          |   4 +-
+ docs/INSTALL.md                    |   4 +-
+ lore/evidence.py                   |  50 ++++++++-----
+ scripts/test-count.txt             |   2 +-
+ skills/lore-usage/SKILL.md         |   2 +-
+ tests/test_lore020_r2_r2_header.py | 142 +++++++++++++++++++++++++++++++++++++
+ 7 files changed, 183 insertions(+), 23 deletions(-)
+
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 6959571..bfcf4c1 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -25,7 +25,7 @@ skipped it; the suite fails fast with that reminder.
+ Once `.venv` exists, run the full gate from the repository root:
+ 
+ ```sh
+-uv run pytest -q                    # tests (green at 595 passed)
++uv run pytest -q                    # tests (green at 599 passed)
+ uv run ruff check .                 # lint — "All checks passed!"
+ uv run ruff format --check .        # formatting — "N files already formatted"
+ uv run scripts/check-test-count.sh  # test-count sync guard
+diff --git a/README.md b/README.md
+index 7609316..a531216 100644
+--- a/README.md
++++ b/README.md
+@@ -139,7 +139,7 @@ Run the tests and lint that gate every change (see
+ [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor workflow):
+ 
+ ```sh
+-uv run pytest -q        # 595 passed
++uv run pytest -q        # 599 passed
+ uv run ruff check .     # All checks passed!
+ ```
+ 
+@@ -393,7 +393,7 @@ does not:
+ ### Shipped — runs today, verified on `main`
+ 
+ - The failure-class taxonomy + classifier (13 curated classes + `unclassified`),
+-  with **595 tests passing** and a clean `ruff check`.
++  with **599 tests passing** and a clean `ruff check`.
+ - The `lore match "<symptoms>"` command — the responder's entry point.
+   Flags: `match [--class CLASS_ID]` filters results to only the named registry
+   class (ships today; not planned-only).
+diff --git a/docs/INSTALL.md b/docs/INSTALL.md
+index 37e48d8..0d6fb39 100644
+--- a/docs/INSTALL.md
++++ b/docs/INSTALL.md
+@@ -82,14 +82,14 @@ Real output on the current tree:
+ ........................................................................ [ 55%]
+ ........................................................................ [ 83%]
+ ........................................................................ [100%]
+-595 passed
++599 passed
+ ```
+ 
+ ```
+ All checks passed!
+ ```
+ 
+-The count to expect is **595 tests** (53 test files: taxonomy, classifier,
++The count to expect is **599 tests** (54 test files: taxonomy, classifier,
+ compiler, evidence, validate, and the CLI/QA-coverage suites added since). If
+ your run says something else, you are on a different revision — check
+ `git log` before trusting this document.
+diff --git a/lore/evidence.py b/lore/evidence.py
+index 01f3341..0e18ba5 100644
+--- a/lore/evidence.py
++++ b/lore/evidence.py
+@@ -438,34 +438,52 @@ def attach_evidence(
+ 
+ 
+ def _markdown_table_rows(lines: list[str]) -> list[list[str]]:
+-    """Return the data rows of the first markdown table found in lines."""
++    """Return the data rows of the first markdown table found in lines.
++
++    Header detection is STRUCTURAL first: the producer marks a table header
++    unconditionally with a Markdown alignment row (cells of only dashes and
++    colons) immediately after the first pipe-row, so when that pattern is
++    present the first pipe-row IS the header and is dropped regardless of its
++    cell vocabulary (LORE-020-R2-R2 — a custom-SQL export's 'class | count'
++    header is not in the fixed vocabulary below). The vocabulary check
++    remains only as a fallback for tables WITHOUT an alignment row.
++    """
+     collected: list[list[str]] = []
+-    for ln in lines:
++    first_row_idx: int | None = None
++    alignment_after_first_row = False
++    for idx, ln in enumerate(lines):
+         s = ln.strip()
+         if not s.startswith("|"):
+             continue
+         if re.fullmatch(r"[\s|:-]+", s):
++            if first_row_idx is not None and idx == first_row_idx + 1:
++                alignment_after_first_row = True
+             continue
+         cells = [c.strip() for c in s.strip("|").split("|")]
+         if not any(cells):
+             continue
++        if first_row_idx is None:
++            first_row_idx = idx
+         collected.append(cells)
+     if len(collected) >= 2:
+-        header_words = {
+-            "timestamp",
+-            "kind",
+-            "source",
+-            "severity",
+-            "detail",
+-            "ts",
+-            "id",
+-            "level",
+-            "message",
+-            "component",
+-            "unit",
+-        }
+-        if any(c.lower() in header_words for c in collected[0]):
++        if alignment_after_first_row:
+             collected = collected[1:]
++        else:
++            header_words = {
++                "timestamp",
++                "kind",
++                "source",
++                "severity",
++                "detail",
++                "ts",
++                "id",
++                "level",
++                "message",
++                "component",
++                "unit",
++            }
++            if any(c.lower() in header_words for c in collected[0]):
++                collected = collected[1:]
+     return collected
+ 
+ 
+diff --git a/scripts/test-count.txt b/scripts/test-count.txt
+index 42a0faf..d77dcce 100644
+--- a/scripts/test-count.txt
++++ b/scripts/test-count.txt
+@@ -1 +1 @@
+-595
++599
+diff --git a/skills/lore-usage/SKILL.md b/skills/lore-usage/SKILL.md
+index 091afa9..0df5fb0 100644
+--- a/skills/lore-usage/SKILL.md
++++ b/skills/lore-usage/SKILL.md
+@@ -126,7 +126,7 @@ exist", run `uv tool upgrade lore` before filing a bug.
+ ## Dev loop
+ 
+ ```sh
+-uv run pytest -q    # expect: 595 passed (count synced to scripts/test-count.txt, LORE-029)
++uv run pytest -q    # expect: 599 passed (count synced to scripts/test-count.txt, LORE-029)
+ uv run ruff check . # expect: All checks passed!
+ ```
+ 
+diff --git a/tests/test_lore020_r2_r2_header.py b/tests/test_lore020_r2_r2_header.py
+new file mode 100644
+index 0000000..90d7ab3
+--- /dev/null
++++ b/tests/test_lore020_r2_r2_header.py
+@@ -0,0 +1,142 @@
++"""LORE-020-R2-R2 — non-vocabulary Markdown table headers must not become evidence.
++
++Recurrence of the LORE-020-R2 judge residual (dogfood run 20, docs/qa/evidence/
++run20/): a custom-SQL logsey export
++(``logsey export --format md --sql "SELECT class, count(*) FROM logs GROUP BY class"``)
++emits a pipe table whose header cells ('class | count') are NOT in the parser's
++fixed ``header_words`` vocabulary, so ``_markdown_table_rows`` returned the
++header row as a data row and ``lore absorb`` emitted a fabricated evidence
++block whose detail was literally 'class | count'.
++
++Contracts pinned here:
++
++1. A header followed by a Markdown alignment row (cells of only dashes/colons)
++   is dropped STRUCTURALLY: the export yields exactly its data-row count, and
++   no evidence detail equals the header text.
++2. The absorb integration (the exact run-20 consumer command) produces a total
++   evidence count equal to the data-row count — never data rows + 1.
++3. Fallback preserved: a table WITHOUT an alignment row still drops its header
++   via the vocabulary check.
++4. Default-column path unchanged: the shipped-export fixture still parses to
++   its derived data-row count and its header never appears as a detail.
++"""
++
++from __future__ import annotations
++
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++from lore.evidence import parse_logsey_export
++
++FIXTURE = Path(__file__).parent / "fixtures" / "logsey-export-021-md.md"
++
++HEADER_TEXT = "class | count"
++DATA_ROWS = [
++    "| gateway-drain-window | 12 |",
++    "| guard-degradation | 3 |",
++    "| unclassified | 128 |",
++]
++
++CUSTOM_SQL_EXPORT = "\n".join(
++    [
++        "## logsey evidence block",
++        "",
++        "- captured: 2026-12-02T09:14:00Z",
++        "- corpus: /home/example/.local/share/logsey/corpus.jsonl",
++        "- window: 2026-10-03 22:20-22:30",
++        "",
++        "| class | count |",
++        "| --- | --- |",
++        *DATA_ROWS,
++        "",
++    ]
++)
++
++
++def test_custom_sql_header_not_emitted_as_evidence() -> None:
++    """Non-vocabulary header + alignment row: header dropped, data rows kept."""
++    blocks = parse_logsey_export(CUSTOM_SQL_EXPORT)
++    assert len(blocks) == len(DATA_ROWS), (
++        f"expected {len(DATA_ROWS)} data-row blocks, got {len(blocks)}: "
++        f"{[b.detail for b in blocks]}"
++    )
++    details = [b.detail for b in blocks]
++    assert HEADER_TEXT not in details, (
++        f"table header emitted as fabricated evidence block: {details}"
++    )
++    assert details[0].startswith("gateway-drain-window")
++
++
++def test_absorb_custom_sql_export_evidence_total_matches_data_rows(
++    tmp_path: Path,
++) -> None:
++    """Integration: the run-20 consumer command never counts the header."""
++    trail = tmp_path / "export-classes.md"
++    trail.write_text(CUSTOM_SQL_EXPORT, encoding="utf-8")
++    r = subprocess.run(
++        [
++            sys.executable,
++            "-m",
++            "lore",
++            "absorb",
++            "--window",
++            "10m",
++            "--source",
++            "dogfood-dagger",
++            "--trail-file",
++            str(trail),
++        ],
++        capture_output=True,
++        text=True,
++        check=False,
++    )
++    assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
++    proposals = json.loads(r.stdout)
++    assert proposals, "non-empty export must yield proposals"
++    total = sum(len(p["added"]["evidence_trail"]) for p in proposals)
++    assert total == len(DATA_ROWS), (
++        f"evidence total {total} exceeds data-row count {len(DATA_ROWS)} "
++        "(header counted as evidence)"
++    )
++    all_details = [
++        entry.get("detail", "")
++        for p in proposals
++        for entry in p["added"]["evidence_trail"]
++    ]
++    assert HEADER_TEXT not in all_details
++
++
++def test_vocabulary_header_without_alignment_row_still_dropped() -> None:
++    """Fallback: no alignment row — the vocabulary check still drops the header."""
++    text = (
++        "## logsey evidence block\n"
++        "\n"
++        "| timestamp | message |\n"
++        "| 2026-12-02T09:14:00Z | first data row |\n"
++        "| 2026-12-02T09:15:00Z | second data row |\n"
++        "\n"
++    )
++    blocks = parse_logsey_export(text)
++    assert len(blocks) == 2, [b.detail for b in blocks]
++    assert all("timestamp | message" not in b.detail for b in blocks)
++
++
++def test_default_column_fixture_path_unchanged() -> None:
++    """The shipped 0.2.1 export shape still parses to its derived row count."""
++    text = FIXTURE.read_text(encoding="utf-8")
++    rows = 0
++    for line in text.splitlines():
++        s = line.strip()
++        if s.startswith("|") and "rowid" not in s and not _is_alignment(s):
++            rows += 1
++    blocks = parse_logsey_export(text)
++    assert len(blocks) == rows
++    assert all(not b.detail.startswith("rowid") for b in blocks)
++
++
++def _is_alignment(s: str) -> bool:
++    import re
++
++    return bool(re.fullmatch(r"[\s|:-]+", s))

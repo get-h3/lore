@@ -1,0 +1,432 @@
+{
+  "task_id": "LORE-020-R2-R2",
+  "task_title": "Drop markdown table header structurally via the alignment row (fix phantom evidence row)",
+  "task_criteria": [
+    "PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "f79ef754884fd6fad4c77325bc237155f792eb88",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "1442b6a159234e7a44fceb8905b04b9efed9db28a1cbae7aba69944990ede335",
+  "working_tree_dirty_path_count": 13,
+  "items": [
+    {
+      "criterion": "PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.",
+      "status": "PASS",
+      "detail": "lore/evidence.py:_markdown_table_rows (lines ~440-500) now detects the header STRUCTURALLY: an alignment row (cells of only dashes/colons) immediately after the first pipe-row sets alignment_after_first_row=True, dropping collected[0] regardless of vocabulary; the vocabulary check remains only as fallback. Manual absorb run of a 'class | count' export returned total evidence=3 (== 3 data rows) with details ['gateway-drain-window | 12','guard-degradation | 3','unclassified | 128'] and no 'class | count' detail. Regression tests tests/test_lore020_r2_r2_header.py (4 tests) pass; full suite 599 passed in 7.13s; count-guard bash scripts/check-test-count.sh -> 'PASS: canonical=599 matches live=599; class-count=13' (scripts/test-count.txt bumped 595->599). Default-column path unchanged: test_lore020r2_logsey_md_export.py (fixture logsey-export-021-md.md) and test_lore020_absorb_window.py (drain-window -> gateway-drain-window grouping) both pass."
+    }
+  ],
+  "not_reviewed": {
+    "reason": "full coverage \u2014 every changed file read (lore/evidence.py, tests/test_lore020_r2_r2_header.py, scripts/test-count.txt, scripts/check-test-count.sh, fixtures), the entrypoint (lore absorb CLI) exercised manually and via tests, and every graded criterion had tool evidence (pytest runs, count-guard run, manual absorb run, LSP diagnostics clean).",
+    "areas": []
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n1:10PM INF scanned ~6558595 bytes (6.56 MB) in 3.68s\n1:10PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 400 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 599 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  7%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 15%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 23%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 26%]\ntests/test_evidence.py ......................                            [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 30%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 36%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 37%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 38%]\ntests/test_lore021_naming_docs.py .......                                [ 39%]\ntests/test_lore022_freshness_docs.py .....                               [ 40%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1040 chars omitted \u2014 13 line(s)] \u2026\ntests/test_lore061_env_absent_rendering.py .......                       [ 67%]\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 68%]\ntests/test_lore064_audit_wiring.py .............................         [ 73%]\ntests/test_lore066_zero_check_skip.py ...                                [ 73%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 79%]\ntests/test_prom_export.py .......                                        [ 80%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 82%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 599 passed in 7.34s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.: lore/evidence.py:_markdown_table_rows (lines ~440-500) now detects the header STRUCTURALLY: an alignment row (cells of only dashes/colons) immediately after the first pipe-row sets alignment_after_first_row=True, dropping collected[0] regardless of vocabulary; the vocabulary check remains only as fallback. Manual absorb run of a 'class | count' export returned total evidence=3 (== 3 data rows) with details ['gateway-drain-window | 12','guard-degradation | 3','unclassified | 128'] and no 'class | count' detail. Regression tests tests/test_lore020_r2_r2_header.py (4 tests) pass; full suite 599 passed in 7.13s; count-guard bash scripts/check-test-count.sh -> 'PASS: canonical=599 matches live=599; class-count=13' (scripts/test-count.txt bumped 595->599). Default-column path unchanged: test_lore020r2_logsey_md_export.py (fixture logsey-export-021-md.md) and test_lore020_absorb_window.py (drain-window -> gateway-drain-window grouping) both pass.\nThe structural alignment-row header drop correctly fixes the phantom 'class | count' evidence row, preserves the default-column and drain-window paths, adds a regression test, and syncs the count-guard \u2014 all verified by passing tests and a manual absorb run.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.: lore/evidence.py:_markdown_table_rows (lines ~440-500) now detects the header STRUCTURALLY: an alignment row (cells of only dashes/colons) immediately after the first pipe-row sets alignment_after_first_row=True, dropping collected[0] regardless of vocabulary; the vocabulary check remains only as fallback. Manual absorb run of a 'class | count' export returned total evidence=3 (== 3 data rows) with details ['gateway-drain-window | 12','guard-degradation | 3','unclassified | 128'] and no 'class | count' detail. Regression tests tests/test_lore020_r2_r2_header.py (4 tests) pass; full suite 599 passed in 7.13s; count-guard bash scripts/check-test-count.sh -> 'PASS: canonical=599 matches live=599; class-count=13' (scripts/test-count.txt bumped 595->599). Default-column path unchanged: test_lore020r2_logsey_md_export.py (fixture logsey-export-021-md.md) and test_lore020_absorb_window.py (drain-window -> gateway-drain-window grouping) both pass.\nThe structural alignment-row header drop correctly fixes the phantom 'class | count' evidence row, preserves the default-column and drain-window paths, adds a regression test, and syncs the count-guard \u2014 all verified by passing tests and a manual absorb run.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.",
+                "status": "PASS",
+                "detail": "lore/evidence.py:_markdown_table_rows (lines ~440-500) now detects the header STRUCTURALLY: an alignment row (cells of only dashes/colons) immediately after the first pipe-row sets alignment_after_first_row=True, dropping collected[0] regardless of vocabulary; the vocabulary check remains only as fallback. Manual absorb run of a 'class | count' export returned total evidence=3 (== 3 data rows) with details ['gateway-drain-window | 12','guard-degradation | 3','unclassified | 128'] and no 'class | count' detail. Regression tests tests/test_lore020_r2_r2_header.py (4 tests) pass; full suite 599 passed in 7.13s; count-guard bash scripts/check-test-count.sh -> 'PASS: canonical=599 matches live=599; class-count=13' (scripts/test-count.txt bumped 595->599). Default-column path unchanged: test_lore020r2_logsey_md_export.py (fixture logsey-export-021-md.md) and test_lore020_absorb_window.py (drain-window -> gateway-drain-window grouping) both pass."
+              }
+            ],
+            "summary": "The structural alignment-row header drop correctly fixes the phantom 'class | count' evidence row, preserves the default-column and drain-window paths, adds a regression test, and syncs the count-guard \u2014 all verified by passing tests and a manual absorb run.",
+            "provenance": {
+              "model": "deepseek-v4-pro",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6823
+            },
+            "not_reviewed": {
+              "reason": "full coverage \u2014 every changed file read (lore/evidence.py, tests/test_lore020_r2_r2_header.py, scripts/test-count.txt, scripts/check-test-count.sh, fixtures), the entrypoint (lore absorb CLI) exercised manually and via tests, and every graded criterion had tool evidence (pytest runs, count-guard run, manual absorb run, LSP diagnostics clean).",
+              "areas": []
+            }
+          }
+        }
+      ],
+      "model": "deepseek-v4-pro",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6823
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"LORE-020-R2-R2\"}",
+          "exit_code": 0,
+          "output_sha": "485f9f8088afae3d7e953128ffd09b45284bc2524c67609ccd32a0ba0a0564e9"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"lore/evidence.py\"}",
+          "exit_code": 0,
+          "output_sha": "86b6b1db600b0dd3fade3322eec4c566ba413abf0425340716f0d10c3c0e1b0e"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/test_lore020_r2_r2_header.py\"}",
+          "exit_code": 0,
+          "output_sha": "9647a9b7dd1417f3276d9d458cf23a498102a06431d90ea6f2df28b67c36ef12"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 110, \"offset\": 400, \"path\": \"lore/evidence.py\"}",
+          "exit_code": 0,
+          "output_sha": "fa0d69f70087b00dd44da26db1d42d91447103485143f9230cb199330949f604"
+        },
+        {
+          "tool": "read_diff",
+          "command": "read_diff {}",
+          "exit_code": 0,
+          "output_sha": "a648941f3872391050a7b57dfb486a7607e3935e1a7cac7b456ba9a42ee4ac57"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"scripts/test-count.txt\"}",
+          "exit_code": 0,
+          "output_sha": "9832ab4c4a6d30a6a0f0fbaa69f80b074024bccb49708325869b518e6c4b0e28"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show f79ef754884fd6fad4c77325bc237155f792eb88 --stat && echo \"=====DIFF=====\" && git show f79ef754884fd6fad4c77325bc237155f792eb88 -- lore/evidence.py scripts/test-count.txt",
+          "exit_code": 0,
+          "output_sha": "9ca4d723972af54eb9fbb989a7cd9b12d5753cd40967ba1d0d5d1dd16fd5b60f"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"regex\": \"test-count\"}",
+          "exit_code": 0,
+          "output_sha": "60b151e57147844e571b0c5db12b15ff3dea06329704dfa1d982299ebdc06bee"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_lore020_r2_r2_header.py tests/test_lore020r2_logsey_md_export.py tests/test_lore020_absorb_window.py -q 2>&1 | tail -30",
+          "exit_code": 0,
+          "output_sha": "2546f9122c9da81bc4830da215f28a2dfc86eee707a71b103cba948fd1e4cfee"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/fixtures/logsey-export-021-md.md\"}",
+          "exit_code": 0,
+          "output_sha": "273faa22a935a9fc61cd295b1dd229350109ddbade7a927068c03b8b2215f84d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && bash scripts/check-test-count.sh 2>&1 | tail -5",
+          "exit_code": 0,
+          "output_sha": "95b6603ed6b19868c8af4e2e508d73c2204a73849badaa47bd8ec4adf579417f"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"regex\": \"gateway-drain-window\"}",
+          "exit_code": 0,
+          "output_sha": "5d6e99420f8091f6eb52d3f17f9fd5f05ad2d9b2dcd1d892049b9884b95ada66"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"scripts/check-test-count.sh\"}",
+          "exit_code": 0,
+          "output_sha": "a915acec1d736300128b0bb23150831ad0f7fdf718147346591985b580365266"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && PATH=\"$PWD/.venv/bin:$PATH\" bash scripts/check-test-count.sh 2>&1 | tail -5",
+          "exit_code": 0,
+          "output_sha": "b65f238e5e6929d6b44bc3abbd0171789887cab70e2af98cbf6da6923824c8d4"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/test_lore020r2_logsey_md_export.py\"}",
+          "exit_code": 0,
+          "output_sha": "fbe8acb4f9a3d6fe2c94d97bc9481a7945a2c769db38b001d1bab77033bc9d62"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/test_lore020_absorb_window.py\"}",
+          "exit_code": 0,
+          "output_sha": "3ff98200807e8cf2e5866d4ab756820f1262a10a8e57765dbe28ebb14cd12146"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"tests/*.py\", \"regex\": \"201\"}",
+          "exit_code": 0,
+          "output_sha": "bb6cdc377f35371bfaf9396cf1f5dd9348d615cfa418e9a5e600e5925e4253d0"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"tests/test_lore020*.py\", \"regex\": \"drain-window|drain_window\"}",
+          "exit_code": 0,
+          "output_sha": "f58e9948b4501b4f7ff7d6802b3c445b67d223da71d4c6a4ed9c0b2ac9def8fd"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"regex\": \"201 blocks|201 rows|201-row|201 row\"}",
+          "exit_code": 0,
+          "output_sha": "1d4a82bd5baa966c2586c94758ec536b5e5b64d6c4b1a0008ddc1a1dcf6b6946"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"tests/test_absorb*.py\", \"regex\": \"drain-window\"}",
+          "exit_code": 0,
+          "output_sha": "ef266c7b362073e22dc7ccd3b5ceab6aa49ab54717a2602608aa4e7c7f861e08"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"docs/qa/evidence/run20/INDEX.md\"}",
+          "exit_code": 0,
+          "output_sha": "a35db2f31e40d73748f6c5ada9e9746ca95d146a25f98b94ed8dfd42c6eaedca"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -q 2>&1 | tail -8",
+          "exit_code": 0,
+          "output_sha": "58b2d23e37f98789b266ab5ccb0d10c0c8de42ae2c8d9c8df6595e77335bf71d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show f79ef754884fd6fad4c77325bc237155f792eb88~1:lore/evidence.py | sed -n '/def _markdown_table_rows/,/^def /p'",
+          "exit_code": 0,
+          "output_sha": "c25f29cd83d50d47c4e3ed4e03d9ef750d5ff853d07348756f43da284fe3402b"
+        },
+        {
+          "tool": "read_lsp_diagnostics",
+          "command": "read_lsp_diagnostics {}",
+          "exit_code": 0,
+          "output_sha": "ef420cbeebd549fc8c5438d6ea41a3e521fa58e29563c4cae80f491b9bfe2143"
+        },
+        {
+          "tool": "detect_dead_code",
+          "command": "detect_dead_code {}",
+          "exit_code": 0,
+          "output_sha": "0b12181514dca961ad1b71233f6c18a6dd03cb24b2fd6dbe25fddb985d354a52"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_lore020_absorb_window.py tests/test_absorb.py -q 2>&1 | tail -5",
+          "exit_code": 0,
+          "output_sha": "26fe089ac41964a5a6974129016e2f2410219120e7bc4b09026172700f13cf7c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_lore020_r2_r2_header.py -v 2>&1 | tail -12",
+          "exit_code": 0,
+          "output_sha": "739b5c21595ac973d69599f5475fcafe04cb21d05fd0c8a73a8569d5fa15e453"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && cat > /tmp/custom-sql-export.md <<'EOF'\n## logsey evidence block\n\n- captured: 2026-12-02T09:14:00Z\n- corpus: /home/example/.local/share/logsey/corpus.jsonl\n- window: 2026-10-03 22:20-22:30\n\n| class | count |\n| --- | --- |\n| gateway-drain-window | 12 |\n| guard-degradation | 3 |\n| unclassified | 128 |\n\nEOF\nuv run python -m lore absorb --window 10m --source dogfood-dagger --trail-file /tmp/custom-sql-export.md 2>&1 | python3 -c \"import json,sys; ps=json.load(sys.stdin); total=sum(len(p['added']['evidence_trail']) for p in ps); details=[e.get('detail','') for p in ps for e in p['added']['evidence_trail']]; print('total evidence:', total); print('has class|count header:', any('class | count' in d for d in details)); print('details:', details)\"",
+          "exit_code": 0,
+          "output_sha": "98d0aed1924f50f7e5c41bd52d061d08c1d2016293cd84777b6f54f510ca13e0"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: lore/evidence.py _markdown_table_rows (lines ~440-500) drops header structurally via alignment row. Manual absorb run: total evidence=3 (== data rows), no 'class | count' detail. Tests test_lore020_r2_r2_header.py 4 passed. Full suite 599 passed.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "65c6f448c43b82e7b00f2169b053a51ee9577b8247591d987a26ff88e10cf0a4"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: count-guard synced \\u2014 scripts/test-count.txt 595\\u2192599, bash scripts/check-test-count.sh \\u2192 \\\"PASS: canonical=599 matches live=599; class-count=13\\\"\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "20f7d6e5b2dc15874d7758de0cf43e6b21023f6ea35322d580c1a68215a886c1"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: default-column path unchanged \\u2014 test_lore020r2_logsey_md_export.py (fixture logsey-export-021-md.md, 6 data rows) passes; test_lore020_absorb_window.py drain-window grouping (gateway-drain-window) passes; test_absorb.py 41 passed.\", \"key\": \"verified_derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "0d2bed96dc024897e7c2bfda51cdf9acb5162e05a91bab51d7c4f7175518c531"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: regression test added \\u2014 tests/test_lore020_r2_r2_header.py (142 lines, 4 tests) covers non-vocabulary header (class | count) + alignment row, absorb integration, vocabulary fallback, default-column path.\", \"key\": \"verified_derived_2\"}",
+          "exit_code": 0,
+          "output_sha": "081f0d26a441590cb57747bbc204ccf8d364f1e2399c3da71a0f383a2ad5e2d7"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Full review complete. All criteria PASS. Evidence: (1) lore/evidence.py _markdown_table_rows structural alignment-row detection; (2) manual absorb run total=3, no 'class | count'; (3) 599 tests pass; (4) count-guard canonical=599=live; (5) regression test file added with 4 tests; (6) default-column path (fixture + drain-window grouping) unchanged.\", \"key\": \"final\"}",
+          "exit_code": 0,
+          "output_sha": "0d8c28f4c5bc77607203044e645dbf5b9b8ef81c7196c07eace6ea491ffec1ad"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6823
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "The diff is a records-only update to board, dogfood-log, and wave metadata with no product code changes; no correctness, wiring, test, or convention defects are evidenced.",
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.: lore/evidence.py:_markdown_table_rows (lines ~440-500) now detects the header STRUCTURALLY: an alignment row (cells of only dashes/colons) immediately after the first pipe-row sets alignment_after_first_row=True, dropping collected[0] regardless of vocabulary; the vocabulary check remains only as fallback. Manual absorb run of a 'class | count' export returned total evidence=3 (== 3 data rows) with details ['gateway-drain-window | 12','guard-degradation | 3','unclassified | 128'] and no 'class | count' detail. Regression tests tests/test_lore020_r2_r2_header.py (4 tests) pass; full suite 599 passed in 7.13s; count-guard bash scripts/check-test-count.sh -> 'PASS: canonical=599 matches live=599; class-count=13' (scripts/test-count.txt bumped 595->599). Default-column path unchanged: test_lore020r2_logsey_md_export.py (fixture logsey-export-021-md.md) and test_lore020_absorb_window.py (drain-window -> gateway-drain-window grouping) both pass.\nThe structural alignment-row header drop correctly fixes the phantom 'class | count' evidence row, preserves the default-column and drain-window paths, adds a regression test, and syncs the count-guard \u2014 all verified by passing tests and a manual absorb run.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-05T18:12:05.034764",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-05T18:12:05.064104+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 12372,
+        "truncated": false,
+        "source": "git show f79ef754884f"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 46065,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "LORE-020-R2-R2"
+  }
+}

@@ -1,0 +1,50 @@
+# Verdict: LORE-020-R2-R2
+
+**Task:** Drop markdown table header structurally via the alignment row (fix phantom evidence row)
+**Evaluated:** 2026-12-05T18:07:57.921253
+**Result:** ✓ PASS
+
+## Criteria
+
+- ✓ **PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.**
+  - lore/evidence.py _markdown_table_rows (lines ~440-490) drops the header structurally: when a Markdown alignment row (cells of only dashes/colons, re.fullmatch(r'[\s|:-]+')) immediately follows the first pipe-row, alignment_after_first_row=True and collected=collected[1:] drops the header regardless of vocabulary. Direct run: parse_logsey_export of the custom-SQL export (## logsey evidence block + '| class | count |' + '| --- | --- |' + 3 data rows) returned 3 blocks with details 'gateway-drain-window | 12', 'guard-degradation | 3', 'unclassified | 128' and header present? False. Integration test test_absorb_custom_sql_export_evidence_total_matches_data_rows (tests/test_lore020_r2_r2_header.py:71) runs `python -m lore absorb --window 10m --source dogfood-dagger --trail-file` and asserts total == len(DATA_ROWS)==3 and HEADER_TEXT not in all_details. Entrypoint confirmed: lore/__main__.py:467 calls parse_logsey_export(trail_text) on the --trail-file path. Full suite: 599 passed in 7.53s (uv run pytest -q).
+- ✓ **default-column path unchanged (201-row fixture yields 201 blocks, drain-window fixture groups into gateway-drain-window)**
+  - test_default_column_fixture_path_unchanged (tests/test_lore020_r2_r2_header.py:118) reads tests/fixtures/logsey-export-021-md.md (header '| rowid | source | ts | level | message |' + alignment row + 6 data rows 1001-1006) and asserts len(blocks)==6 with no detail starting 'rowid'. Existing test_md_export_shape_parses_to_blocks (tests/test_lore020r2_logsey_md_export.py) still passes (fixture parses to derived row count). test_cli_absorb_window_source_recorded_per_class (tests/test_lore020_absorb_window.py:24) still passes — the _FENCED_TRAIL drain-window fixture groups into gateway-drain-window (legacy fenced shape, unaffected by the markdown change). All 8 tests in these two files pass (uv run pytest tests/test_lore020_absorb_window.py tests/test_lore020r2_logsey_md_export.py -v).
+- ✓ **count-guard synced if the test count changed**
+  - scripts/test-count.txt = 599; live `uv run pytest --collect-only -q` = '599 tests collected'. Docs updated 595->599 in docs/INSTALL.md, skills/lore-usage/SKILL.md, README.md, CONTRIBUTING.md (git show f79ef75). 4 new tests added in tests/test_lore020_r2_r2_header.py (595->599).
+
+## Pipeline Stages
+
+- ✓ **tier1**
+  -   ✓ lint: scanners: nice=nice -n 10
+  ✓ secrets: secrets: scanners=gitleaks+builtin cross-check
+  ✓ tests: scanners: nice=nice -n 10
+- ✓ **tier2**
+  - COMPLETE
+  ✓ PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.: lore/evidence.py _markdown_table_rows (lines ~440-490) drops the header structurally: when a Markdown alignment row (cells of only dashes/colons, re.fullmatch(r'[\s|:-]+')) immediately follows the first pipe-row, alignment_after_first_row=True and collected=collected[1:] drops the header regardless of vocabulary. Direct run: parse_logsey_export of the custom-SQL export (## logsey evidence block + '| class | count |' + '| --- | --- |' + 3 data rows) returned 3 blocks with details 'gateway-drain-window | 12', 'guard-degradation | 3', 'unclassified | 128' and header present? False. Integration test test_absorb_custom_sql_export_evidence_total_matches_data_rows (tests/test_lore020_r2_r2_header.py:71) runs `python -m lore absorb --window 10m --source dogfood-dagger --trail-file` and asserts total == len(DATA_ROWS)==3 and HEADER_TEXT not in all_details. Entrypoint confirmed: lore/__main__.py:467 calls parse_logsey_export(trail_text) on the --trail-file path. Full suite: 599 passed in 7.53s (uv run pytest -q).
+  ✓ default-column path unchanged (201-row fixture yields 201 blocks, drain-window fixture groups into gateway-drain-window): test_default_column_fixture_path_unchanged (tests/test_lore020_r2_r2_header.py:118) reads tests/fixtures/logsey-export-021-md.md (header '| rowid | source | ts | level | message |' + alignment row + 6 data rows 1001-1006) and asserts len(blocks)==6 with no detail starting 'rowid'. Existing test_md_export_shape_parses_to_blocks (tests/test_lore020r2_logsey_md_export.py) still passes (fixture parses to derived row count). test_cli_absorb_window_source_recorded_per_class (tests/test_lore020_absorb_window.py:24) still passes — the _FENCED_TRAIL drain-window fixture groups into gateway-drain-window (legacy fenced shape, unaffected by the markdown change). All 8 tests in these two files pass (uv run pytest tests/test_lore020_absorb_window.py tests/test_lore020r2_logsey_md_export.py -v).
+  ✓ count-guard synced if the test count changed: scripts/test-count.txt = 599; live `uv run pytest --collect-only -q` = '599 tests collected'. Docs updated 595->599 in docs/INSTALL.md, skills/lore-usage/SKILL.md, README.md, CONTRIBUTING.md (git show f79ef75). 4 new tests added in tests/test_lore020_r2_r2_header.py (595->599).
+The change correctly drops the non-vocabulary markdown table header structurally via the alignment row, preserves the default-column and drain-window paths, adds a regression test, and keeps the count-guard synced at 599.
+- ✓ **fix_verification**
+  - fix_verification: 0 finding(s) verified
+
+## Summary
+
+Stage tier1: PASS
+    ✓ lint: scanners: nice=nice -n 10
+  ✓ secrets: secrets: scanners=gitleaks+builtin cross-check
+  ✓ tests: scanners: nice=nice -n 10
+
+Stage tier2: PASS
+  COMPLETE
+  ✓ PROOF: a logsey md export with a non-vocabulary header (class | count + alignment row + data rows) fed to lore absorb yields an evidence total equal to its DATA row count (header NOT counted) and no evidence detail equals the header text 'class | count'; the default-column path is unchanged (the 201-row fixture yields 201 blocks, the drain-window fixture groups into gateway-drain-window); a regression test covers the non-vocabulary header and the count-guard is synced if the test count changed. FAILIF: the header text appears as an evidence detail; or the evidence total exceeds the data-row count; or the default-column path regressed; or no regression test was added.: lore/evidence.py _markdown_table_rows (lines ~440-490) drops the header structurally: when a Markdown alignment row (cells of only dashes/colons, re.fullmatch(r'[\s|:-]+')) immediately follows the first pipe-row, alignment_after_first_row=True and collected=collected[1:] drops the header regardless of vocabulary. Direct run: parse_logsey_export of the custom-SQL export (## logsey evidence block + '| class | count |' + '| --- | --- |' + 3 data rows) returned 3 blocks with details 'gateway-drain-window | 12', 'guard-degradation | 3', 'unclassified | 128' and header present? False. Integration test test_absorb_custom_sql_export_evidence_total_matches_data_rows (tests/test_lore020_r2_r2_header.py:71) runs `python -m lore absorb --window 10m --source dogfood-dagger --trail-file` and asserts total == len(DATA_ROWS)==3 and HEADER_TEXT not in all_details. Entrypoint confirmed: lore/__main__.py:467 calls parse_logsey_export(trail_text) on the --trail-file path. Full suite: 599 passed in 7.53s (uv run pytest -q).
+  ✓ default-column path unchanged (201-row fixture yields 201 blocks, drain-window fixture groups into gateway-drain-window): test_default_column_fixture_path_unchanged (tests/test_lore020_r2_r2_header.py:118) reads tests/fixtures/logsey-export-021-md.md (header '| rowid | source | ts | level | message |' + alignment row + 6 data rows 1001-1006) and asserts len(blocks)==6 with no detail starting 'rowid'. Existing test_md_export_shape_parses_to_blocks (tests/test_lore020r2_logsey_md_export.py) still passes (fixture parses to derived row count). test_cli_absorb_window_source_recorded_per_class (tests/test_lore020_absorb_window.py:24) still passes — the _FENCED_TRAIL drain-window fixture groups into gateway-drain-window (legacy fenced shape, unaffected by the markdown change). All 8 tests in these two files pass (uv run pytest tests/test_lore020_absorb_window.py tests/test_lore020r2_logsey_md_export.py -v).
+  ✓ count-guard synced if the test count changed: scripts/test-count.txt = 599; live `uv run pytest --collect-only -q` = '599 tests collected'. Docs updated 595->599 in docs/INSTALL.md, skills/lore-usage/SKILL.md, README.md, CONTRIBUTING.md (git show f79ef75). 4 new tests added in tests/test_lore020_r2_r2_header.py (595->599).
+The change correctly drops the non-vocabulary markdown table header structurally via the alignment row, preserves the default-column and drain-window paths, adds a regression test, and keeps the count-guard synced at 599.
+
+Stage fix_verification: PASS
+  fix_verification: 0 finding(s) verified
+
+Review scope: repo-read (whole worktree; criteria source: task+derived)
+
+Overall: PASS ✓

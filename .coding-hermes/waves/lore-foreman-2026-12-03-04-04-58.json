@@ -34,5 +34,27 @@
     }
   ],
   "started_at": "2026-12-03T04:04:58-05:00",
-  "finished_at": null
+  "finished_at": "2026-12-05T17:23:40-05:00",
+  "recovery": {
+    "disposition": "recovered",
+    "closed_by_tick": "lore-foreman-2026-12-05-17-23-40",
+    "rows": [
+      {
+        "id": "LORE-20261015",
+        "outcome": "complete",
+        "commit": "fedb44738113011195267d2f2bc4039556d95eac",
+        "landed": true,
+        "judged": "COMPLETE run 2b6e2098",
+        "board_status": "complete"
+      },
+      {
+        "id": "LORE-020-R2-R2",
+        "outcome": "open-work",
+        "branch_12_03": "wt/LORE-020-R2-R2 (bookkeeping-only, 0 product commits, preserved as evidence)",
+        "re_dispatch_r2": "lore-LORE-020-R2-R2-r2 died zero-output (session ws_orphan_reap 2026-12-05 11:12, clean tree, 0 ahead)",
+        "action": "re-dispatched as -r3 by recovering tick lore-foreman-2026-12-05-17-23-40",
+        "board_status": "in_progress"
+      }
+    ]
+  }
 }
