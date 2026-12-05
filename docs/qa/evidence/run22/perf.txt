@@ -1,0 +1,17 @@
+# perf — delivery 4, fresh archive eb13aa9, uv run --no-sync, loadavg 13.24 13.60 15.85 / 16 cores
+# headline = match (promise: paste a symptom, get the class); absorb = the trail-to-proposal path
+Benchmark 1: match "drain 503"
+  Time (mean ± σ):      86.5 ms ±   7.0 ms    [User: 67.1 ms, System: 19.3 ms]
+Benchmark 2: absorb md 1h
+  Time (mean ± σ):      99.7 ms ±   5.8 ms    [User: 76.0 ms, System: 22.0 ms]
+Benchmark 3: audit --format json
+  Time (mean ± σ):     105.3 ms ±   5.9 ms    [User: 80.3 ms, System: 22.9 ms]
+    1.15 ± 0.11 times faster than absorb md 1h
+    1.22 ± 0.12 times faster than audit --format json
+
+# first process in a cold TREE (new archive, venv synced, page cache warm; true cold-cache not droppable unprivileged):
+  run1 WALL=0.09 MAXRSS_KB=24732
+  run2 WALL=0.09 MAXRSS_KB=26460
+  run3 WALL=0.08 MAXRSS_KB=24956
+
+# producer cost (logsey, NOT lore): export --window 1h -> 171.34s ; --format json -> 185.51s, both with 'index is stale' warning (5.7G corpus, 14.9M indexed rows). lore's own absorb of that output: 0.09-0.36s

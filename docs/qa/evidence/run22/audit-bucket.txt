@@ -1,0 +1,19 @@
+# audit --format json, bucket row keys (eb13aa9)
+[
+  "bucket",
+  "check_count",
+  "class_id",
+  "command_count",
+  "compile_note",
+  "coverage_note",
+  "incident_seen",
+  "last_validated",
+  "name",
+  "runbook_compiled",
+  "status"
+]
+
+# audit --format md, bucket row + summary:
+| [bucket] unclassified | Unclassified | True | 0 | 0 | no data | proposal |  | yes |  |
+
+**Summary:** 14 rows; 1 with zero real commands; 4 stale (lint drift via local validate history); last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented — a lint run is not attestation); today's freshness signal is the lint itself — the stale flag and its drift reason — and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation).

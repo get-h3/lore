@@ -1,0 +1,33 @@
+# bunker-qa battery — agent 67cb51a2 @ bunker-mvp, ttl 4h, repo lore, HEAD eb13aa9 (bind: target=<unset> runner=<unset> repo-identity=lore source=origin-remote)
+# evidence sha256=
+target-binding | OK | target=<unset> runner=<unset> repo=lore identity_source=origin-remote remote=https://github.com/get-h3/lore.git head=eb13aa99d8416bae7e8719ad6a9a672472956676 evidence_project=lore
+launch | OK | agent=67cb51a2 server=bunker-mvp ttl=4h cpu= memory=default script_bytes=216973 — battery started detached (qa-run.sh); phase B: bunker-qa.sh collect --evidence /tmp/bunker-qa-evidence-20261205T184445Z-3309961.jsonl
+toolchain-bootstrap | OK | go 1.27.4 installed (discovered; ~/tools/go; floor=none ambient=1.22.2 installed=1.27.4)
+toolchain-bootstrap | OK | python venv ready + pytest (~/tools/venv)
+toolchain-bootstrap | OK | system gcc/g++ toolchain (~/tools/bin wrappers -> gcc/g++) — preferred over zig-cc for C++ cgo deps (MCP-008)
+toolchain-bootstrap | OK | make available (preinstalled) — GNU Make 4.3
+toolchain-bootstrap | OK | jq installed (static jq-linux64 -> jq-1.8.2 at /home/bunker-67cb51a2/tools/bin/jq)
+fresh-install | OK | Successfully installed CacheControl-0.15.0 boolean.py-5.0 certifi-2026.11.20 charset_normalizer-3.5.3 cyclonedx-python-lib-11.14.0 defusedxml-0.7.1 filelock-4.3.3 get-h3-lore-0.3.0 idna-3.21 license-expression-30.4.4 markdown-it-py-4.3.0 mdurl-0.1.2 msgpack-1.2.4 packageurl-python-0.17.6 pip-api-0.0.35 pip-audit-2.10.1 pip-requirements-parser-32.0.1 platformdirs-4.14.9 py-serializable-2.2.0 pyparsing-3.3.3 requests-2.34.2 rich-15.0.0 ruff-0.17.6 sortedcontainers-2.4.0 tomli-2.5.0 tomli-w-1.2.0 typing_extensions-4.16.0 urllib3-2.8.0; no artifact expected for [pip install -e .[dev] 2>/dev/null || pip install -e .] — a compile/dependency-install leg ships code, not binaries (set QA_EXPECTED_ARTIFACT=<name> to assert one); artifact(s): /home/bunker-67cb51a2/tools/venv/bin/doesitcache /home/bunker-67cb51a2/tools/venv/bin/idna /home/bunker-67cb51a2/tools/venv/bin/lore /home/bunker-67cb51a2/tools/venv/bin/markdown-it /home/bunker-67cb51a2/tools/venv/bin/normalizer /home/bunker-67cb51a2/tools/venv/bin/pip-audit /home/bunker-67cb51a2/tools/venv/bin/pip3 /home/bunker-67cb51a2/tools/venv/bin/pip3.12 /home/bunker-67cb51a2/tools/venv/bin/ruff
+lint | OK | ruff check . (rc=0)
+tests | OK | pytest -x -q (rc=0, completed in 9s — chaos-disconnect baseline)
+docker_build | N/A | no Dockerfile trigger
+compose_config | N/A | no compose file trigger
+toolchain-bootstrap | OK | compose plugin installed (~/.docker/cli-plugins/docker-compose)
+toolchain-bootstrap | OK | buildx plugin installed (github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25)
+toolchain-bootstrap | OK | node+npm installed (v22.15.0)
+toolchain-bootstrap | OK | HARNESS-COMPOSE=ok (docker compose version passes)
+toolchain-bootstrap | OK | HARNESS_NODE=ok (node v22.15.0, npm 10.9.2)
+ci-pass | OK | act: 1 jobs green — act_result=pass rc=0 (1 triggerable workflow(s): ci.yml) jq=/home/bunker-67cb51a2/tools/bin/jq
+upgrade | OK | previous release v0.2.0 (tree via git archive) → HEAD reinstall clean
+docker-deploy | SKIPPED | safety gate: controller is the live Hermes host; Compose lifecycle cells are forced off
+ui-probe | N/A | no web UI detected
+chaos-disconnect | INFO | passes with network cut (no network dep)
+chaos-shutdown | SKIPPED | safety gate: controller is the live Hermes host; Compose lifecycle cells are forced off
+chaos-corruption | OK | project probe: torn ledger: read past 2 malformed lines, newest record still reported by consult+audit; unreadable ledger: clean degrade, no traceback 
+chaos-resource | PASS | suite survives 3G memory cap (cap mechanism=ulimit -v CAP_REQUESTED=3145728KB CAP_EFFECTIVE=3145728 SUBSHELL_CAP=3145728 PARENT_CAP=unlimited (cap=3145728KB child_saw=3145728 subshell_saw=3145728 parent_saw=unlimited))
+chaos-errorpath | OK | clean error on missing config (rc=2)
+collect | OK | agent=67cb51a2 (bunker-mvp) — pulled=24 agent_lines=24 evidence row(s), merge-deduped by ts; evidence dir: /home/kara/.hermes/qa/evidence/lore/qa-20261205T184948Z; evidence OUTSIDE the checkout: /tmp/bunker-qa-evidence-20261205T184445Z-3309961.jsonl; per-cell logs saved to /tmp/bunker-qa-evidence-20
+evidence-outside-repo | WARN | collect evidence /tmp/bunker-qa-evidence-20261205T184445Z-3309961.jsonl resolves outside the checkout /home/kara/.hermes/scripts — a closeout citing it cites a deletable path
+
+# tally:
+INFO: 1, N/A: 3, OK: 20, PASS: 1, SKIPPED: 2, WARN: 1

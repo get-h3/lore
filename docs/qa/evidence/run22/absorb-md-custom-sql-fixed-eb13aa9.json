@@ -1,0 +1,198 @@
+[
+  {
+    "class_id": "unclassified",
+    "action": "update",
+    "added": {
+      "evidence_trail": [
+        {
+          "kind": "logsey-export",
+          "detail": "clean 0 mafia lanes | 4"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "disarmed target provider target | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "drift in coding hermes | 4"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "id | 17"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "ok live registry carries | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "reverted coding hermes broker | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "reverted coding hermes config | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "reverted coding hermes foreman | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "reverted coding hermes worker | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "watchdog no gateway process | 12"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "watchdog start hermes gateway | 6"
+        }
+      ]
+    },
+    "removed": {},
+    "changed": {},
+    "note": "proposal only \u2014 an operator must approve before this lands anywhere",
+    "blocks": [
+      {
+        "kind": "logsey-export",
+        "detail": "clean 0 mafia lanes | 4",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "disarmed target provider target | 1",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "drift in coding hermes | 4",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "id | 17",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "ok live registry carries | 1",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "reverted coding hermes broker | 1",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "reverted coding hermes config | 1",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "reverted coding hermes foreman | 1",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "reverted coding hermes worker | 1",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "watchdog no gateway process | 12",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      },
+      {
+        "kind": "logsey-export",
+        "detail": "watchdog start hermes gateway | 6",
+        "source": null,
+        "observed_at": null,
+        "outcome": "observed"
+      }
+    ],
+    "lesson": "clean 0 mafia lanes | 4\ndisarmed target provider target | 1\ndrift in coding hermes | 4\nid | 17\nok live registry carries | 1\nreverted coding hermes broker | 1\nreverted coding hermes config | 1\nreverted coding hermes foreman | 1\nreverted coding hermes worker | 1\nwatchdog no gateway process | 12\nwatchdog start hermes gateway | 6",
+    "sweep": {
+      "window": "1h",
+      "ns": null,
+      "board": null,
+      "source": null,
+      "blocks_total": 11,
+      "blocks_class": 11,
+      "evidence": [
+        {
+          "kind": "logsey-export",
+          "detail": "clean 0 mafia lanes | 4"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "disarmed target provider target | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "drift in coding hermes | 4"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "id | 17"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "ok live registry carries | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "reverted coding hermes broker | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "reverted coding hermes config | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "reverted coding hermes foreman | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "reverted coding hermes worker | 1"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "watchdog no gateway process | 12"
+        },
+        {
+          "kind": "logsey-export",
+          "detail": "watchdog start hermes gateway | 6"
+        }
+      ]
+    },
+    "provenance": {
+      "kind": "absorb-sweep",
+      "window": "1h",
+      "ns": null,
+      "board": null,
+      "source": null
+    }
+  }
+]

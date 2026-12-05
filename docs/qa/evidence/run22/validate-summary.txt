@@ -1,0 +1,9 @@
+# validate --execute on the delivery-4 host (fresh archive eb13aa9), rc=0
+env-absent: 1, error: 7, ok: 4, template: 23
+# failing orders by class (documented index-drift shape, README:422-428):
+  gateway-drain-window: [{"order":1,"exit_code":4},{"order":7,"exit_code":4}]
+  shared-checkout-collision: [{"order":1,"exit_code":128},{"order":3,"exit_code":128}]
+  worktree-reap-data-loss: [{"order":1,"exit_code":128}]
+  fast-forward-push-reject: [{"order":1,"exit_code":128},{"order":2,"exit_code":128}]
+# note: rc 4 = logsey JSONL fallback rejecting indexed SQL while the 5.7G corpus index is stale
+# README:422-428 documents exactly this: 'that signal is index drift, not runbook drift — logsey index rebuild (then re-run the lint) restores ok'

@@ -1,0 +1,22 @@
+## logsey evidence block
+
+- captured: 2026-12-05T18:36:48Z
+- corpus: /home/kara/.local/share/logsey/corpus.jsonl
+- window: last 1h (rows before 2026-12-05T17:36:48Z or without a parsable ts are excluded)
+- engine: JSONL corpus mini-engine (pre-DuckDB, LOGSEY-006)
+
+| class | count |
+| --- | --- |
+| clean 0 mafia lanes | 4 |
+| disarmed target provider target | 1 |
+| drift in coding hermes | 4 |
+| id | 17 |
+| ok live registry carries | 1 |
+| reverted coding hermes broker | 1 |
+| reverted coding hermes config | 1 |
+| reverted coding hermes foreman | 1 |
+| reverted coding hermes worker | 1 |
+| watchdog no gateway process | 12 |
+| watchdog start hermes gateway | 6 |
+
+11 rows

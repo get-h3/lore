@@ -1,0 +1,59 @@
+## logsey evidence block
+
+- captured: 2026-12-05T18:27:47Z
+- corpus: /home/kara/.local/share/logsey/corpus.jsonl
+- window: last 1h (rows before 2026-12-05T17:27:47Z or without a parsable ts are excluded)
+- engine: JSONL corpus mini-engine (pre-DuckDB, LOGSEY-006)
+
+| rowid | source | ts | level | message |
+| --- | --- | --- | --- | --- |
+| 14930113 | app-scheduler-xkiro-enforce | 2026-12-05T17:29:18Z |  | DISARMED: TARGET_PROVIDER/TARGET_MODEL not set in /home/kara/.hermes/coding-hermes/scheduler-xkiro-pin.env — no-op (owner ruling pending: requested xkiro+glm-5.3-flash is dead upstream, see file comments) |
+| 14930492 | app-watchdog | 2026-12-05T17:30:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14932262 | app-watchdog | 2026-12-05T17:35:02Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14932263 | app-watchdog | 2026-12-05T17:35:02Z |  | WATCHDOG: START hermes-gateway.service (no process, state=active, 2 ticks) |
+| 14934116 | app-composite-watchdog | 2026-12-05T17:39:29Z |  | [gateway-memory] rc=0 out=0b |
+| 14934117 | app-composite-watchdog | 2026-12-05T17:39:29Z |  | [process-leak] rc=0 out=0b |
+| 14934118 | app-composite-watchdog | 2026-12-05T17:39:29Z |  | [scheduler] rc=0 out=0b |
+| 14934119 | app-composite-watchdog | 2026-12-05T17:39:29Z |  | [tailscale] rc=0 out=0b |
+| 14934281 | app-watchdog | 2026-12-05T17:40:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14936326 | app-watchdog | 2026-12-05T17:45:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14936327 | app-watchdog | 2026-12-05T17:45:01Z |  | WATCHDOG: START hermes-gateway.service (no process, state=active, 2 ticks) |
+| 14938733 | app-watchdog | 2026-12-05T17:50:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14940547 | app-mafia-lanes-off-guard | 2026-12-05T17:31:30Z |  | clean: 0 mafia lanes enabled |
+| 14940548 | app-mafia-lanes-off-guard | 2026-12-05T17:41:30Z |  | clean: 0 mafia lanes enabled |
+| 14940549 | app-mafia-lanes-off-guard | 2026-12-05T17:51:30Z |  | clean: 0 mafia lanes enabled |
+| 14940556 | app-registry-morph-guard | 2026-12-05T17:52:28Z |  | OK live registry carries morph-kimik31 (6 mentions) |
+| 14941248 | app-watchdog | 2026-12-05T17:55:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14941249 | app-watchdog | 2026-12-05T17:55:01Z |  | WATCHDOG: START hermes-gateway.service (no process, state=active, 2 ticks) |
+| 14941436 | app-composite-watchdog | 2026-12-05T17:55:23Z |  | [gateway-memory] rc=0 out=0b |
+| 14941437 | app-composite-watchdog | 2026-12-05T17:55:23Z |  | [process-leak] rc=0 out=0b |
+| 14941438 | app-composite-watchdog | 2026-12-05T17:55:23Z |  | [scheduler] rc=0 out=0b |
+| 14941439 | app-composite-watchdog | 2026-12-05T17:55:23Z |  | [tailscale] rc=0 out=0b |
+| 14943457 | app-watchdog | 2026-12-05T18:00:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14944429 | app-mafia-lanes-off-guard | 2026-12-05T18:01:31Z |  | clean: 0 mafia lanes enabled |
+| 14945084 | app-watchdog | 2026-12-05T18:05:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14945085 | app-watchdog | 2026-12-05T18:05:01Z |  | WATCHDOG: START hermes-gateway.service (no process, state=active, 2 ticks) |
+| 14957643 | app-watchdog | 2026-12-05T18:10:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14958258 | app-composite-watchdog | 2026-12-05T18:11:22Z |  | [gateway-memory] rc=0 out=0b |
+| 14958259 | app-composite-watchdog | 2026-12-05T18:11:22Z |  | [process-leak] rc=0 out=0b |
+| 14958260 | app-composite-watchdog | 2026-12-05T18:11:22Z |  | [scheduler] rc=0 out=0b |
+| 14958261 | app-composite-watchdog | 2026-12-05T18:11:22Z |  | [tailscale] rc=0 out=0b |
+| 14959751 | app-watchdog | 2026-12-05T18:15:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14959752 | app-mafia-lanes-off-guard | 2026-12-05T18:11:31Z |  | clean: 0 mafia lanes enabled |
+| 14960724 | app-watchdog | 2026-12-05T18:15:01Z |  | WATCHDOG: START hermes-gateway.service (no process, state=active, 2 ticks) |
+| 14961973 | app-skill-lock | 2026-12-05T18:18:01Z |  | DRIFT in coding-hermes-foreman — reverting to repo copy |
+| 14961974 | app-skill-lock | 2026-12-05T18:18:01Z |  | reverted coding-hermes-foreman to e7f9f08 |
+| 14961975 | app-skill-lock | 2026-12-05T18:18:01Z |  | DRIFT in coding-hermes-worker — reverting to repo copy |
+| 14961976 | app-skill-lock | 2026-12-05T18:18:01Z |  | reverted coding-hermes-worker to e7f9f08 |
+| 14961977 | app-skill-lock | 2026-12-05T18:18:01Z |  | DRIFT in coding-hermes-broker — reverting to repo copy |
+| 14961978 | app-skill-lock | 2026-12-05T18:18:01Z |  | reverted coding-hermes-broker to e7f9f08 |
+| 14961979 | app-skill-lock | 2026-12-05T18:18:01Z |  | DRIFT in coding-hermes-config — reverting to repo copy |
+| 14961980 | app-skill-lock | 2026-12-05T18:18:01Z |  | reverted coding-hermes-config to e7f9f08 |
+| 14962326 | app-composite-watchdog | 2026-12-05T18:18:37Z |  | [provider-health] rc=0 out=368b |
+| 14962628 | app-watchdog | 2026-12-05T18:20:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14965014 | app-watchdog | 2026-12-05T18:25:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14965015 | app-watchdog | 2026-12-05T18:25:01Z |  | WATCHDOG: START hermes-gateway.service (no process, state=active, 2 ticks) |
+| 14966808 | app-watchdog | 2026-12-05T18:30:01Z |  | WATCHDOG: no gateway process for kara (systemd restart in progress?) |
+| 14967079 | app-scheduler-xkiro-enforce | 2026-12-05T18:30:21Z |  | DISARMED: TARGET_PROVIDER/TARGET_MODEL not set in /home/kara/.hermes/coding-hermes/scheduler-xkiro-pin.env — no-op (owner ruling pending: requested xkiro+glm-5.3-flash is dead upstream, see file comments) |
+
+48 rows

@@ -1078,3 +1078,54 @@ plus the delivery-2 addendum), this section, and the dogfood-log entry. No rows
 filed: the two open P3 rows (LORE-20261017 json-shape teaching surface,
 LORE-20261018 evidence-log count pin) already own the remaining roughness.
 
+## Run 22 — tick lore-dogfood-2026-12-05-16-58-37, delivery 4 (product-delta fire: LORE-020-R2-R2 verified)
+
+Fourth dispatch of this tick label, same session lineage, 13:16:24 deepseek-flash. Unlike
+delivery 3 (records-only, its entry left uncommitted), this fire opened a fresh product
+arm: `f79ef75` landed after delivery 2's verified tree, so the md-header surface had to be
+re-proved, not inherited. `HEAD == origin/main == eb13aa9`, rev-list left-right `0/0`.
+
+Tree: `git archive HEAD` → `~/.hermes/cache/scratch/lore-df-165837-d4`, `uv sync --extra dev`
+1.62 s. Identical procedure on `826dc33` (`f79ef75^`) for the red proof.
+
+The fix under test: `_markdown_table_rows` now drops the first pipe-row when a Markdown
+alignment row follows it, instead of relying on a fixed header vocabulary. Proven on real
+producer output — `logsey export --window 1h --format md --sql "SELECT class, count(*)
+FROM logs GROUP BY class"` emits `| class | count |` + `| --- | --- |` + 11 data rows:
+
+- `826dc33` → absorb proposal with **12** evidence entries, first detail `"class | count"`
+  (the header, fabricated as evidence).
+- `eb13aa9` → **11** entries, first detail `"clean 0 mafia lanes | 4"` (a real row).
+
+Same run, unmodified paths: default 1 h md export (48 rows → 48 entries), json document
+(51 rows → 51 entries), absorb 0.09 s / 0.36 s. `absorb-shapes.txt` carries all four.
+
+New findings filed (2 rows, minted ids): **LORE-20261019** (P3) — the classifier resolves
+only 7/13 curated class names, and `Worktree reap data loss` returns
+`shared-checkout-collision` 0.90 because `worktree\s+(reap\b|collision)`
+(`lore/classes.py:73`) owns the phrase that names the reap class; consult then attaches the
+collision runbook's 3 checks. Five more names return unclassified, and the disk class's own
+descriptor phrases (`no space left on device`, `truncated JSONL`) never reach it — 1/6
+keywords = 0.17, under the 0.30 short-text gate; only `ENOSPC` matches.
+**LORE-20261020** (P4) — `skills/lore-usage/SKILL.md:170` and `:214` still present LORE-051
+as open ("no flag marks the bucket", "pending") while HEAD ships `row["bucket"] = True`
+(`lore/__main__.py:646`) and renders `[bucket] unclassified`; the same file says it
+correctly at `:294`.
+
+Checked and deliberately NOT filed: `validate --execute` tally `env-absent 1 / error 7 /
+ok 4 / template 23`, rc 0 — all seven errors are the documented environment classes
+(exit 4 = stale-index logsey fallback, README:422-428; exit 128 = outside a git repo,
+INSTALL:172-179). Also not filed: the 171 s / 185 s `logsey export` waits (producer, stale
+index, remedy named by the producer) and any PERF row — `match` 86.5 ± 7.0 ms, `absorb`
+99.7 ± 5.8 ms, `audit --format json` 105.3 ± 5.9 ms warm, first process 0.08–0.09 s; nobody
+feels that.
+
+Install leg ran fresh (not reused): `bunker-qa.sh launch/collect`, agent `67cb51a2` @
+bunker-mvp, binding `eb13aa9`, 28 rows, evidence sha256 `7f365789…4978c`, persisted at
+`~/.hermes/qa/evidence/lore/qa-20261205T184948Z/`. Fresh editable install `get-h3-lore-0.3.0`,
+ruff clean, pytest 9 s, `act` CI 1 job green, upgrade from v0.2.0 clean, chaos-resource PASS
+3 G, chaos-corruption OK; deploy/shutdown safety-skipped on the controller host.
+
+Board: 175 → 177 rows, 0 duplicate ids, `boardctl validate` OK (122 warnings, +0 vs
+baseline). Memory: `/dogfood/2026-12-05/lore-dogfood-2026-12-05-16-58-37-delivery4`
+(`b029eaba…`), read back from the lore namespace partition.

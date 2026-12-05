@@ -1,0 +1,42 @@
+# absorb shapes — delivery 4 (tick lore-dogfood-2026-12-05-16-58-37), tree eb13aa9
+# real producer output: logsey export --window 1h against the live 5.7G corpus.
+
+## A. default md export (48 rows) -> absorb
+$ logsey export --window 1h > export-md-default-1h.txt          # producer WALL=171.34s (stale index)
+$ lore absorb --window 1h < export-md-default-1h.txt
+proposals=1 class=unclassified evidence_trail=48     (export table rows=48; 1:1, header dropped)
+absorb WALL=0.09s
+
+## B. json document export (51 rows) -> absorb
+$ logsey export --window 1h --format json > export-json.json    # producer WALL=185.51s
+  columns=[rowid,source,ts,level,message] rows=51
+$ lore absorb --window 1h < export-json.json
+proposals=1 class=unclassified evidence_trail=51     (1:1, no header concept)
+absorb WALL=0.36s
+(+3 vs A: the window is relative to capture time; 3 rows landed between the two exports)
+
+## C. custom-SQL md export, header NOT in the old vocabulary — the LORE-020-R2-R2 surface
+$ logsey export --window 1h --format md --sql "SELECT class, count(*) FROM logs GROUP BY class" > export-md-custom-sql.txt
+  | class | count |
+  | --- | --- |
+  11 data rows
+
+### C1. pre-fix tree 826dc33 (git archive f79ef75^)
+$ lore absorb --window 1h < export-md-custom-sql.txt
+  1 proposal, evidence_trail=12, first detail = "class | count"     <-- header fabricated as evidence
+  (absorb-md-custom-sql-prefix-826dc33.json)
+
+### C2. HEAD eb13aa9 (fix f79ef75, structural alignment-row drop)
+$ lore absorb --window 1h < export-md-custom-sql.txt
+  1 proposal, evidence_trail=11, first detail = "clean 0 mafia lanes | 4"   <-- real data row
+  (absorb-md-custom-sql-fixed-eb13aa9.json)
+
+RED/GREEN: 12 -> 11 entries, fabricated header row gone, data rows intact. The class description's
+"nothing is fabricated to fill the gap" promise holds on real producer output.
+
+## D. documented negative paths (unchanged at HEAD)
+  custom-SQL md with an unserved alias/group key:
+    logsey export ... --sql "SELECT level AS lvl, count(*) AS c FROM rows GROUP BY level" -> rc=4
+    (producer refuses: fallback serves only class|source GROUP BY) — setup refusal, not a lore defect
+  audit from a directory with no board (degrade path):
+    incident_count=0, uncovered_classes=[], rc=0, per-class coverage_note says the source is unavailable

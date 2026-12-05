@@ -1,0 +1,23 @@
+# probe: classify(<curated class name>) on a fresh git archive of eb13aa9 (delivery 4, 2026-12-05)
+OK   gateway-drain-window         name='Gateway drain window' -> gateway-drain-window 0.9 sig='Gateway drain' kw=('drain', 'gateway', 'drain window')
+MISS shared-checkout-collision    name='Shared checkout collision' -> unclassified 0.0 sig=None kw=()
+OK   secret-env-clobber           name='Secret / .env clobber' -> secret-env-clobber 0.9 sig='.env clobber' kw=('.env', 'clobber')
+MISS disk-pressure-corruption     name='Disk-pressure corruption' -> unclassified 0.0 sig=None kw=()
+OK   cooldown-pin-drift           name='Cooldown / pin drift' -> cooldown-pin-drift 0.325 sig=None kw=('cooldown', 'pin', 'drift')
+MISS key-rotation-expiry          name='Key rotation / expiry' -> unclassified 0.0 sig=None kw=()
+OK   guard-degradation            name='Guard / gate degradation' -> guard-degradation 0.267 sig=None kw=('guard', 'gate')
+OK   spawn-hot-loop               name='Spawn hot loop' -> spawn-hot-loop 0.9 sig='Spawn hot loop' kw=('spawn', 'hot loop')
+OK   ingest-backfill-gap          name='Ingest backfill gap' -> ingest-backfill-gap 0.9 sig='Ingest backfill gap' kw=('backfill', 'gap', 'ingest')
+OK   gateway-guard-violation      name='Gateway guard violation' -> gateway-guard-violation 0.9 sig='Gateway guard' kw=('gateway guard', 'guard')
+MISS docs-count-drift             name='Docs count drift' -> unclassified 0.0 sig=None kw=()
+MISS worktree-reap-data-loss      name='Worktree reap data loss' -> shared-checkout-collision 0.9 sig='Worktree reap' kw=('worktree', 'reap')
+MISS fast-forward-push-reject     name='Fast-forward push reject' -> unclassified 0.0 sig=None kw=()
+
+RESULT: 7/13 curated classes resolve their own name; 6/13 miss
+
+# canonical disk-pressure phrases against their own class:
+  'no space left on device'        -> unclassified 0.0 kw=()
+  'truncated JSONL record'         -> unclassified 0.0 kw=()
+  'disk pressure'                  -> unclassified 0.0 kw=()
+  'ENOSPC'                         -> disk-pressure-corruption 0.9 kw=('ENOSPC',)
+  'connection refused'             -> unclassified 0.0 kw=()

@@ -1,0 +1,619 @@
+[
+  {
+    "class_id": "gateway-drain-window",
+    "results": [
+      {
+        "class_id": "gateway-drain-window",
+        "order": 1,
+        "command": "logsey query \"SELECT message, ts FROM logs WHERE message LIKE '%drain 503%' AND ts >= now() - INTERVAL 30 MINUTE\"",
+        "outcome": "error",
+        "exit_code": 4,
+        "stdout": "",
+        "stderr": "warning: index is stale (corpus changed since build; indexed rows=14967838)\nhint: run 'logsey index rebuild' to restore indexed-query speed (~100x on this corpus)\nerror: unsupported predicate. Supported: source=, class=, level=, message LIKE, ts >=/<, ts BETWEEN: got \"ts >= now() - INTERVAL 30 MINUTE\" \u2014 corpus JSONL fallback; served: SELECT/WHERE over the bare columns (rowid, source, ts, level, class, message), count(*), GROUP BY class|source with count(*) \u2014 no joins, no ORDER BY, no LIMIT/OFFSET, no other GROUP BY keys, no view functions; full SQL is live via the DuckDB index \u2014 a fresh index (logsey index rebuild) serves positional GROUP BY/ORDER BY, but a stale/missing index keeps this fallback active\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "gateway-drain-window",
+        "order": 2,
+        "command": "grep -c 'drain 503' <gateway-log-path>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <gateway-log-path> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "gateway-drain-window",
+        "order": 3,
+        "command": "curl -s -o /dev/null -w '%{http_code}' <gateway-health-url>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <gateway-health-url> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "gateway-drain-window",
+        "order": 4,
+        "command": "grep -c 'enabled.*false' <scheduler-fleet-config>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <scheduler-fleet-config> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "gateway-drain-window",
+        "order": 5,
+        "command": "curl -s <gateway-metrics-url> | grep -c 'in_flight'",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <gateway-metrics-url> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "gateway-drain-window",
+        "order": 6,
+        "command": "wc -l <gateway-queue-path>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <gateway-queue-path> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "gateway-drain-window",
+        "order": 7,
+        "command": "logsey query \"SELECT message, ts FROM logs WHERE (message LIKE '%SIGKILL%' OR message LIKE '%503%') AND ts >= now() - INTERVAL 60 MINUTE\"",
+        "outcome": "error",
+        "exit_code": 4,
+        "stdout": "",
+        "stderr": "warning: index is stale (corpus changed since build; indexed rows=14967838)\nhint: run 'logsey index rebuild' to restore indexed-query speed (~100x on this corpus)\nerror: unsupported predicate. Supported: source=, class=, level=, message LIKE, ts >=/<, ts BETWEEN: got \"(message LIKE '%SIGKILL%' OR message LIKE '%503%')\" \u2014 corpus JSONL fallback; served: SELECT/WHERE over the bare columns (rowid, source, ts, level, class, message), count(*), GROUP BY class|source with count(*) \u2014 no joins, no ORDER BY, no LIMIT/OFFSET, no other GROUP BY keys, no view functions; full SQL is live via the DuckDB index \u2014 a fresh index (logsey index rebuild) serves positional GROUP BY/ORDER BY, but a stale/missing index keeps this fallback active\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [
+      1,
+      7
+    ],
+    "env_absent_orders": [],
+    "executed_orders": [
+      1,
+      7
+    ],
+    "not_executed_orders": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "stale_reason": "lint drift: check 1 (error), check 7 (error)"
+  },
+  {
+    "class_id": "shared-checkout-collision",
+    "results": [
+      {
+        "class_id": "shared-checkout-collision",
+        "order": 1,
+        "command": "git status --short",
+        "outcome": "error",
+        "exit_code": 128,
+        "stdout": "",
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "shared-checkout-collision",
+        "order": 2,
+        "command": "ls .git/index.lock 2>/dev/null; ps aux | grep -c '[g]it '",
+        "outcome": "ok",
+        "exit_code": 0,
+        "stdout": "6\n",
+        "stderr": "",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "shared-checkout-collision",
+        "order": 3,
+        "command": "git worktree list",
+        "outcome": "error",
+        "exit_code": 128,
+        "stdout": "",
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [
+      1,
+      3
+    ],
+    "env_absent_orders": [],
+    "executed_orders": [
+      1,
+      2,
+      3
+    ],
+    "not_executed_orders": [],
+    "stale_reason": "lint drift: check 1 (error), check 3 (error)"
+  },
+  {
+    "class_id": "secret-env-clobber",
+    "results": [
+      {
+        "class_id": "secret-env-clobber",
+        "order": 1,
+        "command": "docker inspect <container> --format '{{range .Config.Env}}{{println .}}{{end}}' | head -20",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <container> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "secret-env-clobber",
+        "order": 2,
+        "command": "diff <(grep -o '^[A-Z_]*' .env | sort) <(grep -o '^[A-Z_]*' .env.example | sort)",
+        "outcome": "ok",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": "grep: .env.examplegrep: .env: No such file or directory\n: No such file or directory\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [
+      2
+    ],
+    "not_executed_orders": [
+      1
+    ],
+    "stale_reason": null
+  },
+  {
+    "class_id": "disk-pressure-corruption",
+    "results": [
+      {
+        "class_id": "disk-pressure-corruption",
+        "order": 1,
+        "command": "df -h <affected-volume>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <affected-volume> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "disk-pressure-corruption",
+        "order": 2,
+        "command": "sqlite3 <db> 'PRAGMA quick_check;'",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <db> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "disk-pressure-corruption",
+        "order": 3,
+        "command": "tail -c 200 <truncated.jsonl> | python3 -c \"import sys,json; [json.loads(l) for l in sys.stdin if l.strip()]\"",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <truncated.jsonl> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [],
+    "not_executed_orders": [
+      1,
+      2,
+      3
+    ],
+    "stale_reason": null
+  },
+  {
+    "class_id": "cooldown-pin-drift",
+    "results": [
+      {
+        "class_id": "cooldown-pin-drift",
+        "order": 1,
+        "command": "jq -r 'select(.id==\"<project-row>\") | .status' <board>/tasks.jsonl | tail -1",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <board> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "cooldown-pin-drift",
+        "order": 2,
+        "command": "grep -A2 '\\[\\[projects\\]\\]' fleet.toml | grep -E 'name|enabled' ",
+        "outcome": "env-absent",
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "grep: fleet.toml: No such file or directory\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "cooldown-pin-drift",
+        "order": 3,
+        "command": "<scheduler-cli> set-cooldown <project> --verify",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <scheduler-cli> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [
+      2
+    ],
+    "executed_orders": [
+      2
+    ],
+    "not_executed_orders": [
+      1,
+      3
+    ],
+    "stale_reason": null
+  },
+  {
+    "class_id": "key-rotation-expiry",
+    "results": [
+      {
+        "class_id": "key-rotation-expiry",
+        "order": 1,
+        "command": "curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer <key>' <provider-url>/models",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <provider-url> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "key-rotation-expiry",
+        "order": 2,
+        "command": "grep -c '<key-name>' <service-config-path>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <service-config-path> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [],
+    "not_executed_orders": [
+      1,
+      2
+    ],
+    "stale_reason": null
+  },
+  {
+    "class_id": "guard-degradation",
+    "results": [
+      {
+        "class_id": "guard-degradation",
+        "order": 1,
+        "command": "git -C <main-tree> rev-parse HEAD && git -C <worktree> rev-parse HEAD",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <main-tree> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "guard-degradation",
+        "order": 2,
+        "command": "git -C <main-tree> worktree add <control-wt> <same-commit>  # run the failing check there, then remove",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "plan-only check \u2014 the registry marks it MUTATING (read_only=False); the default-deny gate will never run it",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [],
+    "not_executed_orders": [
+      1,
+      2
+    ],
+    "stale_reason": null
+  },
+  {
+    "class_id": "spawn-hot-loop",
+    "results": [
+      {
+        "class_id": "spawn-hot-loop",
+        "order": 1,
+        "command": "ls -la <worker-log> && stat -c %s <worker-log>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <worker-log> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "spawn-hot-loop",
+        "order": 2,
+        "command": "ps -o pid,etime,pcpu,cmd -p <worker-pid>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <worker-pid> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "spawn-hot-loop",
+        "order": 3,
+        "command": "grep -c 'spawn' <scheduler-log> --since-marker",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <scheduler-log> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [],
+    "not_executed_orders": [
+      1,
+      2,
+      3
+    ],
+    "stale_reason": null
+  },
+  {
+    "class_id": "ingest-backfill-gap",
+    "results": [
+      {
+        "class_id": "ingest-backfill-gap",
+        "order": 1,
+        "command": "wc -l <destination.jsonl> && tail -1 <destination.jsonl>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <destination.jsonl> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "ingest-backfill-gap",
+        "order": 2,
+        "command": "grep -c '<window-start-ts>' <destination.jsonl>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <destination.jsonl> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [],
+    "not_executed_orders": [
+      1,
+      2
+    ],
+    "stale_reason": null
+  },
+  {
+    "class_id": "gateway-guard-violation",
+    "results": [
+      {
+        "class_id": "gateway-guard-violation",
+        "order": 1,
+        "command": "grep -n 'gateway\\|guard\\|denied' <guard-log-tail> | tail -20",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <guard-log-tail> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "gateway-guard-violation",
+        "order": 2,
+        "command": "grep -c 'DENIED\\|banned' <guard-log-tail>",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <guard-log-tail> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [],
+    "not_executed_orders": [
+      1,
+      2
+    ],
+    "stale_reason": null
+  },
+  {
+    "class_id": "docs-count-drift",
+    "results": [
+      {
+        "class_id": "docs-count-drift",
+        "order": 1,
+        "command": "python3 -c \"import sys, pytest; pytest.main(['--collect-only', '-q', '-p', 'no:cacheprovider'])\" | tail -1",
+        "outcome": "ok",
+        "exit_code": 0,
+        "stdout": "599 tests collected in 0.81s\n",
+        "stderr": "",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      },
+      {
+        "class_id": "docs-count-drift",
+        "order": 2,
+        "command": "grep -rnE '[0-9]{2,4} (passed|tests)' README.md docs/ skills/",
+        "outcome": "ok",
+        "exit_code": 0,
+        "stdout": "README.md:142:uv run pytest -q        # 599 passed\nREADME.md:396:  with **599 tests passing** and a clean `ruff check`.\ndocs/qa/evidence/run-LORE-HYGIENE-20261122/harness-edit-gates.txt:51:stdin_ship: fixed[RESULT: 22 passed, 13 failed] bak[RESULT: 22 passed, 13 failed]\ndocs/qa/evidence/run-LORE-HYGIENE-20261122/harness-edit-gates.txt:52:act_grade: RESULT: 21 passed, 0 failed\ndocs/qa/evidence/run-LORE-HYGIENE-20261122/harness-edit-gates.txt:54:classifier: RESULT: 80 passed, 0 failed\ndocs/qa/evidence/run-QA-LORE-RELENG-2/README.md:41:therefore invisible to a normal `pytest tests/` run (`572 tests collected`\ndocs/qa/evidence/run-QA-LORE-RELENG-2/README.md:62:| Offline-enforced | `pytest tests/ -p netblock_plugin -q` | **572 passed**, 0 failed, 0 skipped | 0 |\ndocs/qa/evidence/run-QA-LORE-RELENG-2/README.md:63:| Baseline (no hook) | `pytest tests/ -q` | 572 passed | 0 |\ndocs/qa/evidence/run-QA-LORE-RELENG-2/README.md:69:The two suite runs collect the SAME 572 tests and both pass, so nothing was\ndocs/qa/evidence/run-QA-LORE-RELENG-2/offline-suite.txt:9:572 passed in 5.19s\ndocs/qa/evidence/run-QA-LORE-RELENG-2/baseline-suite.txt:9:572 passed in 8.86s\ndocs/qa/evidence/run14/count-guard-exemption.txt:3:523 passed in 3.28s\ndocs/qa/evidence/run14/count-guard-exemption.txt:6:123:uv run pytest -q    # expect: 510 passed (count synced to scripts/test-count.txt, LORE-029)\ndocs/qa/evidence/run-QA-LORE-7/README.md:80:586 passed in 14.97s\ndocs/qa/evidence/run-DOC-12/README.md:64:| `python -m pytest -q` | `572 passed in 8.37s` |\ndocs/qa/evidence/run15/fresh-box-leg.txt:45:560 passed in 9.00s\ndocs/qa/evidence/run15/fresh-box-leg.txt:50:VERDICT (install leg): PASS \u2014 documented quickstart driven AS WRITTEN (clone -> uv installer -> uv sync --extra dev -> `uv run python -m lore match \"drain 503\"`) on a box with no uv and no checkout; ~5s of in-box install time; 560 tests + ruff clean; and the coverage defect (LORE-067-R2) reproduced identically on the fresh clone: compiled_false=4 with ",
+        "stderr": "",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:23+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:23+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [
+      1,
+      2
+    ],
+    "not_executed_orders": [],
+    "stale_reason": null
+  },
+  {
+    "class_id": "worktree-reap-data-loss",
+    "results": [
+      {
+        "class_id": "worktree-reap-data-loss",
+        "order": 1,
+        "command": "git worktree list",
+        "outcome": "error",
+        "exit_code": 128,
+        "stdout": "",
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:25+00:00"
+      },
+      {
+        "class_id": "worktree-reap-data-loss",
+        "order": 2,
+        "command": "git -C <worktree> rev-parse HEAD",
+        "outcome": "template",
+        "exit_code": null,
+        "stdout": "",
+        "stderr": "template check \u2014 fill <placeholder> args before executing; <worktree> is not shell syntax",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:25+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:25+00:00",
+    "drifted_orders": [
+      1
+    ],
+    "env_absent_orders": [],
+    "executed_orders": [
+      1
+    ],
+    "not_executed_orders": [
+      2
+    ],
+    "stale_reason": "lint drift: check 1 (error)"
+  },
+  {
+    "class_id": "fast-forward-push-reject",
+    "results": [
+      {
+        "class_id": "fast-forward-push-reject",
+        "order": 1,
+        "command": "git fetch origin && git rev-parse HEAD origin/main",
+        "outcome": "error",
+        "exit_code": 128,
+        "stdout": "",
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:25+00:00"
+      },
+      {
+        "class_id": "fast-forward-push-reject",
+        "order": 2,
+        "command": "git log --oneline -5",
+        "outcome": "error",
+        "exit_code": 128,
+        "stdout": "",
+        "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+        "timed_out": false,
+        "timestamp": "2026-12-05T18:55:25+00:00"
+      }
+    ],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:25+00:00",
+    "drifted_orders": [
+      1,
+      2
+    ],
+    "env_absent_orders": [],
+    "executed_orders": [
+      1,
+      2
+    ],
+    "not_executed_orders": [],
+    "stale_reason": "lint drift: check 1 (error), check 2 (error)"
+  },
+  {
+    "class_id": "unclassified",
+    "results": [],
+    "honesty_label": "lint-verified: commands parse and answer on the live system; this does NOT prove recovery succeeds",
+    "created_at": "2026-12-05T18:55:25+00:00",
+    "drifted_orders": [],
+    "env_absent_orders": [],
+    "executed_orders": [],
+    "not_executed_orders": [],
+    "stale_reason": null
+  }
+]
