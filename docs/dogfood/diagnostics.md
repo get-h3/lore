@@ -993,3 +993,58 @@ graded the tree at 3c36efa: fresh-install/lint/tests/ci-pass/upgrade OK,
 chaos-resource PASS, chaos-corruption OK, chaos-disconnect INFO, compose and UI
 cells N/A or safety-skipped, chaos-errorpath still the harness-owned QA-LORE-9
 surface. Agent destroyed, `not_found`, list count 0.
+
+## Run 21 — the json fix landed, the teaching surfaces did not (2026-12-05)
+
+Tick `lore-dogfood-2026-12-05-16-38-04`, measured tree `dcb42cc` (origin/main,
+product-identical to `cdd2b7a`). This run had a delta to grade: since run 20's
+tree `3c36efa`, `lore/evidence.py` and `lore/__main__.py` changed for
+LORE-20261016 and README-14, and the docs changed for LORE-20261015.
+
+The json arm is fixed. A fresh `logsey export --window "2026-10-03
+22:20-22:30" --format json` (43,598 bytes, columns rowid/source/ts/level/message,
+200 rows) fed to `lore absorb --window 10m --source dogfood-dagger` returns rc 0
+with 3 proposals and 200 evidence entries (unclassified 195, gateway-drain-window
+4, guard-degradation 1); stdin is identical. The md arm on the same window
+returns 2 proposals and 201 entries — the extra one is the producer's truncation
+sentinel row (`| ... | 1131 more rows ... |`), which the md parser counts as
+evidence. That second non-data-row shape is recorded as an audit event on
+LORE-020-R2-R2 (event 527) rather than filed as a sibling: structural row
+detection is the same mechanism.
+
+The gap this run exposes is documentation, not behaviour. README.md:403-406,
+docs/INSTALL.md:407-411 and `LOGSEY_EXPORT_SHAPE_HINT` (lore/evidence.py:75-83)
+name only the Markdown table and the legacy fenced block; none names the json
+document that the parser now accepts. The custom-`--sql` json arm fails harder
+than the md arm: a document with columns [class, count] exits 2 with
+`error: logsey JSON document row has no message` and no shape hint, while the md
+arm accepts the same projection (with its phantom-header residual). Filed
+LORE-20261017 (P3). A truncated json document is answered rc 0 `no blocks found`
+— recorded here as an observation, since the documented unclaimed-input contract
+covers text without a header or fence.
+
+`skills/lore-usage/SKILL.md` still carried the run-20 paragraphs asserting the
+json format was silently dropped and that the hint taught only the old shape.
+The usage skill is a dogfood-maintained artifact, so the stale paragraphs were
+rewritten in this run's commit and the correction is disclosed in the row.
+
+Other re-proofs at this tree: the five documented README examples reproduce
+byte-exactly; the unknown-class ladder is rc 2 for match/show/compile; `audit`
+now says `summary: 14 rows` (README-14); gate ALLOW rc 0 / DENY rc 1 and the
+Prometheus textfile exports both; `consult --failure` maps a guard string to
+`gateway-guard-violation`. On a real clone at the same sha: 595 passed in 7.48 s,
+ruff clean, count guard PASS `canonical=595 matches live=595` under the
+documented `uv run` path. Bare `python3 -m pytest` fails the count guard — the
+known LORE-057 PATH assumption, not new drift.
+
+Performance: warm match 62.7 ± 5.8 ms (n=20), absorb md 102.5 ± 33.0 ms, absorb
+json 76.6 ± 5.3 ms, audit --format json 56.9 ± 3.5 ms (n=10 each) at loadavg
+7.2–7.9; cold first process 0.05–0.07 s. No user-noticeable cost, no PERF row.
+The 125–140 s waits belong to the producer's stale-index scan, not lore.
+
+Install leg: bunker-mvp agent `400913c3`, binding `dcb42cc`, 28 rows, digest
+`a7560d29…dfb5` — fresh-install/lint/tests/ci-pass/upgrade OK, chaos-resource
+PASS, chaos-corruption OK, chaos-disconnect genuinely cut (`NETWORK_CUT_APPLIED`,
+595 passed), chaos-errorpath still the harness-owned argparse cell; deploy and
+shutdown safety-skipped; compose/UI N/A. Agent destroyed (`not_found`, list 0).
+

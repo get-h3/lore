@@ -436,17 +436,23 @@ grouping. When you have a real export, do NOT hand-build a fenced fixture: the
 table form is accepted.
 
 The fenced-block paragraphs above describe the legacy PRD-level shape. They are
-still accepted, but they are not the shape logsey 0.2.1 emits, and the
-user-facing `LOGSEY_EXPORT_SHAPE_HINT` error text still teaches only that old
-shape (LORE-20261015 tracks the doc/hint contradiction; do not read the hint as
-the current contract).
+still accepted, but they are not the shape logsey 0.2.1 emits. The user-facing
+`LOGSEY_EXPORT_SHAPE_HINT` error text names the markdown-table shape and the
+legacy fenced shape (LORE-20261015, landed `fedb447`); it does NOT name the JSON
+document shape even though the parser accepts it (see next paragraph).
 
-One format is still silently dropped: `logsey export --format json` (logsey's
-own `--help` advertises it for machine consumers) is one raw JSON document with
-no header and no fence; `lore absorb --trail-file <that document>` returns rc 0
-with `no classifiable evidence blocks in the trail (no blocks found ...)` even
-though the file holds 200 rows. Until LORE-20261016 lands, ask the producer for
-`--format md`.
+`logsey export --format json` — ONE raw document with top-level `columns` and
+`rows` arrays, no header and no fence — IS accepted since LORE-20261016
+(`9772f56`). Verified at `dcb42cc` (2026-12-05): a 200-row document returns rc 0
+with 3 proposals / 200 evidence entries (unclassified 195,
+gateway-drain-window 4, guard-degradation 1), and stdin gives the same result.
+Two limits a caller must know: every row needs a non-empty `message` cell, so a
+custom `--sql` aggregate such as `SELECT class, count(*)` fed as json exits 2
+with `error: logsey JSON document row has no message` (the md form accepts the
+same projection, minus its own header caveat below); and a TRUNCATED document is
+treated as unclaimed text — rc 0 `no blocks found` — because it has no header
+and no fence. If you hand-build an aggregate for lore, include a message-like
+column or use the md form.
 
 Cost observed on a 16-core host: absorb of the 201-block export 89.8 ± 8.4 ms
 (hyperfine n=10), match 71.2 ± 7.4 ms. The producer itself took 109–162 s with
@@ -461,3 +467,29 @@ example `SELECT class, count(*) FROM logs GROUP BY class`, header
 proposal carries 143 real rows plus one fabricated `class | count` entry
 (LORE-020-R2-R2, P3). The default export columns (`rowid/source/ts/level/
 message`) are unaffected.
+
+A second non-data row has the same effect: when an md export is truncated, the
+producer appends a sentinel row (`| ... | 1131 more rows — refine WHERE or run
+'logsey index rebuild' for full SQL |`) and `lore absorb` counts it as one
+evidence entry, so a 200-row export reports 201 entries. If the count matters,
+cross-check the producer's own `N rows` trailer or use `--format json`.
+
+## Run 21 (2026-12-05, tree dcb42cc) — verified numbers
+
+- `match "drain 503"` 62.7 ± 5.8 ms warm (hyperfine n=20); `absorb` md 201
+  entries 102.5 ± 33.0 ms; `absorb` json 200 entries 76.6 ± 5.3 ms; `audit
+  --format json` 56.9 ± 3.5 ms (n=10 each, loadavg 7.2–7.9); cold first
+  process 0.05–0.07 s. Nothing a user notices — do not optimise this surface.
+- The five documented README example strings still reproduce byte-exactly; the
+  unknown-class ladder is rc 2 for `match --class`, `show`, `compile`.
+- `audit` prints `summary: 14 rows` and its JSON reports `total_classes=14`
+  (the README-14 wording fix).
+- Gate: `--decision absorb` rc 0 ALLOW, `--decision no-new-lesson` without a
+  reason rc 1 DENY, and both verdicts export to the Prometheus textfile.
+- The fresh-machine battery at this tree (bunker-mvp, agent destroyed) passed
+  fresh-install/lint/tests/ci-pass/upgrade, chaos-resource, chaos-corruption and
+  a genuinely network-cut chaos-disconnect; deploy/shutdown cells are
+  safety-skipped and compose/UI are N/A.
+- The 125–140 s you may see around `logsey export` is the producer's stale-index
+  scan, not lore; `logsey index rebuild` is the fix for that wait.
+

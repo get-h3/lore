@@ -1,0 +1,11 @@
+# fresh producer output window 2026-10-03 22:20-22:30 (logsey 0.2.1)
+md default: proposals=2 evidence=201 split=[('unclassified', 199), ('gateway-drain-window', 2)]
+json document: proposals=3 evidence=200 split=[('unclassified', 195), ('gateway-drain-window', 4), ('guard-degradation', 1)]
+md via stdin: proposals=2 evidence=201 split=[('unclassified', 199), ('gateway-drain-window', 2)]
+json via stdin: proposals=3 evidence=200 split=[('unclassified', 195), ('gateway-drain-window', 4), ('guard-degradation', 1)]
+md first evidence detail: 261006 | app-cx53-hunter | 2026-10-03T22:26:26Z | cap reached (5/5) — no action
+negative paths:
+  plain prose: rc=0 stdout=no classifiable evidence blocks in the trail (no blocks found — nothing proposed, nothing written) stderr=
+  truncated json (first 1200 bytes): rc=0 stdout=no classifiable evidence blocks in the trail (no blocks found — nothing proposed, nothing written) stderr=
+  aggregate json columns[class,count] (no message): rc=2 stdout= stderr=error: logsey JSON document row has no message
+  minimal json columns[message]: rc=0 stdout=[ stderr=

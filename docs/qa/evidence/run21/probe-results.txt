@@ -1,0 +1,16 @@
+# documented README examples (first stdout line each)
+match [coffee_machine]: unclassified	confidence=0.00	evidence: none
+match [drain_503]: gateway-drain-window	confidence=0.90	evidence: signature:drain 503; keyword:503; keyword:drain
+match [gateway_drain_503]: gateway-drain-window	confidence=0.90	evidence: signature:drain 503; keyword:503; keyword:drain; keyword:gateway
+match [key_rotation_expired]: key-rotation-expiry	confidence=0.90	evidence: signature:rotation expired; keyword:expired; keyword:rotation
+match [secret env_clobber]: secret-env-clobber	confidence=0.90	evidence: signature:.env clobber; keyword:.env; keyword:clobber
+
+exit ladder (unknown class): match --class nope rc=2, show nope rc=2, compile --class nope rc=2
+consult --failure 'gitleaks gate rejected commit' rc=0 -> this class has a runbook: gateway-guard-violation (Gateway guard violation) status=proposal last_validated=never checks=2
+compile --class gateway-drain-window --format json rc=0
+show gateway-drain-window --format json rc=0
+validate (plan-only) rc=0
+audit --format json rc=0 -> classes=14
+gate --decision absorb rc=0: GATE: ALLOW (absorb -> gateway-drain-window) source: dogfood-run21
+gate --decision no-new-lesson (no reason) rc=1: GATE: DENY (1 errors) / 
+prom export read back: # HELP lore_gate_runs_total Total gate verdicts exported. # TYPE lore_gate_runs_total counter lore_gate_runs_total 2 # HELP lore_gate_last_success Whether the l
