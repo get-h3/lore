@@ -1048,3 +1048,33 @@ PASS, chaos-corruption OK, chaos-disconnect genuinely cut (`NETWORK_CUT_APPLIED`
 595 passed), chaos-errorpath still the harness-owned argparse cell; deploy and
 shutdown safety-skipped; compose/UI N/A. Agent destroyed (`not_found`, list 0).
 
+## Run 22 — tick lore-dogfood-2026-12-05-16-58-37, delivery 2 (duplicate-delivery close-out)
+
+Two dispatches of one tick label in one session (`1518ccdd`): 11:58:51 kimi-k3
+(delivery 1, bounded responder + fresh editable install at `dcb42cc`) and
+12:39:15 deepseek-flash (this fire). Delivery 1 left its report untracked and
+skipped the shared records, so delivery 2 verified the product surface and closed
+the records instead of re-walking a run that had already happened on the same tree.
+
+Delta check: `git diff --name-only dcb42cc..HEAD` named only the two board JSONL
+files (the `4949158` harvest). The sibling run-21 records commit `aa75a5d` landed
+mid-fire and touches board/docs/evidence/skill only. Product surface unchanged, so
+no second install battery: `bunker list --server bunker-mvp --status all` now
+returns 0 matches for delivery-1's agent `ea29875a` and no `~/.ssh` key survives,
+which closes the teardown clause the first report left to a listing claim.
+
+Verified at HEAD `4949158` from `git archive HEAD` in scratch with the repo's
+`.venv`: match 0.90 rc 0; compile md 7 checks + "never validated"; `show` and
+`compile` on an unknown class rc 2 each (unpiped exit codes); LORE-070 asymmetry
+still live (`match 'spawn 503' --explain` → unclassified 0.00 vs
+`consult --failure` → 7 checks); `audit --format json` → total_classes=14,
+incident_count=354, uncovered_classes=[]. Warm `match` 73.0 ± 4.3 ms (hyperfine
+n=10, loadavg 11.2/16), first process 0.06 s ×3 — no user-noticeable cost, and no
+cache drop was attempted, so cold stays unmeasured rather than invented. No PERF
+row.
+
+Left behind: `docs/dogfood/2026-12-05-165837-integration.md` (delivery 1's report
+plus the delivery-2 addendum), this section, and the dogfood-log entry. No rows
+filed: the two open P3 rows (LORE-20261017 json-shape teaching surface,
+LORE-20261018 evidence-log count pin) already own the remaining roughness.
+
