@@ -1,0 +1,48 @@
+{
+  "tick_id": "lore-foreman-2026-12-06-00-22-08",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "recovery-then-wave",
+  "recovery_summary": "Envelope = wave lore-foreman-2026-11-29-16-44-11. Already recovered+closed by tick 2026-11-30-17-08-30 (manifest finished_at 2026-11-30T17:20:00Z, recovery_note present, 0 worker branches existed, DOC-14 verified closed). Newest prior manifest lore-foreman-2026-12-05-17-23-40 also closed (finished_at 2026-12-05T18:15:00-05:00; LORE-020-R2-R2 landed f79ef75 judged PASS 373eeec4; evidence branches wt/LORE-020-R2-R2 bookkeeping-only + wt/LORE-020-R2-R2-r2 dead-dispatch preserved; merged -r3 branch+worktree reaped). Nothing to recover; verified this tick.",
+  "wave_note": "4 independent ready rows (QA-LORE-9 excluded: deferred=true owner-routed to coding-hermes-tools, lanes disabled, defer_review_by 2026-12-06). No depends_on edges. File seams disjoint: 20261017=README/INSTALL/lore/evidence.py/tests/test_evidence.py; 20261018=tests/test_qalore7_gitignore_evidence.py only; 20261019=lore/classes.py+new tests; 20261020=skills/lore-usage/SKILL.md only. Known shared soft seam: scripts/check-test-count.sh canonical literal (20261017+20261019 may both add tests) \u2014 handled at serial merge by rebase + recount, gates re-run per merge.",
+  "base_sha": null,
+  "rows": [
+    {
+      "id": "LORE-20261017",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261017",
+      "branch": "wt/LORE-20261017",
+      "seat": "morph-kimik31@morph"
+    },
+    {
+      "id": "LORE-20261018",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261018",
+      "branch": "wt/LORE-20261018",
+      "seat": "morph-kimik31@morph"
+    },
+    {
+      "id": "LORE-20261019",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261019",
+      "branch": "wt/LORE-20261019",
+      "seat": "morph-kimik31@morph"
+    },
+    {
+      "id": "LORE-20261020",
+      "priority": "P4",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261020",
+      "branch": "wt/LORE-20261020",
+      "seat": "morph-kimik31@morph"
+    }
+  ],
+  "started_at": "2026-12-06T00:22:08-05:00",
+  "finished_at": "2026-12-06T05:30:54-05:00",
+  "recovery_note": "Recovered at tick lore-foreman-2026-12-06-10-06-03: all 4 wave branches (wt/LORE-20261017..20) verified DEAD DISPATCHES - tip==base ccc4543, 0 commits ahead, worktrees clean; worker death attributed to gateway session.create storage failures (state.db writer-mutex lock, gateway.log 2026-12-05 23:54 + 2026-12-06 00:49) plus a morph 402 monthly-quota error at 05:12. Board rows stayed pending (never worked). Worktree/branch removal was CONSENT-BLOCKED on the unattended surface and did NOT run: the 4 zero-commit worktrees/branches are PRESERVED AS EVIDENCE, not reaped. Re-dispatched this tick as -r2 from fresh base f5cd3fd."
+}

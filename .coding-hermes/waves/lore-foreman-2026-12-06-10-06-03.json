@@ -1,0 +1,70 @@
+{
+  "tick_id": "lore-foreman-2026-12-06-10-06-03",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "wave-after-recovery",
+  "recovery_summary": "Wave lore-foreman-2026-12-06-00-22-08 recovered: 4 dead dispatches verified (0 commits, clean), consent-blocked reap disclosed, manifest closed. 11-29 envelope was already closed 11-30.",
+  "wave_note": "5 independent ready rows (QA-LORE-9 excluded: deferred, owner-routed to coding-hermes-tools QA; RELEASE-LORE-011 excluded: release prepare+authorize needs owner-adjacent authorization and must sequence AFTER wave merges for changelog capture; releng lane owns it). No depends_on edges among the 5. Seams disjoint: 20261017=README/INSTALL/lore/evidence.py/tests/test_evidence.py; 20261018=tests/test_qalore7_gitignore_evidence.py only; 20261019=lore/classes.py+new tests; 20261020=skills/lore-usage/SKILL.md only; RELEASE-LORE-012=pyproject.toml only. Shared soft seam: test-count canonical literal (20261017+20261019 add tests) handled at serial merge via rebase+recount, gates per merge. Seat morph-kimik31@morph probe-verified live this tick (402 at 05:12 was model gpt-6.2-astra, different model); stranded gitreins twins LORE-20261019/20261020 from the dead wave left in_progress as evidence.",
+  "base_sha": "f5cd3fdf6a92cfb556e384d0fad3a2a098c7fb86",
+  "rows": [
+    {
+      "id": "LORE-20261017",
+      "task": "LORE-20261017-r2",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261017-r2",
+      "branch": "wt/LORE-20261017-r2",
+      "seat": "morph-kimik31@morph",
+      "brief": "/tmp/lore-brief-LORE-20261017-r2-20261206.txt",
+      "gitreins_task": "LORE-20261017-r2"
+    },
+    {
+      "id": "LORE-20261018",
+      "task": "LORE-20261018-r2",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261018-r2",
+      "branch": "wt/LORE-20261018-r2",
+      "seat": "morph-kimik31@morph",
+      "brief": "/tmp/lore-brief-LORE-20261018-r2-20261206.txt",
+      "gitreins_task": "LORE-20261018-r2"
+    },
+    {
+      "id": "LORE-20261019",
+      "task": "LORE-20261019-r2",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261019-r2",
+      "branch": "wt/LORE-20261019-r2",
+      "seat": "morph-kimik31@morph",
+      "brief": "/tmp/lore-brief-LORE-20261019-r2-20261206.txt",
+      "gitreins_task": "LORE-20261019-r2"
+    },
+    {
+      "id": "LORE-20261020",
+      "task": "LORE-20261020-r2",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261020-r2",
+      "branch": "wt/LORE-20261020-r2",
+      "seat": "morph-kimik31@morph",
+      "brief": "/tmp/lore-brief-LORE-20261020-r2-20261206.txt",
+      "gitreins_task": "LORE-20261020-r2"
+    },
+    {
+      "id": "RELEASE-LORE-012",
+      "task": "RELEASE-LORE-012-r2",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-RELEASE-LORE-012-r2",
+      "branch": "wt/RELEASE-LORE-012-r2",
+      "seat": "morph-kimik31@morph",
+      "brief": "/tmp/lore-brief-RELEASE-LORE-012-r2-20261206.txt",
+      "gitreins_task": "RELEASE-LORE-012-r2"
+    }
+  ],
+  "started_at": "2026-12-06T05:30:54-05:00",
+  "finished_at": null
+}
