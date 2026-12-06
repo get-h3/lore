@@ -66,5 +66,6 @@
     }
   ],
   "started_at": "2026-12-06T05:30:54-05:00",
-  "finished_at": null
+  "finished_at": "2026-12-06T06:53:04-05:00",
+  "outcome_summary": "All 5 rows merged+closed: 12=a9d4edd, 18=c68c694 (+CI red-fix 0bfb14c), 20=e4d5dc2, 17=db27f49, 19=1c50972 (recount merge). Final merged tree 608 passed/ruff/format/count-guard PASS, parity 0. seat_actual: delegated subagents (glm-5.3-flash x3, kimi-k2.7-code, hf GLM-5.3-Flash) after chat/-z CLI paths died post-probe; stranded gitreins twins (LORE-20261017..20 originals from dead wave + -r2 duplicates) disclosed; originals completed with board-coupled ids."
 }
