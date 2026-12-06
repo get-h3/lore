@@ -1,0 +1,13 @@
+RELEASE-LORE-011 prep: scripts/release.sh --dry-run --skip-ci-check at commit a5fa993, tree clean.
+--authorized was NOT passed (hard prohibition). --skip-ci-check is the documented tolerance for missing gh CI data on a local-only prep commit (CI rung got conclusion 'none').
+Expected outcome: refusal at the authorization rung (the refusal IS the evidence).
+---
+exit_code=1
+--- stdout/stderr ---
+ok: working tree clean
+WARN: CI on HEAD sha a5fa9930d13a448bc31ff1fedf851d1615888771 is 'none' — skipping check (--skip-ci-check).
+ok: version 0.3.1 -> tag v0.3.1
+ok: tag v0.3.1 does not exist
+ok: CHANGELOG.md has a promoted [0.3.1] section
+REFUSE: a release cut needs a board-authorized RELEASE-cut row.
+        Re-run with --authorized once the owner authorizes the cut.
