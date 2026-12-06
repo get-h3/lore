@@ -36,5 +36,6 @@
     }
   ],
   "started_at": "2026-12-06T19:16:39-05:00",
-  "finished_at": null
+  "finished_at": "2026-12-06T19:40:17Z",
+  "outcome_summary": "LORE-20261206 implemented at db55b4f and board-closed at 85eeddc; judged PASS b4c9c909. RELEASE-LORE-011 prep integrated at 311d6da; prep-only judged PASS 4f214077, but full row remains pending for release authorization and exact-candidate CI. Dry-run evidence used --skip-ci-check at pre-rebase a5fa993. Post-merge gates: 608 passed after refreshing stale editable-install metadata, count guard PASS. No release/tag created. Actual worker base 0e8b6ad; base_sha above records pre-bookkeeping planning tip."
 }

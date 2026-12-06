@@ -1,0 +1,26 @@
+commit 311d6da7f5943fd2ce982191d118880d36296f94
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Sun Dec 6 14:34:57 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Sun Dec 6 14:34:57 2026 -0500
+
+    docs: include citation fix in release preparation
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ CHANGELOG.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index db35ab0..ff607c2 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -64,7 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
+   (DOC-10-R2 residue).
+ - `docs/ABSORB-TRIGGER.md` documents the Auger adapter's read method.
+ - `skills/lore-usage/SKILL.md` synced to the shipped LORE-051 bucket-marker
+-  behavior.
++  behavior and corrected five stale completed-issue citations (LORE-20261206).
+ 
+ ## [0.3.0] — 2026-11-21
+ 

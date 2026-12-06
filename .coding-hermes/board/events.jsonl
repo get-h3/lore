@@ -390,3 +390,4 @@
 {"id": 550, "event_type": "task_updated", "event": null, "actor": "foreman", "task_id": "RELEASE-LORE-011", "timestamp": "2026-12-06T19:22:33+00:00", "tick": null, "ch_trace": null, "detail": "{\"status\":\"in_progress\"}"}
 {"id": 551, "event_type": "task_updated", "event": null, "actor": "foreman", "task_id": "LORE-20261206", "timestamp": "2026-12-06T19:22:33+00:00", "tick": null, "ch_trace": null, "detail": "{\"status\":\"in_progress\"}"}
 {"id": 552, "event_type": "task_completed", "event": null, "actor": "foreman", "task_id": "LORE-20261206", "timestamp": "2026-12-06T19:33:11+00:00", "tick": null, "ch_trace": null, "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"b4c9c909\"}"}
+{"id": 553, "event_type": "task_updated", "event": null, "actor": "foreman", "task_id": "RELEASE-LORE-011", "timestamp": "2026-12-06T19:40:01+00:00", "tick": null, "ch_trace": null, "detail": "{\"status\":\"pending\"}"}

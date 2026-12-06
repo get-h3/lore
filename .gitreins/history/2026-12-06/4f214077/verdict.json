@@ -1,0 +1,322 @@
+{
+  "task_id": "RELEASE-LORE-011",
+  "task_title": "Prepare v0.3.1 release carriers (stamps + changelog + dry-run refusal evidence)",
+  "task_criteria": [
+    "PROOF: pyproject.toml and lore/__init__.py both declare version 0.3.1; CHANGELOG.md contains a 0.3.1 section covering the shipped product changes since v0.3.0 including the skills/lore-usage citation sync; docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records the release.sh dry-run refusal and its exit code; no git tag named v0.3.1 exists. FAILIF: either version stamp still reads 0.3.0, CHANGELOG.md lacks a 0.3.1 section, a tag v0.3.1 exists, or PATH with the repo venv prepended python -m pytest -q exits nonzero"
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "311d6da7f5943fd2ce982191d118880d36296f94",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "f0a33424859aa5c6b613494a526cf275cad6e832bbf6258c8dc7540b78e13444",
+  "working_tree_dirty_path_count": 3,
+  "items": [
+    {
+      "criterion": "PROOF: pyproject.toml and lore/__init__.py both declare version 0.3.1; CHANGELOG.md contains a 0.3.1 section covering the shipped product changes since v0.3.0 including the skills/lore-usage citation sync; docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records the release.sh dry-run refusal and its exit code; no git tag named v0.3.1 exists. FAILIF: either version stamp still reads 0.3.0, CHANGELOG.md lacks a 0.3.1 section, a tag v0.3.1 exists, or PATH with the repo venv prepended python -m pytest -q exits nonzero",
+      "status": "PASS",
+      "detail": "pyproject.toml:7 `version = \"0.3.1\"`; lore/__init__.py:3 `__version__ = \"0.3.1\"`. CHANGELOG.md lines 15\u201367 carry `## [0.3.1] \u2014 Unreleased` with the shipped product changes since v0.3.0 (dep-drift heartbeat+OnFailure, PEP 639 license, logsey export shapes LORE-020-R2/20261015/16/17/020-R2-R2, LORE-20261019 dominance fix, LORE-072, README-14, QA-LORE-7 gitignore) and the skills/lore-usage citation sync at CHANGELOG.md:66-67 ('synced to the shipped LORE-051 bucket-marker behavior and corrected five stale completed-issue citations'), wording added by HEAD commit 311d6da. docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records exit_code=1 and a transcript whose lines match scripts/release.sh source exactly (release.sh:35 'ok: working tree clean', :45 WARN CI 'none', :71 'ok: version 0.3.1 -> tag v0.3.1', :77 'ok: tag v0.3.1 does not exist', :98-99 the authorization REFUSE). Refusal reproduced LIVE on a stash-cleaned tree at HEAD 311d6da: `bash scripts/release.sh --dry-run --skip-ci-check` \u2192 'REFUSE: a release cut needs a board-authorized RELEASE-cut row.' LIVE_EXIT=1. `git tag -l 'v0.3*'` \u2192 only v0.3.0; the live dry-run created no tag (script exits before the `git tag -a` mutation phase). FAILIF pytest: `PATH=\"$PWD/.venv/bin:$PATH\" python -m pytest -q` \u2192 '608 passed in 6.76s', PYTEST_EXIT=0."
+    },
+    {
+      "criterion": "Derived: the recorded dry-run refusal is genuine (reproducible against the current tree), not a fabricated transcript",
+      "status": "PASS",
+      "detail": "Release files are bit-identical between the evidence sha a5fa993 and the on-branch cbea9f8 (`git diff a5fa993 cbea9f8 -- pyproject.toml lore/__init__.py CHANGELOG.md` is empty, exit 0; a5fa993 is a rebased twin of cbea9f8 with the same message), and I re-ran `bash scripts/release.sh --dry-run --skip-ci-check` at final HEAD on a stash-cleaned tree: refused at the authorization rung, exit 1, rung-for-rung matching the evidence file (my run printed 'ok: CI success' where the file shows the WARN 'none' path \u2014 both pass that rung via --skip-ci-check). Stash popped cleanly; worktree restored to HEAD 311d6da.",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "full coverage \u2014 every release carrier the task names was verified by direct command: both stamps grepped, full 0.3.1 changelog section read (lines 1\u2013120), evidence file read and its transcript matched against release.sh source, live dry-run refusal reproduced on a clean tree, tag list enumerated, and the exact FAILIF pytest command run fresh (608 passed, exit 0)",
+    "areas": []
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n2:36PM INF scanned ~6884889 bytes (6.88 MB) in 3.31s\n2:36PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 419 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 608 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 37%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1120 chars omitted \u2014 14 line(s)] \u2026\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 608 passed in 6.65s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: pyproject.toml and lore/__init__.py both declare version 0.3.1; CHANGELOG.md contains a 0.3.1 section covering the shipped product changes since v0.3.0 including the skills/lore-usage citation sync; docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records the release.sh dry-run refusal and its exit code; no git tag named v0.3.1 exists. FAILIF: either version stamp still reads 0.3.0, CHANGELOG.md lacks a 0.3.1 section, a tag v0.3.1 exists, or PATH with the repo venv prepended python -m pytest -q exits nonzero: pyproject.toml:7 `version = \"0.3.1\"`; lore/__init__.py:3 `__version__ = \"0.3.1\"`. CHANGELOG.md lines 15\u201367 carry `## [0.3.1] \u2014 Unreleased` with the shipped product changes since v0.3.0 (dep-drift heartbeat+OnFailure, PEP 639 license, logsey export shapes LORE-020-R2/20261015/16/17/020-R2-R2, LORE-20261019 dominance fix, LORE-072, README-14, QA-LORE-7 gitignore) and the skills/lore-usage citation sync at CHANGELOG.md:66-67 ('synced to the shipped LORE-051 bucket-marker behavior and corrected five stale completed-issue citations'), wording added by HEAD commit 311d6da. docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records exit_code=1 and a transcript whose lines match scripts/release.sh source exactly (release.sh:35 'ok: working tree clean', :45 WARN CI 'none', :71 'ok: version 0.3.1 -> tag v0.3.1', :77 'ok: tag v0.3.1 does not exist', :98-99 the authorization REFUSE). Refusal reproduced LIVE on a stash-cleaned tree at HEAD 311d6da: `bash scripts/release.sh --dry-run --skip-ci-check` \u2192 'REFUSE: a release cut needs a board-authorized RELEASE-cut row.' LIVE_EXIT=1. `git tag -l 'v0.3*'` \u2192 only v0.3.0; the live dry-run created no tag (script exits before the `git tag -a` mutation phase). FAILIF pytest: `PATH=\"$PWD/.venv/bin:$PATH\" python -m pytest -q` \u2192 '608 passed in 6.76s', PYTEST_EXIT=0.\n  \u2713 Derived: the recorded dry-run refusal is genuine (reproducible against the current tree), not a fabricated transcript: Release files are bit-identical between the evidence sha a5fa993 and the on-branch cbea9f8 (`git diff a5fa993 cbea9f8 -- pyproject.toml lore/__init__.py CHANGELOG.md` is empty, exit 0; a5fa993 is a rebased twin of cbea9f8 with the same message), and I re-ran `bash scripts/release.sh --dry-run --skip-ci-check` at final HEAD on a stash-cleaned tree: refused at the authorization rung, exit 1, rung-for-rung matching the evidence file (my run printed 'ok: CI success' where the file shows the WARN 'none' path \u2014 both pass that rung via --skip-ci-check). Stash popped cleanly; worktree restored to HEAD 311d6da.\nv0.3.1 stamps, changelog (including the skills/lore-usage citation sync), authorization-rung dry-run refusal evidence (live-reproduced, exit 1, no tag), and the venv-prepended pytest run all check out.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 PROOF: pyproject.toml and lore/__init__.py both declare version 0.3.1; CHANGELOG.md contains a 0.3.1 section covering the shipped product changes since v0.3.0 including the skills/lore-usage citation sync; docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records the release.sh dry-run refusal and its exit code; no git tag named v0.3.1 exists. FAILIF: either version stamp still reads 0.3.0, CHANGELOG.md lacks a 0.3.1 section, a tag v0.3.1 exists, or PATH with the repo venv prepended python -m pytest -q exits nonzero: pyproject.toml:7 `version = \"0.3.1\"`; lore/__init__.py:3 `__version__ = \"0.3.1\"`. CHANGELOG.md lines 15\u201367 carry `## [0.3.1] \u2014 Unreleased` with the shipped product changes since v0.3.0 (dep-drift heartbeat+OnFailure, PEP 639 license, logsey export shapes LORE-020-R2/20261015/16/17/020-R2-R2, LORE-20261019 dominance fix, LORE-072, README-14, QA-LORE-7 gitignore) and the skills/lore-usage citation sync at CHANGELOG.md:66-67 ('synced to the shipped LORE-051 bucket-marker behavior and corrected five stale completed-issue citations'), wording added by HEAD commit 311d6da. docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records exit_code=1 and a transcript whose lines match scripts/release.sh source exactly (release.sh:35 'ok: working tree clean', :45 WARN CI 'none', :71 'ok: version 0.3.1 -> tag v0.3.1', :77 'ok: tag v0.3.1 does not exist', :98-99 the authorization REFUSE). Refusal reproduced LIVE on a stash-cleaned tree at HEAD 311d6da: `bash scripts/release.sh --dry-run --skip-ci-check` \u2192 'REFUSE: a release cut needs a board-authorized RELEASE-cut row.' LIVE_EXIT=1. `git tag -l 'v0.3*'` \u2192 only v0.3.0; the live dry-run created no tag (script exits before the `git tag -a` mutation phase). FAILIF pytest: `PATH=\"$PWD/.venv/bin:$PATH\" python -m pytest -q` \u2192 '608 passed in 6.76s', PYTEST_EXIT=0.\n  \u2713 Derived: the recorded dry-run refusal is genuine (reproducible against the current tree), not a fabricated transcript: Release files are bit-identical between the evidence sha a5fa993 and the on-branch cbea9f8 (`git diff a5fa993 cbea9f8 -- pyproject.toml lore/__init__.py CHANGELOG.md` is empty, exit 0; a5fa993 is a rebased twin of cbea9f8 with the same message), and I re-ran `bash scripts/release.sh --dry-run --skip-ci-check` at final HEAD on a stash-cleaned tree: refused at the authorization rung, exit 1, rung-for-rung matching the evidence file (my run printed 'ok: CI success' where the file shows the WARN 'none' path \u2014 both pass that rung via --skip-ci-check). Stash popped cleanly; worktree restored to HEAD 311d6da.\nv0.3.1 stamps, changelog (including the skills/lore-usage citation sync), authorization-rung dry-run refusal evidence (live-reproduced, exit 1, no tag), and the venv-prepended pytest run all check out.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: pyproject.toml and lore/__init__.py both declare version 0.3.1; CHANGELOG.md contains a 0.3.1 section covering the shipped product changes since v0.3.0 including the skills/lore-usage citation sync; docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records the release.sh dry-run refusal and its exit code; no git tag named v0.3.1 exists. FAILIF: either version stamp still reads 0.3.0, CHANGELOG.md lacks a 0.3.1 section, a tag v0.3.1 exists, or PATH with the repo venv prepended python -m pytest -q exits nonzero",
+                "status": "PASS",
+                "detail": "pyproject.toml:7 `version = \"0.3.1\"`; lore/__init__.py:3 `__version__ = \"0.3.1\"`. CHANGELOG.md lines 15\u201367 carry `## [0.3.1] \u2014 Unreleased` with the shipped product changes since v0.3.0 (dep-drift heartbeat+OnFailure, PEP 639 license, logsey export shapes LORE-020-R2/20261015/16/17/020-R2-R2, LORE-20261019 dominance fix, LORE-072, README-14, QA-LORE-7 gitignore) and the skills/lore-usage citation sync at CHANGELOG.md:66-67 ('synced to the shipped LORE-051 bucket-marker behavior and corrected five stale completed-issue citations'), wording added by HEAD commit 311d6da. docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records exit_code=1 and a transcript whose lines match scripts/release.sh source exactly (release.sh:35 'ok: working tree clean', :45 WARN CI 'none', :71 'ok: version 0.3.1 -> tag v0.3.1', :77 'ok: tag v0.3.1 does not exist', :98-99 the authorization REFUSE). Refusal reproduced LIVE on a stash-cleaned tree at HEAD 311d6da: `bash scripts/release.sh --dry-run --skip-ci-check` \u2192 'REFUSE: a release cut needs a board-authorized RELEASE-cut row.' LIVE_EXIT=1. `git tag -l 'v0.3*'` \u2192 only v0.3.0; the live dry-run created no tag (script exits before the `git tag -a` mutation phase). FAILIF pytest: `PATH=\"$PWD/.venv/bin:$PATH\" python -m pytest -q` \u2192 '608 passed in 6.76s', PYTEST_EXIT=0."
+              },
+              {
+                "criterion": "Derived: the recorded dry-run refusal is genuine (reproducible against the current tree), not a fabricated transcript",
+                "status": "PASS",
+                "detail": "Release files are bit-identical between the evidence sha a5fa993 and the on-branch cbea9f8 (`git diff a5fa993 cbea9f8 -- pyproject.toml lore/__init__.py CHANGELOG.md` is empty, exit 0; a5fa993 is a rebased twin of cbea9f8 with the same message), and I re-ran `bash scripts/release.sh --dry-run --skip-ci-check` at final HEAD on a stash-cleaned tree: refused at the authorization rung, exit 1, rung-for-rung matching the evidence file (my run printed 'ok: CI success' where the file shows the WARN 'none' path \u2014 both pass that rung via --skip-ci-check). Stash popped cleanly; worktree restored to HEAD 311d6da.",
+                "derived": true
+              }
+            ],
+            "summary": "v0.3.1 stamps, changelog (including the skills/lore-usage citation sync), authorization-rung dry-run refusal evidence (live-reproduced, exit 1, no tag), and the venv-prepended pytest run all check out.",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6288
+            },
+            "not_reviewed": {
+              "reason": "full coverage \u2014 every release carrier the task names was verified by direct command: both stamps grepped, full 0.3.1 changelog section read (lines 1\u2013120), evidence file read and its transcript matched against release.sh source, live dry-run refusal reproduced on a clean tree, tag list enumerated, and the exact FAILIF pytest command run fresh (608 passed, exit 0)",
+              "areas": []
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6288
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"RELEASE-LORE-011\"}",
+          "exit_code": 0,
+          "output_sha": "d465386ba82cd2c873a67ec4777d24430a05b9f43bd7a83ed4d4ef579bf3420b"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n \"version\" pyproject.toml | head -20; echo \"---\"; grep -n \"__version__\\|version\" lore/__init__.py | head -10",
+          "exit_code": 0,
+          "output_sha": "1b9cfd70403e7ada36f7844900b18c1707695ffe24476f5be31886caf40fe659"
+        },
+        {
+          "tool": "run_command",
+          "command": "sed -n '1,60p' CHANGELOG.md; echo \"=== TAGS ===\"; git tag -l 'v0.3*'; echo \"=== EXIT $? ===\"; echo \"=== EVIDENCE FILE ===\"; ls -la docs/qa/evidence/run-RELEASE-LORE-011/ 2>&1; echo \"=== CONTENT ===\"; cat docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt 2>&1",
+          "exit_code": 0,
+          "output_sha": "29f33df58c44facb9004c3a751a11fa067efd1f3a0ba51444c6c98a986242d41"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls release.sh scripts/release.sh 2>/dev/null; find . -name \"release.sh\" -not -path \"./.git/*\" 2>/dev/null",
+          "exit_code": 0,
+          "output_sha": "e6307c7289ff4a281a7cb0ef401609b9c690df89b6c085a44507f2e4197cb348"
+        },
+        {
+          "tool": "run_command",
+          "command": "sed -n '60,120p' CHANGELOG.md; echo \"=== CITATION SEARCH ===\"; grep -n -i \"citation\\|lore-usage\\|skills\" CHANGELOG.md | head -20",
+          "exit_code": 0,
+          "output_sha": "48978505ead29c216b33052cf142bd90eacf2657c09d16826dadbfa413eb6978"
+        },
+        {
+          "tool": "run_command",
+          "command": "git show --stat HEAD; echo \"=== DIFF ===\"; git show HEAD | head -40",
+          "exit_code": 0,
+          "output_sha": "f72f28cee0080ceb18b61a66c91ef3df29097ccf3ef348b9968feb99354e625b"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n \"REFUSE\\|authorized\\|skip-ci-check\\|dry-run\\|does not exist\\|version .* -> tag\\|working tree clean\" scripts/release.sh | head -40",
+          "exit_code": 0,
+          "output_sha": "01446b32ee068c151e8a7cd266aad7f96c1ba24234146fea5e18e37116e649d4"
+        },
+        {
+          "tool": "run_command",
+          "command": "cat .gitreins/config.yaml 2>/dev/null | head -40; echo \"=== COMMIT a5fa993 ===\"; git log --oneline -5 a5fa9930d13a448bc31ff1fedf851d1615888771 2>&1; echo \"=== POSITION ===\"; git log --oneline -4",
+          "exit_code": 0,
+          "output_sha": "ece8b3cab94a80cb0b23d09508f785fbefd4e0b50821f16544a76e4cec90f349"
+        },
+        {
+          "tool": "run_command",
+          "command": "git merge-base --is-ancestor a5fa993 HEAD && echo \"ANCESTOR: yes\" || echo \"ANCESTOR: NO\"; echo \"=== diff a5fa993 vs cbea9f8 ===\"; git diff a5fa9930d13a448bc31ff1fedf851d1615888771 cbea9f8 --stat | head; echo \"=== release.sh changelog check + exit codes ===\"; sed -n '78,110p' scripts/release.sh",
+          "exit_code": 0,
+          "output_sha": "9ffc78fcdc2ecd08aa05d57908202bda535439fb4c0ae7d486ab6d813f8992db"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls .venv/bin/python 2>&1; PATH=\"$PWD/.venv/bin:$PATH\" python -m pytest -q 2>&1 | tail -5; echo \"PYTEST_EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "7dceed13dc21a929fa7c457fcfd24590728792a9273acf16139c1728d144729a"
+        },
+        {
+          "tool": "run_command",
+          "command": "git diff a5fa9930d13a448bc31ff1fedf851d1615888771 cbea9f8 --stat -- pyproject.toml lore/__init__.py CHANGELOG.md; echo \"EXIT=$? (empty diff = identical release files)\"; echo \"=== LIVE DRY-RUN REPRODUCTION ===\"; bash scripts/release.sh --dry-run --skip-ci-check; echo \"LIVE_EXIT=$?\"; echo \"=== TAG CHECK AFTER ===\"; git tag -l 'v0.3.1'; echo \"TAG_Lines_END\"",
+          "exit_code": 0,
+          "output_sha": "a314db421c73c8d40a5b7f24a3b980f390dc2b5a6d2aba535518ced21ff35559"
+        },
+        {
+          "tool": "run_command",
+          "command": "git status --porcelain | head -10; echo \"=== STASH+RUN ===\"; git stash -u >/dev/null 2>&1 && { bash scripts/release.sh --dry-run --skip-ci-check > /tmp/dr.txt 2>&1; echo \"LIVE_EXIT=$?\"; cat /tmp/dr.txt; git stash pop >/dev/null 2>&1; echo \"=== STASH RESTORED ===\"; git status --porcelain | head -3; }",
+          "exit_code": 0,
+          "output_sha": "6e59819a26dbf8c1b57cefc49d629503ab8982bd275f8682b294c4cf7b1b5ecf"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: (a) pyproject.toml:7 `version = \\\"0.3.1\\\"`; (b) lore/__init__.py:3 `__version__ = \\\"0.3.1\\\"`. (c) CHANGELOG.md has `## [0.3.1] \\u2014 Unreleased` section (lines 15\\u201367) covering dep-drift heartbeat/OnFailure (Added), PEP 639 license + dev deps (Changed), logsey export shapes LORE-020-R2/20261015/16/17/020-R2-R2 + LORE-20261019 dominance + LORE-072 + README-14 + QA-LORE-7 gitignore (Fixed), README/INSTALL accuracy + skills/lore-usage citation sync at lines 66-67 (Documentation) \\u2014 the citation-sync wording was added by HEAD commit 311d6da. (d) docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt exists, records exit_code=1 and a transcript whose lines match scripts/release.sh source strings exactly (release.sh:35/45/71/77/98/99); refusal reproduced LIVE on clean tree: `bash scripts/release.sh --dry-run --skip-ci-check` \\u2192 \\\"REFUSE: a release cut needs a board-authorized RELEASE-cut row.\\\" LIVE_EXIT=1. (e) `git tag -l 'v0.3*'` \\u2192 only v0.3.0; live dry-run created no tag (script exits at rung 5 before `git tag -a` at release.sh:~104). (f) `PATH=\\\"$PWD/.venv/bin:$PATH\\\" python -m pytest -q` \\u2192 \\\"608 passed in 6.76s\\\", PYTEST_EXIT=0.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "d280f1e238d6174fa3caa0def157927f3aac853dffb5e4f2baafda121c03d1e7"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS (derived 0 \\u2014 evidence authenticity): refusal is genuine, not fabricated. Release files (pyproject.toml, lore/__init__.py, CHANGELOG.md) are bit-identical between evidence sha a5fa993 and cbea9f8 (git diff empty, exit 0), and I re-ran `bash scripts/release.sh --dry-run --skip-ci-check` at final HEAD (311d6da) on a stashed-clean tree: refused at the authorization rung with exit 1, transcript rung-for-rung identical to the evidence file (my run showed CI 'success' vs the file's WARN 'none' \\u2014 both tolerated by --skip-ci-check, both pass that rung). Stash popped cleanly; worktree restored.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "ae54b20423c9ac626e790b904ecfe09567aa6ea80c8d53dc96e7d1e073b15c82"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6288
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "The diff is a single documentation-only text amendment to CHANGELOG.md with no code, wiring, tests, or convention-sensitive changes to evaluate; no evidenced defects found.",
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: pyproject.toml and lore/__init__.py both declare version 0.3.1; CHANGELOG.md contains a 0.3.1 section covering the shipped product changes since v0.3.0 including the skills/lore-usage citation sync; docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records the release.sh dry-run refusal and its exit code; no git tag named v0.3.1 exists. FAILIF: either version stamp still reads 0.3.0, CHANGELOG.md lacks a 0.3.1 section, a tag v0.3.1 exists, or PATH with the repo venv prepended python -m pytest -q exits nonzero: pyproject.toml:7 `version = \"0.3.1\"`; lore/__init__.py:3 `__version__ = \"0.3.1\"`. CHANGELOG.md lines 15\u201367 carry `## [0.3.1] \u2014 Unreleased` with the shipped product changes since v0.3.0 (dep-drift heartbeat+OnFailure, PEP 639 license, logsey export shapes LORE-020-R2/20261015/16/17/020-R2-R2, LORE-20261019 dominance fix, LORE-072, README-14, QA-LORE-7 gitignore) and the skills/lore-usage citation sync at CHANGELOG.md:66-67 ('synced to the shipped LORE-051 bucket-marker behavior and corrected five stale completed-issue citations'), wording added by HEAD commit 311d6da. docs/qa/evidence/run-RELEASE-LORE-011/dry-run-refusal.txt records exit_code=1 and a transcript whose lines match scripts/release.sh source exactly (release.sh:35 'ok: working tree clean', :45 WARN CI 'none', :71 'ok: version 0.3.1 -> tag v0.3.1', :77 'ok: tag v0.3.1 does not exist', :98-99 the authorization REFUSE). Refusal reproduced LIVE on a stash-cleaned tree at HEAD 311d6da: `bash scripts/release.sh --dry-run --skip-ci-check` \u2192 'REFUSE: a release cut needs a board-authorized RELEASE-cut row.' LIVE_EXIT=1. `git tag -l 'v0.3*'` \u2192 only v0.3.0; the live dry-run created no tag (script exits before the `git tag -a` mutation phase). FAILIF pytest: `PATH=\"$PWD/.venv/bin:$PATH\" python -m pytest -q` \u2192 '608 passed in 6.76s', PYTEST_EXIT=0.\n  \u2713 Derived: the recorded dry-run refusal is genuine (reproducible against the current tree), not a fabricated transcript: Release files are bit-identical between the evidence sha a5fa993 and the on-branch cbea9f8 (`git diff a5fa993 cbea9f8 -- pyproject.toml lore/__init__.py CHANGELOG.md` is empty, exit 0; a5fa993 is a rebased twin of cbea9f8 with the same message), and I re-ran `bash scripts/release.sh --dry-run --skip-ci-check` at final HEAD on a stash-cleaned tree: refused at the authorization rung, exit 1, rung-for-rung matching the evidence file (my run printed 'ok: CI success' where the file shows the WARN 'none' path \u2014 both pass that rung via --skip-ci-check). Stash popped cleanly; worktree restored to HEAD 311d6da.\nv0.3.1 stamps, changelog (including the skills/lore-usage citation sync), authorization-rung dry-run refusal evidence (live-reproduced, exit 1, no tag), and the venv-prepended pytest run all check out.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-06T19:38:43.642694",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-06T19:38:43.659760+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 973,
+        "truncated": false,
+        "source": "git show 311d6da7f594"
+      }
+    ],
+    "task_id": "RELEASE-LORE-011"
+  }
+}
