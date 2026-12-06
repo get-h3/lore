@@ -64,7 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (DOC-10-R2 residue).
 - `docs/ABSORB-TRIGGER.md` documents the Auger adapter's read method.
 - `skills/lore-usage/SKILL.md` synced to the shipped LORE-051 bucket-marker
-  behavior.
+  behavior and corrected five stale completed-issue citations (LORE-20261206).
 
 ## [0.3.0] — 2026-11-21
 
