@@ -96,6 +96,10 @@ def _make_evidence_replica(tmp_path: Path) -> Path:
     commit = _git(
         "-c",
         "commit.gpgsign=false",
+        "-c",
+        "user.name=lore-qa-test",
+        "-c",
+        "user.email=lore-qa-test@example.invalid",
         "commit",
         "-qm",
         "synthetic evidence log",
