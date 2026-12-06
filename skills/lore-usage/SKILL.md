@@ -167,8 +167,11 @@ Tier-1 guard runs pre-commit; never commit `.gitreins/` runtime artifacts.
   stderr-style output); consult unmatched → 0 fail-open 'no matching
   runbook'. Script on the exit code, not the prose.
 - `audit --format json` lists 14 entries: 13 curated classes PLUS the
-  `unclassified` bucket (see run-7 LORE-051 — no flag marks the bucket).
-  Filter `.class_id != "unclassified"` before counting classes.
+  `unclassified` bucket. Shipped LORE-051 marker: ONLY the bucket entry
+  carries `"bucket": true` (plus a `compile_note` explaining the empty
+  check list is by design); curated keys stay untouched, so scripts can
+  separate the bucket from registry classes. Filter
+  `.class_id != "unclassified"` before counting classes.
 - `absorb --window` trail contract: a `logsey export` marker line then either
   the shipped Markdown table export (`## logsey evidence block` header +
   pipe-table rows) or the legacy FENCED ``` block of per-row lines starting
@@ -210,9 +213,10 @@ miss. Before scripting, check the shape per verb (or just `--help` that verb):
 - `chaos-disconnect` in the fleet battery grades UNVERIFIED (vacuity) since
   fresh-install moved to the wheel: the wheel carries no test suite, so the
   disconnect cell has nothing to cut (LORE-058). It is NOT a lore defect.
-- The audit table still lists `unclassified` as a regular class row
-  (run-7 LORE-051, pending): filter `.class_id != "unclassified"` before
-  counting classes.
+- The audit table marks the bucket, it does not list it as a regular class
+  row (shipped LORE-051): the class_id renders as `[bucket] unclassified`
+  and the dedicated `bucket` column shows `yes` (`-` for curated classes).
+  Filter `.class_id != "unclassified"` before counting classes.
 
 ## The runbook-text-vs-sibling-tool contract (run 10, 2026-10-17)
 
