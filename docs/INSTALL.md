@@ -82,14 +82,14 @@ Real output on the current tree:
 ........................................................................ [ 55%]
 ........................................................................ [ 83%]
 ........................................................................ [100%]
-599 passed
+601 passed
 ```
 
 ```
 All checks passed!
 ```
 
-The count to expect is **599 tests** (54 test files: taxonomy, classifier,
+The count to expect is **601 tests** (54 test files: taxonomy, classifier,
 compiler, evidence, validate, and the CLI/QA-coverage suites added since). If
 your run says something else, you are on a different revision — check
 `git log` before trusting this document.
@@ -408,8 +408,9 @@ key-rotation-expiry	confidence=0.90	evidence: signature:rotation expired; keywor
 `lore absorb --window <dur>` reads a **prior evidence trail** from stdin (or
 `--trail-file PATH`) in logsey export format (see `lore/evidence.py
 parse_logsey_export` — accepted: the shipped Markdown table export (the
-default: a `## logsey evidence block` header line plus pipe-table rows) or the
-legacy fenced block of log lines), then:
+default: a `## logsey evidence block` header line plus pipe-table rows), the
+legacy fenced block of log lines, or a `logsey --format json` document whose
+shape is spelled out below), then:
 
 1. classifies every parseable block into per-class absorb **proposals**,
    printed on stdout;
@@ -419,6 +420,21 @@ legacy fenced block of log lines), then:
 4. **propose-not-write**: absorb writes nothing; stdout is its only side
    effect. Separately, `lore gate --record PATH` (opt-in) appends a JSONL
    audit record for an ALLOWED verdict; gate metrics are always exported.
+
+The accepted logsey JSON document shape: top-level `columns` (an array of
+column-name strings) and `rows` (an array of arrays, one row each, as long as
+`columns`); each row maps by its column name (case-insensitive) — `message`
+(required, non-empty), `source` or `class` (attribution), `ts` or `time`
+(timestamp); any other columns pass through verbatim. A minimal document
+that parses:
+
+```json
+{"columns": ["source", "ts", "message"],
+ "rows": [["gateway", "2026-10-18T14:30:00Z", "gateway drain 503"]]}
+```
+
+A row with no non-empty `message` is rejected: `lore absorb` exits non-zero
+with a `LogseyExportParseError` that names these accepted shapes.
 
 ### Observability
 

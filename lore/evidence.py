@@ -37,7 +37,10 @@ Accepted shapes (documented, tolerant, UNFROZEN):
   logsey's indexed vocabulary (journald: ts/unit/severity/pid; app logs:
   level/component/session-id) — no invented vocabulary.
 - A JSON document with ``columns`` and ``rows`` arrays, as emitted by
-  ``logsey --format json``; each row is mapped by its column names.
+  ``logsey --format json``; each row is mapped by its column names
+  (case-insensitive): ``message`` (required, non-empty), ``source`` or
+  ``class`` (attribution), ``ts`` or ``time`` (timestamp); any other
+  columns pass through verbatim in ``fields``.
 - Text with no export header and no fenced block is NOT claimed to be an
   export: it yields an explicit empty list ("no blocks found"), never a
   fabricated block.
@@ -76,10 +79,15 @@ LOGSEY_EXPORT_SHAPE_HINT = (
     "accepted shapes: (1) the shipped Markdown table export — a "
     "'## logsey evidence block' header line followed by pipe-table rows "
     "(e.g. | 2026-10-18T14:30:00Z | incident | gateway drain 503 |), the "
-    "default the installed producer emits; or (2) the legacy fenced code "
+    "default the installed producer emits; (2) the legacy fenced code "
     "block (``` or ```jsonl) containing lines that start with a bare "
     "ISO-8601 timestamp "
-    "(e.g. 2026-10-18T14:30:00Z kind=incident detail='gateway drain 503')"
+    "(e.g. 2026-10-18T14:30:00Z kind=incident detail='gateway drain 503'); "
+    "or (3) a JSON document with top-level 'columns' (array of column-name "
+    "strings) and 'rows' (array of arrays, one row each) — each row maps "
+    "by its column name (case-insensitive): 'message' (required, "
+    "non-empty), 'source' or 'class' (attribution), 'ts' or 'time' "
+    "(timestamp); any other columns pass through verbatim"
 )
 
 # Curated, closed evidence-kind vocabulary. The first group is what the
@@ -266,7 +274,10 @@ def parse_logsey_export(text: str) -> list[EvidenceBlock]:
             fields = dict(zip((c.lower() for c in columns), row, strict=True))
             message = fields.get("message")
             if message is None or not str(message).strip():
-                raise LogseyExportParseError("logsey JSON document row has no message")
+                raise LogseyExportParseError(
+                    "logsey JSON document row has no message; "
+                    f"{LOGSEY_EXPORT_SHAPE_HINT}"
+                )
             source = fields.get("source") or fields.get("class")
             timestamp = fields.get("ts") or fields.get("time")
             blocks.append(

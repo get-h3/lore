@@ -10,6 +10,7 @@ from lore.compiler import compile_class
 from lore.evidence import (
     KINDS,
     LOGSEY_EXPORT_CONTRACT_STATUS,
+    LOGSEY_EXPORT_SHAPE_HINT,
     EvidenceBlock,
     LogseyExportParseError,
     attach_evidence,
@@ -136,6 +137,36 @@ def test_structured_looking_line_that_fails_to_parse_is_an_explicit_failure():
 def test_export_header_without_block_is_an_explicit_failure():
     with pytest.raises(LogseyExportParseError):
         parse_logsey_export("logsey export --window 18:30-19:10\n(nothing else)")
+
+
+# ------------------------------------- JSON document teaching errors (LORE-20261017)
+def test_json_doc_row_missing_message_error_carries_teaching_hint():
+    # a document whose rows carry no 'message' column fails EXPLICITLY, and
+    # the error teaches the accepted JSON document shape (never bare).
+    document = json.dumps(
+        {
+            "columns": ["source", "ts"],
+            "rows": [["gateway", "2026-10-18T14:30:00Z"]],
+        }
+    )
+    with pytest.raises(LogseyExportParseError) as excinfo:
+        parse_logsey_export(document)
+    text = str(excinfo.value)
+    assert "logsey JSON document row has no message" in text
+    assert LOGSEY_EXPORT_SHAPE_HINT in text
+
+
+def test_json_doc_row_blank_message_error_names_accepted_field_names():
+    # a whitespace-only message is "no message" too, and the enriched text
+    # names every field the JSON document path actually reads.
+    document = json.dumps(
+        {"columns": ["source", "message"], "rows": [["gateway", "   "]]}
+    )
+    with pytest.raises(LogseyExportParseError) as excinfo:
+        parse_logsey_export(document)
+    text = str(excinfo.value)
+    for name in ("columns", "rows", "message", "source", "class", "ts", "time"):
+        assert name in text
 
 
 # ------------------------------------------------------------- degrade path

@@ -139,7 +139,7 @@ Run the tests and lint that gate every change (see
 [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor workflow):
 
 ```sh
-uv run pytest -q        # 599 passed
+uv run pytest -q        # 601 passed
 uv run ruff check .     # All checks passed!
 ```
 
@@ -393,7 +393,7 @@ does not:
 ### Shipped — runs today, verified on `main`
 
 - The failure-class taxonomy + classifier (13 curated classes + `unclassified`),
-  with **599 tests passing** and a clean `ruff check`.
+  with **601 tests passing** and a clean `ruff check`.
 - The `lore match "<symptoms>"` command — the responder's entry point.
   Flags: `match [--class CLASS_ID]` filters results to only the named registry
   class (ships today; not planned-only).
@@ -406,7 +406,20 @@ does not:
   format is not frozen — the observed header is `## logsey evidence block`.
   The parser accepts both that Markdown-table shape (the default the installed
   producer emits) and the documented PRD-level contract shapes, tolerantly,
-  until upstream freezes the format. The degradation path
+  until upstream freezes the format. The machine shape parses too: a JSON
+  document with top-level `columns` (an array of column-name strings) and
+  `rows` (an array of arrays, one row each, as long as `columns`); each row
+  maps by its column name (case-insensitive) — `message` (required,
+  non-empty), `source` or `class` (attribution), `ts` or `time` (timestamp);
+  any other columns pass through verbatim. A minimal document that parses:
+
+  ```json
+  {"columns": ["source", "ts", "message"],
+   "rows": [["gateway", "2026-10-18T14:30:00Z", "gateway drain 503"]]}
+  ```
+
+  A row with no non-empty `message` is rejected — the
+  `LogseyExportParseError` names these accepted shapes. The degradation path
   (`degrade_to_command_output`) remains for capturing raw command output
   against pre-0.2.1 logsey installs. Attaching evidence never sets
   `last_validated`.
