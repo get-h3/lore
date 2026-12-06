@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] — Unreleased
+
+### Added
+
+- **LORE-20261012** — the dep-drift timer now makes missed runs honest:
+  `scripts/dep-drift.sh` writes a heartbeat timestamp, a dedicated
+  `lore-dep-drift-failure.service` + `dep-drift-failure-notice.sh` unit pair
+  fires `OnFailure`, and the systemd README documents the run-18 verification
+  checks — an armed weekly schedule that silently misses its first run is now
+  visible instead of quiet.
+
+### Changed
+
+- `pyproject.toml` declares the license as a PEP 639 SPDX expression
+  (`license = "MIT"`) instead of the deprecated license table, silencing the
+  setuptools deprecation warning.
+- Dev dependency refresh: six dev deps bumped minor/patch per check-deps
+  2026-12-01. No runtime dependency changed.
+
+### Fixed
+
+- **Logsey export ingestion** — `lore absorb` now parses the export shapes
+  logsey actually ships, not just its own idealized form:
+  - LORE-020-R2: the shipped logsey **Markdown** export shape
+    (`tests/fixtures/logsey-export-021-md.md`).
+  - LORE-20261015 / DOC-13: the markdown-**table** export (not only the
+    fenced-block form), with the export-status wording corrected.
+  - LORE-20261016: **JSON document** exports parse into evidence blocks.
+  - LORE-20261017: JSON document handling hardened and the "row has no
+    message" error enriched with the row's identifying context.
+  - LORE-020-R2-R2: a markdown-table header is dropped structurally via the
+    alignment row instead of by position, so header-like first data rows are
+    no longer misclassified.
+- **LORE-20261019** — class-name matching dominance fix in `lore/classes.py`:
+  a query name that round-trips to a different curated class no longer steals
+  the match (the worktree-reap signature case); exact round-trip matches
+  dominate.
+- **LORE-072** — `lore audit` reports the `unclassified` bucket as
+  compiled-by-design instead of as a compile gap in the audit matrix.
+- **README-14** — `lore audit` summary counts rows, not classes.
+- **QA-LORE-7 / LORE-HYGIENE-20261122** — the `*.log` scratch ignore rule no
+  longer shadows tracked QA evidence logs (`.gitignore` unshadow rule plus a
+  belt-and-braces legacy-path rule, each with a regression test); the
+  QA-LORE-7 regression test dropped its global evidence-log count pin that
+  broke on unrelated evidence commits.
+
+### Documentation
+
+- `README.md` / `docs/INSTALL.md` accuracy pass: the `validate` default output
+  is JSON (not a table), the freshness qualifier is version-stable phrasing,
+  the `lore compile` sample now renders Check 1 exactly as the binary prints
+  it, the `--help` paste is refreshed (DOC-5-R2-R2), and INSTALL's test-file
+  count tracks the suite (51 → 52).
+- `README.md` / `docs/RELEASE.md` release claims refreshed for the v0.3.0 cut
+  (DOC-10-R2 residue).
+- `docs/ABSORB-TRIGGER.md` documents the Auger adapter's read method.
+- `skills/lore-usage/SKILL.md` synced to the shipped LORE-051 bucket-marker
+  behavior.
+
 ## [0.3.0] — 2026-11-21
 
 ### Added
