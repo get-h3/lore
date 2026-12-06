@@ -1,0 +1,471 @@
+{
+  "task_id": "LORE-20261020",
+  "task_title": "skills/lore-usage/SKILL.md must not cite LORE-051 as open",
+  "task_criteria": [
+    "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open."
+  ],
+  "passed": false,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "c70b73e3c80598410ef953d2b20aba9a3e1e7bd5",
+  "pass_class": "degraded",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "3ad72429952d945238a968a9fe1b1722edc880c2a622bdabe604b3128882ab6a",
+  "working_tree_dirty_path_count": 1,
+  "items": [
+    {
+      "criterion": "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending.",
+      "status": "FAIL",
+      "detail": "Sub-parts a and b PASS: all three LORE-051 citations (skills/lore-usage/SKILL.md:170, :217, :298) say 'Shipped/shipped LORE-051'; grep -iE 'pending|still open|no flag|absent' finds no line tying those words to LORE-051; every audit-output section states the shipped marker (:167-173 bucket:true + compile_note in JSON, :216-219 '[bucket] unclassified' + bucket column yes/-, :265-267 '\"bucket\": true', :294-298 compiled-by-design LORE-072), and live `uv run lore audit --format json` shows exactly one bucket row (unclassified, bucket=true, compile_note present, zero curated rows carrying a bucket key) with the table rendering '[bucket] unclassified ... yes', matching lore/__main__.py:646/742/747. Sub-part c FAIL: the join over all 41 board ids quoted in the skill (regex sweep over the whole 499-line file) shows every cited id status=complete, but five completed rows are still cited as open defects: (1) :53-55 'EXIT-CODE CAVEAT ... an UNKNOWN class ... still exits **0** ... do not trust absorb's rc alone' cites LORE-20261011 (tasks.jsonl status=complete, fix 'Unknown absorb classes now return exit 2'), while live probe `uv run lore absorb --class no-such-class-xyz --lesson test` prints the error JSON and rc=2 \u2014 the skill documents the pre-fix behavior as current; (2) :121-124 'INSTALL.md does not yet say how to GET uv ... (LORE-044)' while LORE-044 is complete (6dfe3b0, 2026-10-01) and docs/INSTALL.md:15 ships the '### Installing uv' section; (3) :372 'filed for a doc fix as LORE-070' and :383 'remains intentionally tracked by LORE-070' while LORE-070 is complete (fad9faf, 2026-10-28) and docs/PRD.md:24 already carries the corrected example with the 0.90 note; (4) :224-230 presents LORE-060's defect in present tense ('orders 1 and 7 do not run on the real logsey CLI ... exits 2') while LORE-060 is complete (c439947 rewrote orders 1/7 to the SQL-string form, now at lore/compiler.py:81 and :176) and live `lore audit --format table` shows gateway-drain-window 7 checks / 7 real-cmds / status proposal; (5) :234 cites LORE-061 (complete) claiming gateway-drain-window 'reads stale for a healthy reason' while live audit and `lore compile --format md` show status 'proposal' and no stale text at all."
+    },
+    {
+      "criterion": "The corrected SKILL.md text is what HEAD serves (fix merged into HEAD, tree clean) and the repo suite stays green on the corrected file",
+      "status": "PASS",
+      "detail": "`git merge-base --is-ancestor e4d5dc2 HEAD` \u2192 'e4d5dc2 IS ancestor of HEAD'; working tree clean per last-commit context; the file at HEAD shows the rewritten passages (:170-171, :216-219); fresh `uv run pytest -q` \u2192 '608 passed in 6.49s', exit_code=0, matching scripts/test-count.txt (608) and .gitreins/config.yaml test_command `uv run pytest -x --tb=short`.",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "Full coverage of the change surface: the only changed file (skills/lore-usage/SKILL.md, commit e4d5dc2, 14 lines) was read in full at HEAD; every board id quoted in it (41, via two independent regex sweeps) was joined against the last tasks.jsonl row per id; every marker claim about audit output was checked against live `lore audit --format json|table`, lore/__main__.py:646/738-780, and lore/compiler.py:81/176; the suite was run fresh (608 passed, exit 0)",
+    "areas": []
+  },
+  "merge_recommendation": "changes_required",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n7:14AM INF scanned ~6746643 bytes (6.75 MB) in 3.43s\n7:14AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 417 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 608 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 37%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1120 chars omitted \u2014 14 line(s)] \u2026\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 608 passed in 7.17s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": false,
+      "any_failed": true,
+      "summary": "INCOMPLETE\n  \u2717 PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending.: Sub-parts a and b PASS: all three LORE-051 citations (skills/lore-usage/SKILL.md:170, :217, :298) say 'Shipped/shipped LORE-051'; grep -iE 'pending|still open|no flag|absent' finds no line tying those words to LORE-051; every audit-output section states the shipped marker (:167-173 bucket:true + compile_note in JSON, :216-219 '[bucket] unclassified' + bucket column yes/-, :265-267 '\"bucket\": true', :294-298 compiled-by-design LORE-072), and live `uv run lore audit --format json` shows exactly one bucket row (unclassified, bucket=true, compile_note present, zero curated rows carrying a bucket key) with the table rendering '[bucket] unclassified ... yes', matching lore/__main__.py:646/742/747. Sub-part c FAIL: the join over all 41 board ids quoted in the skill (regex sweep over the whole 499-line file) shows every cited id status=complete, but five completed rows are still cited as open defects: (1) :53-55 'EXIT-CODE CAVEAT ... an UNKNOWN class ... still exits **0** ... do not trust absorb's rc alone' cites LORE-20261011 (tasks.jsonl status=complete, fix 'Unknown absorb classes now return exit 2'), while live probe `uv run lore absorb --class no-such-class-xyz --lesson test` prints the error JSON and rc=2 \u2014 the skill documents the pre-fix behavior as current; (2) :121-124 'INSTALL.md does not yet say how to GET uv ... (LORE-044)' while LORE-044 is complete (6dfe3b0, 2026-10-01) and docs/INSTALL.md:15 ships the '### Installing uv' section; (3) :372 'filed for a doc fix as LORE-070' and :383 'remains intentionally tracked by LORE-070' while LORE-070 is complete (fad9faf, 2026-10-28) and docs/PRD.md:24 already carries the corrected example with the 0.90 note; (4) :224-230 presents LORE-060's defect in present tense ('orders 1 and 7 do not run on the real logsey CLI ... exits 2') while LORE-060 is complete (c439947 rewrote orders 1/7 to the SQL-string form, now at lore/compiler.py:81 and :176) and live `lore audit --format table` shows gateway-drain-window 7 checks / 7 real-cmds / status proposal; (5) :234 cites LORE-061 (complete) claiming gateway-drain-window 'reads stale for a healthy reason' while live audit and `lore compile --format md` show status 'proposal' and no stale text at all.\n  \u2713 The corrected SKILL.md text is what HEAD serves (fix merged into HEAD, tree clean) and the repo suite stays green on the corrected file: `git merge-base --is-ancestor e4d5dc2 HEAD` \u2192 'e4d5dc2 IS ancestor of HEAD'; working tree clean per last-commit context; the file at HEAD shows the rewritten passages (:170-171, :216-219); fresh `uv run pytest -q` \u2192 '608 passed in 6.49s', exit_code=0, matching scripts/test-count.txt (608) and .gitreins/config.yaml test_command `uv run pytest -x --tb=short`.\n  \u2717 Coverage FAILED \u2014 ungraded: PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open.\nThe LORE-051 open-defect citations were correctly rewritten to the shipped bucket marker and verified against live audit output, but the criterion's whole-file board join fails: five completed rows (LORE-20261011, LORE-044, LORE-070, LORE-060, LORE-061) are still cited in SKILL.md as open defects \u2014 most severely the exit-code inversion at :53-55 where the skill documents absorb's pre-fix rc=0 that HEAD no longer produces (live rc=2).",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": false,
+          "output": "INCOMPLETE\n\n\u2026 [2600 chars omitted \u2014 1 line(s)] \u2026\n  \u2713 The corrected SKILL.md text is what HEAD serves (fix merged into HEAD, tree clean) and the repo suite stays green on the corrected file: `git merge-base --is-ancestor e4d5dc2 HEAD` \u2192 'e4d5dc2 IS ancestor of HEAD'; working tree clean per last-commit context; the file at HEAD shows the rewritten passages (:170-171, :216-219); fresh `uv run pytest -q` \u2192 '608 passed in 6.49s', exit_code=0, matching scripts/test-count.txt (608) and .gitreins/config.yaml test_command `uv run pytest -x --tb=short`.\n  \u2717 Coverage FAILED \u2014 ungraded: PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open.\nThe LORE-051 open-defect citations were correctly rewritten to the shipped bucket marker and verified against live audit output, but the criterion's whole-file board join fails: five completed rows (LORE-20261011, LORE-044, LORE-070, LORE-060, LORE-061) are still cited in SKILL.md as open defects \u2014 most severely the exit-code inversion at :53-55 where the skill documents absorb's pre-fix rc=0 that HEAD no longer produces (live rc=2).",
+          "error": "",
+          "data": {
+            "verdict": "INCOMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending.",
+                "status": "FAIL",
+                "detail": "Sub-parts a and b PASS: all three LORE-051 citations (skills/lore-usage/SKILL.md:170, :217, :298) say 'Shipped/shipped LORE-051'; grep -iE 'pending|still open|no flag|absent' finds no line tying those words to LORE-051; every audit-output section states the shipped marker (:167-173 bucket:true + compile_note in JSON, :216-219 '[bucket] unclassified' + bucket column yes/-, :265-267 '\"bucket\": true', :294-298 compiled-by-design LORE-072), and live `uv run lore audit --format json` shows exactly one bucket row (unclassified, bucket=true, compile_note present, zero curated rows carrying a bucket key) with the table rendering '[bucket] unclassified ... yes', matching lore/__main__.py:646/742/747. Sub-part c FAIL: the join over all 41 board ids quoted in the skill (regex sweep over the whole 499-line file) shows every cited id status=complete, but five completed rows are still cited as open defects: (1) :53-55 'EXIT-CODE CAVEAT ... an UNKNOWN class ... still exits **0** ... do not trust absorb's rc alone' cites LORE-20261011 (tasks.jsonl status=complete, fix 'Unknown absorb classes now return exit 2'), while live probe `uv run lore absorb --class no-such-class-xyz --lesson test` prints the error JSON and rc=2 \u2014 the skill documents the pre-fix behavior as current; (2) :121-124 'INSTALL.md does not yet say how to GET uv ... (LORE-044)' while LORE-044 is complete (6dfe3b0, 2026-10-01) and docs/INSTALL.md:15 ships the '### Installing uv' section; (3) :372 'filed for a doc fix as LORE-070' and :383 'remains intentionally tracked by LORE-070' while LORE-070 is complete (fad9faf, 2026-10-28) and docs/PRD.md:24 already carries the corrected example with the 0.90 note; (4) :224-230 presents LORE-060's defect in present tense ('orders 1 and 7 do not run on the real logsey CLI ... exits 2') while LORE-060 is complete (c439947 rewrote orders 1/7 to the SQL-string form, now at lore/compiler.py:81 and :176) and live `lore audit --format table` shows gateway-drain-window 7 checks / 7 real-cmds / status proposal; (5) :234 cites LORE-061 (complete) claiming gateway-drain-window 'reads stale for a healthy reason' while live audit and `lore compile --format md` show status 'proposal' and no stale text at all."
+              },
+              {
+                "criterion": "The corrected SKILL.md text is what HEAD serves (fix merged into HEAD, tree clean) and the repo suite stays green on the corrected file",
+                "status": "PASS",
+                "detail": "`git merge-base --is-ancestor e4d5dc2 HEAD` \u2192 'e4d5dc2 IS ancestor of HEAD'; working tree clean per last-commit context; the file at HEAD shows the rewritten passages (:170-171, :216-219); fresh `uv run pytest -q` \u2192 '608 passed in 6.49s', exit_code=0, matching scripts/test-count.txt (608) and .gitreins/config.yaml test_command `uv run pytest -x --tb=short`.",
+                "derived": true
+              }
+            ],
+            "summary": "The LORE-051 open-defect citations were correctly rewritten to the shipped bucket marker and verified against live audit output, but the criterion's whole-file board join fails: five completed rows (LORE-20261011, LORE-044, LORE-070, LORE-060, LORE-061) are still cited in SKILL.md as open defects \u2014 most severely the exit-code inversion at :53-55 where the skill documents absorb's pre-fix rc=0 that HEAD no longer produces (live rc=2).",
+            "ungraded_criteria": [
+              "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open."
+            ],
+            "coverage_arms": [
+              {
+                "criterion": "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open.",
+                "status": "ungraded",
+                "cause": "not_graded"
+              }
+            ],
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6515
+            },
+            "not_reviewed": {
+              "reason": "Full coverage of the change surface: the only changed file (skills/lore-usage/SKILL.md, commit e4d5dc2, 14 lines) was read in full at HEAD; every board id quoted in it (41, via two independent regex sweeps) was joined against the last tasks.jsonl row per id; every marker claim about audit output was checked against live `lore audit --format json|table`, lore/__main__.py:646/738-780, and lore/compiler.py:81/176; the suite was run fresh (608 passed, exit 0)",
+              "areas": []
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "ungraded_criteria": [
+        "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open."
+      ],
+      "coverage_arms": [
+        {
+          "criterion": "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open.",
+          "status": "ungraded",
+          "cause": "not_graded"
+        }
+      ],
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6515
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"LORE-20261020\"}",
+          "exit_code": 0,
+          "output_sha": "bc259972432aa28bf7e10751e37468bdce8fc1cd9f85d51ca67a859956fb6299"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"skills/lore-usage/SKILL.md\"}",
+          "exit_code": 0,
+          "output_sha": "498ffc94f222a1e806f80cd1db15f6cf001ab1b786ac168ef869fdb40ab776ea"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 100, \"offset\": 400, \"path\": \"skills/lore-usage/SKILL.md\"}",
+          "exit_code": 0,
+          "output_sha": "0d6501fbdebd1e2dcb32482fe10a493459520accf4bf1affd7f3a4fa76203ca8"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"*.md\", \"regex\": \"LORE-051\"}",
+          "exit_code": 0,
+          "output_sha": "021f0d0ae902cc812256d164d70ddec8e2bb9605155d7c5b4b4e983915305cda"
+        },
+        {
+          "tool": "run_command",
+          "command": "head -c 1500 .coding-hermes/board/tasks.jsonl && echo \"---COUNT---\" && wc -l .coding-hermes/board/tasks.jsonl",
+          "exit_code": 0,
+          "output_sha": "b205674d81ae7c640db76dcaf820512d4b04ac1e3daeaec438c469d626dc6825"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 30, \"offset\": 1100, \"path\": \"docs/dogfood/diagnostics.md\"}",
+          "exit_code": 0,
+          "output_sha": "49bd620ad59016861ab2a624dae5ba1ccb38a66c7d2dfff255de95a01baf0526"
+        },
+        {
+          "tool": "run_command",
+          "command": "python3 - <<'EOF'\nimport json, re\nids = set(re.findall(r'\\b(?:LORE|PERF|REVIEW|LOGSEY|QA)-[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\b', open('skills/lore-usage/SKILL.md').read()))\nlatest = {}\nfor line in open('.coding-hermes/board/tasks.jsonl'):\n    line=line.strip()\n    if not line: continue\n    r=json.loads(line)\n    latest[r['id']] = r['status']\nprint(\"ids in skill:\", len(ids))\nfor i in sorted(ids):\n    st = latest.get(i, 'NOT-IN-BOARD')\n    print(f\"{i:24s} {st}\")\nEOF",
+          "exit_code": 0,
+          "output_sha": "6440141bffef4b856fb6fa42265f7d9cea37ec1ca3d62909d842148395c39399"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n -iE \"pending|still open|unfixed|not yet|remains open|no flag|absent\" skills/lore-usage/SKILL.md; echo \"===BUCKET LINES===\"; grep -n \"bucket\" skills/lore-usage/SKILL.md; echo \"===CODE===\"; grep -n \"bucket\" lore/__main__.py | head -20",
+          "exit_code": 0,
+          "output_sha": "8275fe5897af44f84d983b7dc549d8df98f596795323c15f48f2421f623213a0"
+        },
+        {
+          "tool": "run_command",
+          "command": "python3 - <<'EOF'\nimport json\nwant = {'LORE-044','LORE-057','LORE-058','LORE-060','LORE-061','LORE-070'}\nfor line in open('.coding-hermes/board/tasks.jsonl'):\n    r=json.loads(line)\n    if r['id'] in want:\n        print(\"=\"*20, r['id'], \"| status:\", r['status'])\n        print(\"TITLE:\", r['title'][:300])\n        d = (r.get('detail') or '')[:600]\n        print(\"DETAIL:\", d)\n        print()\nEOF",
+          "exit_code": 1,
+          "output_sha": "a12550721833cf20c72371d1fdcee9dbe0d75835531b5a04e750f3b8b01ca20f"
+        },
+        {
+          "tool": "run_command",
+          "command": "python3 - <<'EOF'\nimport json\nwant = {'LORE-044','LORE-057','LORE-058','LORE-060','LORE-061','LORE-070'}\nfor line in open('.coding-hermes/board/tasks.jsonl'):\n    r=json.loads(line)\n    if r['id'] in want:\n        t = r.get('title') or r.get('summary') or str(r)[:200]\n        print(\"=\"*20, r['id'], \"| status:\", r['status'], \"| keys:\", sorted(r.keys()))\n        print(\"TITLE:\", str(t)[:300])\n        d = (r.get('detail') or '')\n        print(\"DETAIL:\", d[:700])\n        print()\nEOF",
+          "exit_code": 1,
+          "output_sha": "972a28b88d0419364040790e39e9271485ece6768b29522bd03a3f7d70a8416d"
+        },
+        {
+          "tool": "run_command",
+          "command": "python3 - <<'EOF'\nimport json\nwant = {'LORE-044','LORE-057','LORE-058','LORE-060','LORE-061','LORE-070','LORE-051'}\nfor line in open('.coding-hermes/board/tasks.jsonl'):\n    r=json.loads(line)\n    if r['id'] in want:\n        print(\"=\"*20, r['id'], \"| status:\", r['status'])\n        for k in ('title','worker_summary'):\n            v = r.get(k)\n            if isinstance(v, str):\n                print(k.upper()+\":\", v[:500])\n        d = r.get('detail')\n        if isinstance(d, str) and d:\n            print(\"DETAIL:\", d[:500])\n        print()\nEOF",
+          "exit_code": 0,
+          "output_sha": "ec1c34eee8fffbaa00e671ba986e07aee62028da61db912b23bdfb90bd60c093"
+        },
+        {
+          "tool": "run_command",
+          "command": "echo \"=== INSTALL.md uv section ===\"; grep -n -i -A3 \"installing uv\\|Installing uv\\|install uv\\|GET uv\" docs/INSTALL.md | head -30; echo; echo \"=== PRD spawn 503 ===\"; grep -n \"spawn 503\\|drain 503\\|consult --failure\" docs/PRD.md | head; echo; echo \"=== test-count ===\"; cat scripts/test-count.txt",
+          "exit_code": 0,
+          "output_sha": "3f155892b7ec7076451d8aac891dd9d447891b20e7c6053330f62d6a21b3e3fa"
+        },
+        {
+          "tool": "run_command",
+          "command": "sed -n 119-125p skills/lore-usage/SKILL.md 2>/dev/null || sed -n '119,125p' skills/lore-usage/SKILL.md; echo \"=== 165-180 ===\"; sed -n '165,180p' skills/lore-usage/SKILL.md; echo \"=== 213-220 ===\"; sed -n '213,220p' skills/lore-usage/SKILL.md; echo \"=== 292-300 ===\"; sed -n '292,300p' skills/lore-usage/SKILL.md",
+          "exit_code": 0,
+          "output_sha": "fd83ccbcf7563d30b82576f3a2022051c3f3c969b444025deb59e2bef4f37345"
+        },
+        {
+          "tool": "run_command",
+          "command": "uv run lore audit --format json > /tmp/audit.json 2>/dev/null; python3 -c \"\nimport json\nd=json.load(open('/tmp/audit.json'))\nrows=d['classes'] if isinstance(d,dict) and 'classes' in d else d\nprint('rows:',len(rows))\nb=[r for r in rows if r.get('bucket')]\nprint('bucket rows:',[(r['class_id'],r.get('bucket'),('compile_note' in r)) for r in b])\nprint('curated with bucket key:',[r['class_id'] for r in rows if 'bucket' in r and not r.get('bucket')])\n\"; echo \"=== MD TABLE ===\"; uv run lore audit --format table 2>/dev/null | grep -i \"bucket\"; echo \"=== ALL ID TOKENS ===\"; grep -oiE '\\b[A-Z][A-Z0-9]{1,10}-[A-Z0-9][A-Z0-9-]*\\b' skills/lore-usage/SKILL.md | sort -u",
+          "exit_code": 0,
+          "output_sha": "33dccde03f0473560445734d37ae7f4d05f6a641d3cdebfb87170a35ea880910"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n \"logsey\" lore/compiler.py | head; echo \"=== order 1/7 checks ===\"; python3 -c \"\nimport sys; sys.path.insert(0,'.')\nfrom lore.compiler import _CHECKS\nfor c in _CHECKS:\n    if c.get('class_id','')== 'gateway-drain-window' or 'gateway' in str(c.get('class_id','')):\n        pass\n\" 2>/dev/null; grep -n -A4 \"pattern X\\|--pattern\\|query --pattern\" lore/compiler.py | head -20",
+          "exit_code": 0,
+          "output_sha": "8c13b4fa2b8282f5fb113fad7b0efa0aa9a7b1ce8ab9d1fa48ee8728cfffadde"
+        },
+        {
+          "tool": "run_command",
+          "command": "python3 - <<'EOF'\nimport json\nwant={'LORE-060','LORE-061'}\nfor line in open('.coding-hermes/board/tasks.jsonl'):\n    r=json.loads(line)\n    if r['id'] in want:\n        print(\"=\"*20,r['id'],r['status'])\n        ws=r.get('worker_summary') or ''\n        print(\"WORKER_SUMMARY:\", ws[:900])\n        dt=r.get('detail') or ''\n        print(\"DETAIL tail:\", dt[-500:] if dt else '')\n        print()\nEOF",
+          "exit_code": 0,
+          "output_sha": "7003dfc5de73dffa81aca2d647da286ef16f5dd0d2777f6d229db2f5e7fe1b5a"
+        },
+        {
+          "tool": "run_command",
+          "command": "uv run lore audit --format table 2>/dev/null; echo \"=== dates ===\"; python3 - <<'EOF'\nimport json\nwant={'LORE-060','LORE-061','LORE-051'}\nfor line in open('.coding-hermes/board/tasks.jsonl'):\n    r=json.loads(line)\n    if r['id'] in want:\n        print(r['id'], r['status'], r.get('updated_at'), r.get('merge_commit') or r.get('commit_hash'))\nEOF",
+          "exit_code": 0,
+          "output_sha": "553fdf9968a6c9a93a7ebc78d69275f41d38bea5f8e7e132d17c038be123f44f"
+        },
+        {
+          "tool": "run_command",
+          "command": "git log --oneline -8 -- skills/lore-usage/SKILL.md; echo \"=== tests mentioning this task ===\"; grep -rn \"20261020\" tests/ docs/qa/evidence/run22/ 2>/dev/null | head -20; echo \"=== wave file ===\"; cat .coding-hermes/waves/lore-foreman-2026-12-06-10-06-03.json",
+          "exit_code": 0,
+          "output_sha": "2a3d7918f0c0475785871411103a8f62eb96168612f4252852a11abfb257e35c"
+        },
+        {
+          "tool": "run_command",
+          "command": "python3 - <<'EOF'\nimport json\nfor line in open('.coding-hermes/board/tasks.jsonl'):\n    r=json.loads(line)\n    if r['id'].startswith('LORE-202610'):\n        print(\"=\"*20, r['id'], r['status'])\n        ws=r.get('worker_summary') or ''\n        print(\"WS:\", ws[:800])\n        ev=r.get('evidence') or r.get('worker_evidence') or ''\n        print()\nEOF",
+          "exit_code": 0,
+          "output_sha": "b5bd965957ace81c7ea0a5fe69088b3e5c74d6afbbccf77f9c19cf712d41d769"
+        },
+        {
+          "tool": "run_command",
+          "command": "git show e4d5dc2 --stat; echo \"=== DIFF ===\"; git show e4d5dc2 -- skills/lore-usage/SKILL.md | head -80",
+          "exit_code": 0,
+          "output_sha": "301cbe37aad4d7feb4e4b7337d58b4bd811b30caf2ab19b4c6dec63cfead4300"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore; echo \"--- absorb unknown class ---\"; uv run lore absorb --class no-such-class-xyz --lesson \"test lesson\" >/tmp/a.out 2>/tmp/a.err; echo \"rc=$?\"; cat /tmp/a.out; echo \"--- match --class unknown ---\"; uv run lore match \"drain 503\" --class no-such-class-xyz >/dev/null 2>&1; echo \"rc=$?\"; echo \"--- show unknown ---\"; uv run lore show no-such-class-xyz >/dev/null 2>&1; echo \"rc=$?\"; echo \"--- compile --class unknown ---\"; uv run lore compile --class no-such-class-xyz >/dev/null 2>&1; echo \"rc=$?\"; echo \"--- commit dates ---\"; git show -s --format=\"%h %ad %s\" fad9faf 6dfe3b0 c439947 2>/dev/null | cat",
+          "exit_code": 0,
+          "output_sha": "c09d9205e36b1b9d4f60f04575e887dd4a8e2df259dfd8f4348e978c91d0cdfd"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n \"LORE-20261011\\|LORE-044\\|LORE-070\\|LORE-060\\|LORE-061\\|still exits\\|does not yet\\|remains intentionally\\|filed for a doc fix\\|live truths\" skills/lore-usage/SKILL.md",
+          "exit_code": 0,
+          "output_sha": "8f7a2ee2ec50d117e1ee1041ea95da13a953250e741a5da48d75678ba7a758ca"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Prong a (LORE-051 framing) PASS: lines 170, 217, 298 all say \\\"Shipped/shipped LORE-051\\\"; grep for pending/no flag/absent near LORE-051 finds nothing. Prong b (marker stated in every audit section) PASS: :167-173 bucket:true in JSON, :216-219 [bucket] prefix + bucket column, :265-267 \\\"bucket\\\": true, :294-298 compiled-by-design LORE-072; live `lore audit --format json` shows exactly one bucket row (unclassified, bucket=true, compile_note present, no curated row carries a bucket key) and the table renders \\\"[bucket] unclassified ... yes\\\"; code lore/__main__.py:646/742/747 matches. Prong c (join) FAIL: all 41 board ids in the skill are status=complete, but several completed rows are cited as open defects: (1) LORE-20261011 :53-55 \\\"still exits 0\\\" while live probe rc=2 (row complete, fix merged 102b1fa); (2) LORE-044 :121-124 \\\"INSTALL.md does not yet say how to GET uv\\\" while docs/INSTALL.md:15 has \\\"### Installing uv\\\" (row complete 6dfe3b0, Oct 1); (3) LORE-070 :372 \\\"filed for a doc fix\\\" and :383 \\\"remains intentionally tracked\\\" while docs/PRD.md:24 already carries the fixed example (row complete fad9faf, Oct 28); (4) LORE-060 :224-230 present-tense \\\"do not run on the real logsey CLI\\\" while compiler.py:81,176 use the SQL-string form and live audit shows 7/7 real commands status=proposal (row complete c439947); (5) LORE-061 :234 \\\"reads stale for a healthy reason\\\" while live table shows status=proposal, not stale (row complete). VERDICT: FAIL.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "671f7d5cb1fb7f0218fffb1effaf5d1f9a453f3b9bd1ae83c3622006411d1be6"
+        },
+        {
+          "tool": "run_command",
+          "command": "git merge-base --is-ancestor e4d5dc2 HEAD && echo \"e4d5dc2 IS ancestor of HEAD\"; echo \"=== hygiene test ===\"; head -40 tests/test_lore_hygiene_evidence_residue.py; echo \"=== audit_help_docs test ===\"; head -30 tests/test_audit_help_docs.py",
+          "exit_code": 0,
+          "output_sha": "2bbe09d02223d07f5af797c3153d908ef58388597b8e59d368a62cf4ca142377"
+        },
+        {
+          "tool": "run_command",
+          "command": "cat .gitreins/config.yaml 2>/dev/null | head -20; echo \"=== FRESH PYTEST ===\"; uv run pytest -q 2>&1 | tail -3; echo \"exit_code=$?\"",
+          "exit_code": 0,
+          "output_sha": "0450b4e99052aeca0a48ba8ac0e4b723819c8af570bdcd946cc9f6f9cc7083a8"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"The corrected SKILL.md text must be what HEAD actually serves (fix merged into HEAD, working tree clean) \\u2014 verified: git merge-base --is-ancestor e4d5dc2 HEAD \\u2192 \\\"IS ancestor of HEAD\\\"; the file read at HEAD shows the rewritten passages (:170-171 \\\"Shipped LORE-051 marker\\\", :216-217 \\\"marks the bucket ... shipped LORE-051\\\"); fresh `uv run pytest -q` \\u2192 \\\"608 passed\\\", exit 0, matching scripts/test-count.txt=608.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "310f1d8993810cf06376f50cc85f48c06da7ec9a1857e137ed157c6bc5da9038"
+        },
+        {
+          "tool": "run_command",
+          "command": "uv run lore compile --class gateway-drain-window --format md 2>/dev/null | grep -in \"stale\\|env.absent\" | head -5; echo \"---json status---\"; uv run lore compile --class gateway-drain-window --format json 2>/dev/null | python3 -c \"import json,sys; d=json.load(sys.stdin); r=d[0] if isinstance(d,list) else d; print({k:r.get(k) for k in ('status','stale_reason','env_absent_orders') if k in r})\"",
+          "exit_code": 0,
+          "output_sha": "513741c114db7e61bd782d98b7b178831c1d3104aed7cd280c099b0f99f2856f"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged line content could not be resolved to verify skills/lore-usage/SKILL.md; reported unhandled (fail-closed)\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged line content could not be resolved to verify skills/lore-usage/SKILL.md; reported unhandled (fail-closed)\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)",
+          "error": "",
+          "data": {
+            "dispositions": [
+              {
+                "finding_id": "tier2:item_0",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged line content could not be resolved to verify skills/lore-usage/SKILL.md; reported unhandled (fail-closed)",
+                "path": "skills/lore-usage/SKILL.md",
+                "line": null
+              }
+            ],
+            "counts": {
+              "not_fixed": 1
+            },
+            "verdict_cap": "needs_review",
+            "capped_findings": [
+              "tier2:item_0"
+            ]
+          }
+        }
+      ],
+      "dispositions": [
+        {
+          "finding_id": "tier2:item_0",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged line content could not be resolved to verify skills/lore-usage/SKILL.md; reported unhandled (fail-closed)",
+          "path": "skills/lore-usage/SKILL.md",
+          "line": null
+        }
+      ],
+      "verdict_cap": "needs_review"
+    }
+  },
+  "ungraded_criteria": [
+    "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open."
+  ],
+  "coverage_arms": [
+    {
+      "criterion": "PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open.",
+      "status": "ungraded",
+      "cause": "not_graded"
+    }
+  ],
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6515
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "The visible diff touches only board bookkeeping (.coding-hermes/board/tasks.jsonl rows LORE-20261017/20261018/20261019), contains no product code, wiring, or test changes, and nothing defect-bearing is evidenced; the hunk header (-171,9 +171,9) implies replacement rows exist on the + side but they are truncated from the provided diff, so no verdict can be made about them.",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": "{\"findings\":[],\"summary\":\"The visible diff touches only board bookkeeping (.coding-hermes/board/tasks.jsonl rows LORE-20261017/20261018/20261019), contains no product code, wiring, or test changes, and nothing defect-bearing is evidenced; the hunk header (-171,9 +171,9) implies replacement rows exist on the + side but they are truncated from the provided diff, so no verdict can be made about them.\"}",
+      "reduced_input": true,
+      "input": "reduced"
+    },
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: FAIL\n  INCOMPLETE\n  \u2717 PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending.: Sub-parts a and b PASS: all three LORE-051 citations (skills/lore-usage/SKILL.md:170, :217, :298) say 'Shipped/shipped LORE-051'; grep -iE 'pending|still open|no flag|absent' finds no line tying those words to LORE-051; every audit-output section states the shipped marker (:167-173 bucket:true + compile_note in JSON, :216-219 '[bucket] unclassified' + bucket column yes/-, :265-267 '\"bucket\": true', :294-298 compiled-by-design LORE-072), and live `uv run lore audit --format json` shows exactly one bucket row (unclassified, bucket=true, compile_note present, zero curated rows carrying a bucket key) with the table rendering '[bucket] unclassified ... yes', matching lore/__main__.py:646/742/747. Sub-part c FAIL: the join over all 41 board ids quoted in the skill (regex sweep over the whole 499-line file) shows every cited id status=complete, but five completed rows are still cited as open defects: (1) :53-55 'EXIT-CODE CAVEAT ... an UNKNOWN class ... still exits **0** ... do not trust absorb's rc alone' cites LORE-20261011 (tasks.jsonl status=complete, fix 'Unknown absorb classes now return exit 2'), while live probe `uv run lore absorb --class no-such-class-xyz --lesson test` prints the error JSON and rc=2 \u2014 the skill documents the pre-fix behavior as current; (2) :121-124 'INSTALL.md does not yet say how to GET uv ... (LORE-044)' while LORE-044 is complete (6dfe3b0, 2026-10-01) and docs/INSTALL.md:15 ships the '### Installing uv' section; (3) :372 'filed for a doc fix as LORE-070' and :383 'remains intentionally tracked by LORE-070' while LORE-070 is complete (fad9faf, 2026-10-28) and docs/PRD.md:24 already carries the corrected example with the 0.90 note; (4) :224-230 presents LORE-060's defect in present tense ('orders 1 and 7 do not run on the real logsey CLI ... exits 2') while LORE-060 is complete (c439947 rewrote orders 1/7 to the SQL-string form, now at lore/compiler.py:81 and :176) and live `lore audit --format table` shows gateway-drain-window 7 checks / 7 real-cmds / status proposal; (5) :234 cites LORE-061 (complete) claiming gateway-drain-window 'reads stale for a healthy reason' while live audit and `lore compile --format md` show status 'proposal' and no stale text at all.\n  \u2713 The corrected SKILL.md text is what HEAD serves (fix merged into HEAD, tree clean) and the repo suite stays green on the corrected file: `git merge-base --is-ancestor e4d5dc2 HEAD` \u2192 'e4d5dc2 IS ancestor of HEAD'; working tree clean per last-commit context; the file at HEAD shows the rewritten passages (:170-171, :216-219); fresh `uv run pytest -q` \u2192 '608 passed in 6.49s', exit_code=0, matching scripts/test-count.txt (608) and .gitreins/config.yaml test_command `uv run pytest -x --tb=short`.\n  \u2717 Coverage FAILED \u2014 ungraded: PROOF: no line citing LORE-051 in skills/lore-usage/SKILL.md calls the bucket flag absent or the row pending; the skill states the shipped marker (bucket:true in JSON, [bucket] prefix in md) consistently in every section discussing audit output; a join of every board row id quoted in the skill against tasks.jsonl status shows no completed row cited as open or pending. FAILIF: any section still presents LORE-051 as an open defect; the bucket marker is not stated where audit output is discussed; a completed row is still cited as open.\nThe LORE-051 open-defect citations were correctly rewritten to the shipped bucket marker and verified against live audit output, but the criterion's whole-file board join fails: five completed rows (LORE-20261011, LORE-044, LORE-070, LORE-060, LORE-061) are still cited in SKILL.md as open defects \u2014 most severely the exit-code inversion at :53-55 where the skill documents absorb's pre-fix rc=0 that HEAD no longer produces (live rc=2).\n\nStage fix_verification: PASS\n  fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged line content could not be resolved to verify skills/lore-usage/SKILL.md; reported unhandled (fail-closed)\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: FAIL \u2717",
+  "evaluated_at": "2026-12-06T12:25:03.586890",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-06T12:25:03.622160+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 65283,
+        "truncated": false,
+        "source": "git show c70b73e3c805"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 62317,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "LORE-20261020"
+  }
+}

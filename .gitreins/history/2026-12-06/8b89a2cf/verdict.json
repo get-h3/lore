@@ -1,0 +1,631 @@
+{
+  "task_id": "LORE-20261019",
+  "task_title": "classifier must match every curated class name and stop worktree-reap signature theft",
+  "task_criteria": [
+    "PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "c70b73e3c80598410ef953d2b20aba9a3e1e7bd5",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "bc95459f8dc82d397a0faddc04a09d3eda8f79aff90318c955a1789ae77458e6",
+  "working_tree_dirty_path_count": 25,
+  "items": [
+    {
+      "criterion": "PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.",
+      "status": "PASS",
+      "detail": "All 6 sub-behaviors verified with fresh command output at HEAD c70b73e: (1) ROUND-TRIP 13/13 \u2014 own registry sweep (get_registry().all_classes() minus unclassified == 13 == len(SEED_CLASSES)) printed every name/lower/id-title phrasing top-matching ITSELF at conf=0.9 with 'FAILS: 0'; test tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself PASSED ('7 passed in 0.09s', exit 0). (2) CONSULT \u2014 `uv run python -m lore consult \"Worktree reap data loss\" --json` exit 0 -> matched_classes=[\"worktree-reap-data-loss\"]; consult_failure returns the class's OWN checks (1: git worktree list, 2: git -C <worktree> rev-parse HEAD) which differ from shared-checkout-collision's checks (git status --short / ls .git/index.lock / git worktree list). (3) COLLISION \u2014 classify(\"two sessions edited the same checkout, index.lock left behind\") -> shared-checkout-collision 0.9; reap+collision-context probes also stay collision. (4) DISK \u2014 classify(\"no space left on device\") -> disk-pressure-corruption 0.9 sig='no space left on device'; classify(\"truncated JSONL record\") -> disk-pressure-corruption 0.9 sig='truncated JSONL'. (5) UNCLASSIFIED \u2014 classify(\"connection refused\") -> unclassified 0.0; CLI consult -> matched:false. (6) THRESHOLD \u2014 `git diff 1c50972~1 1c50972 -- lore/classifier.py` is empty (0 lines); constants 0.6/0.3/8/0.9 unchanged at runtime; 1-keyword probes on all 13 classes return unclassified 0.0 except 4 cases whose labels come from pre-existing signature patterns (index.lock, ENOSPC, gateway guard, non-fast-forward all confirmed present in 1c50972~1:lore/classes.py), not keyword-gate loosening. Full suite fresh run: '608 passed in 9.19s' exit 0."
+    },
+    {
+      "criterion": "Reachability: the CLI consult path actually feeds board-row title text into lore.classifier.classify so the fixed classification is reachable from the user-facing entrypoint",
+      "status": "PASS",
+      "detail": "lore/__main__.py:40,42 imports classify_all/near_misses and consult; _cmd_consult at lore/__main__.py:187-238 calls lore.consult.consult (subparser registered at 835-842); lore/consult.py:106 calls classify(text). Live proof: `uv run python -m lore consult \"Worktree reap data loss\" --json` exit 0 returned matched_classes=[\"worktree-reap-data-loss\"].",
+      "derived": true
+    },
+    {
+      "criterion": "Consulting worktree-reap-data-loss returns its OWN checks from the compiled runbook, not shared-checkout-collision's",
+      "status": "PASS",
+      "detail": "consult_failure(\"Worktree reap data loss\") returned suggestion class=worktree-reap-data-loss with ordered checks [1 'git worktree list', 2 'git -C <worktree> rev-parse HEAD']; compile_class('shared-checkout-collision').checks are [1 'git status --short', 2 'ls .git/index.lock 2>/dev/null; ps aux | grep -c [g]it', 3 'git worktree list'] \u2014 command lists verified distinct. Runbook body lives at lore/compiler.py:557+ under CHECKS[\"worktree-reap-data-loss\"].",
+      "derived": true
+    },
+    {
+      "criterion": "No threshold loosened: gains come only from token-exact signature patterns in lore/classes.py; classifier gates untouched",
+      "status": "PASS",
+      "detail": "`git diff 1c50972~1 1c50972 --stat -- lore/` shows only lore/classes.py changed (+53/-4); lore/classifier.py diff is empty. The only deletions: the bare reap alternative r\"worktree\\s+(reap\\b|collision)\" NARROWED to require (sibling|collision|index.lock|swept) context, and r\"disk\\s+pressure...\" widened to r\"disk[-\\s]pressure...\" (hyphenated class-name form). Runtime constants verified: KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, SIGNATURE_CONFIDENCE=0.9.",
+      "derived": true
+    },
+    {
+      "criterion": "The round-trip test iterates the LIVE registry (not a hand list) with a count anchor so drift lands loudly",
+      "status": "PASS",
+      "detail": "tests/test_lore20261019_self_match_dominance.py:38-46 iterates get_registry().all_classes() minus UNCLASSIFIED_ID and asserts len(curated)==len(SEED_CLASSES) (line 45) \u2014 no hand-written list. Runtime: len(curated)==13==len(SEED_CLASSES). Count-sync guard: `PATH=$PWD/.venv/bin:$PATH bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0.",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "All code the change touches was read in full and every graded criterion had tool evidence (fresh pytest runs, live CLI runs, direct classifier probes, diff inspection of commit 1c50972). Only non-code surfaces were skipped: docs/dogfood prose, board/event bookkeeping jsonl, and build artifacts, none of which the criteria depend on",
+    "areas": [
+      "docs/ evidence prose and .coding-hermes board jsonl contents (bookkeeping only; not read)",
+      "build/ and e2e-output/ artifacts (generated; not read)"
+    ]
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n7:57AM INF scanned ~6793563 bytes (6.79 MB) in 2.84s\n7:57AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 417 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 608 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 37%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1120 chars omitted \u2014 14 line(s)] \u2026\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 608 passed in 6.51s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.: All 6 sub-behaviors verified with fresh command output at HEAD c70b73e: (1) ROUND-TRIP 13/13 \u2014 own registry sweep (get_registry().all_classes() minus unclassified == 13 == len(SEED_CLASSES)) printed every name/lower/id-title phrasing top-matching ITSELF at conf=0.9 with 'FAILS: 0'; test tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself PASSED ('7 passed in 0.09s', exit 0). (2) CONSULT \u2014 `uv run python -m lore consult \"Worktree reap data loss\" --json` exit 0 -> matched_classes=[\"worktree-reap-data-loss\"]; consult_failure returns the class's OWN checks (1: git worktree list, 2: git -C <worktree> rev-parse HEAD) which differ from shared-checkout-collision's checks (git status --short / ls .git/index.lock / git worktree list). (3) COLLISION \u2014 classify(\"two sessions edited the same checkout, index.lock left behind\") -> shared-checkout-collision 0.9; reap+collision-context probes also stay collision. (4) DISK \u2014 classify(\"no space left on device\") -> disk-pressure-corruption 0.9 sig='no space left on device'; classify(\"truncated JSONL record\") -> disk-pressure-corruption 0.9 sig='truncated JSONL'. (5) UNCLASSIFIED \u2014 classify(\"connection refused\") -> unclassified 0.0; CLI consult -> matched:false. (6) THRESHOLD \u2014 `git diff 1c50972~1 1c50972 -- lore/classifier.py` is empty (0 lines); constants 0.6/0.3/8/0.9 unchanged at runtime; 1-keyword probes on all 13 classes return unclassified 0.0 except 4 cases whose labels come from pre-existing signature patterns (index.lock, ENOSPC, gateway guard, non-fast-forward all confirmed present in 1c50972~1:lore/classes.py), not keyword-gate loosening. Full suite fresh run: '608 passed in 9.19s' exit 0.\n  \u2713 Reachability: the CLI consult path actually feeds board-row title text into lore.classifier.classify so the fixed classification is reachable from the user-facing entrypoint: lore/__main__.py:40,42 imports classify_all/near_misses and consult; _cmd_consult at lore/__main__.py:187-238 calls lore.consult.consult (subparser registered at 835-842); lore/consult.py:106 calls classify(text). Live proof: `uv run python -m lore consult \"Worktree reap data loss\" --json` exit 0 returned matched_classes=[\"worktree-reap-data-loss\"].\n  \u2713 Consulting worktree-reap-data-loss returns its OWN checks from the compiled runbook, not shared-checkout-collision's: consult_failure(\"Worktree reap data loss\") returned suggestion class=worktree-reap-data-loss with ordered checks [1 'git worktree list', 2 'git -C <worktree> rev-parse HEAD']; compile_class('shared-checkout-collision').checks are [1 'git status --short', 2 'ls .git/index.lock 2>/dev/null; ps aux | grep -c [g]it', 3 'git worktree list'] \u2014 command lists verified distinct. Runbook body lives at lore/compiler.py:557+ under CHECKS[\"worktree-reap-data-loss\"].\n  \u2713 No threshold loosened: gains come only from token-exact signature patterns in lore/classes.py; classifier gates untouched: `git diff 1c50972~1 1c50972 --stat -- lore/` shows only lore/classes.py changed (+53/-4); lore/classifier.py diff is empty. The only deletions: the bare reap alternative r\"worktree\\s+(reap\\b|collision)\" NARROWED to require (sibling|collision|index.lock|swept) context, and r\"disk\\s+pressure...\" widened to r\"disk[-\\s]pressure...\" (hyphenated class-name form). Runtime constants verified: KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, SIGNATURE_CONFIDENCE=0.9.\n  \u2713 The round-trip test iterates the LIVE registry (not a hand list) with a count anchor so drift lands loudly: tests/test_lore20261019_self_match_dominance.py:38-46 iterates get_registry().all_classes() minus UNCLASSIFIED_ID and asserts len(curated)==len(SEED_CLASSES) (line 45) \u2014 no hand-written list. Runtime: len(curated)==13==len(SEED_CLASSES). Count-sync guard: `PATH=$PWD/.venv/bin:$PATH bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0.\nLORE-20261019 is complete: the live-registry round-trip pin passes 13/13, the worktree-reap steal is fixed (consult returns worktree-reap-data-loss with its own two checks), collision/disk-pressure/unclassified/honesty-threshold behaviors all hold, and no threshold or gate was touched \u2014 the only residual risk is the by-design 60-char context window on the narrowed reap branch, which has no pin. [uncovered failure paths: failure mode 0 (A reap+collision phrasing whose collision marker sits more than 60 characters after 'worktree reap' AND contains no index.lock/swept token misses the narrowed reap branch (r\"worktree\\s+(reap\\b.{0,60}(sibling|collision|index\\.lock|swept)|collision)\") and may fall below the keyword gate to unclassified): detected_by is empty \u2014 uncovered failure path]",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n\n\u2026 [4152 chars omitted \u2014 4 line(s)] \u2026\n  \u2713 The round-trip test iterates the LIVE registry (not a hand list) with a count anchor so drift lands loudly: tests/test_lore20261019_self_match_dominance.py:38-46 iterates get_registry().all_classes() minus UNCLASSIFIED_ID and asserts len(curated)==len(SEED_CLASSES) (line 45) \u2014 no hand-written list. Runtime: len(curated)==13==len(SEED_CLASSES). Count-sync guard: `PATH=$PWD/.venv/bin:$PATH bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0.\nLORE-20261019 is complete: the live-registry round-trip pin passes 13/13, the worktree-reap steal is fixed (consult returns worktree-reap-data-loss with its own two checks), collision/disk-pressure/unclassified/honesty-threshold behaviors all hold, and no threshold or gate was touched \u2014 the only residual risk is the by-design 60-char context window on the narrowed reap branch, which has no pin. [uncovered failure paths: failure mode 0 (A reap+collision phrasing whose collision marker sits more than 60 characters after 'worktree reap' AND contains no index.lock/swept token misses the narrowed reap branch (r\"worktree\\s+(reap\\b.{0,60}(sibling|collision|index\\.lock|swept)|collision)\") and may fall below the keyword gate to unclassified): detected_by is empty \u2014 uncovered failure path]",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.",
+                "status": "PASS",
+                "detail": "All 6 sub-behaviors verified with fresh command output at HEAD c70b73e: (1) ROUND-TRIP 13/13 \u2014 own registry sweep (get_registry().all_classes() minus unclassified == 13 == len(SEED_CLASSES)) printed every name/lower/id-title phrasing top-matching ITSELF at conf=0.9 with 'FAILS: 0'; test tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself PASSED ('7 passed in 0.09s', exit 0). (2) CONSULT \u2014 `uv run python -m lore consult \"Worktree reap data loss\" --json` exit 0 -> matched_classes=[\"worktree-reap-data-loss\"]; consult_failure returns the class's OWN checks (1: git worktree list, 2: git -C <worktree> rev-parse HEAD) which differ from shared-checkout-collision's checks (git status --short / ls .git/index.lock / git worktree list). (3) COLLISION \u2014 classify(\"two sessions edited the same checkout, index.lock left behind\") -> shared-checkout-collision 0.9; reap+collision-context probes also stay collision. (4) DISK \u2014 classify(\"no space left on device\") -> disk-pressure-corruption 0.9 sig='no space left on device'; classify(\"truncated JSONL record\") -> disk-pressure-corruption 0.9 sig='truncated JSONL'. (5) UNCLASSIFIED \u2014 classify(\"connection refused\") -> unclassified 0.0; CLI consult -> matched:false. (6) THRESHOLD \u2014 `git diff 1c50972~1 1c50972 -- lore/classifier.py` is empty (0 lines); constants 0.6/0.3/8/0.9 unchanged at runtime; 1-keyword probes on all 13 classes return unclassified 0.0 except 4 cases whose labels come from pre-existing signature patterns (index.lock, ENOSPC, gateway guard, non-fast-forward all confirmed present in 1c50972~1:lore/classes.py), not keyword-gate loosening. Full suite fresh run: '608 passed in 9.19s' exit 0."
+              },
+              {
+                "criterion": "Reachability: the CLI consult path actually feeds board-row title text into lore.classifier.classify so the fixed classification is reachable from the user-facing entrypoint",
+                "status": "PASS",
+                "detail": "lore/__main__.py:40,42 imports classify_all/near_misses and consult; _cmd_consult at lore/__main__.py:187-238 calls lore.consult.consult (subparser registered at 835-842); lore/consult.py:106 calls classify(text). Live proof: `uv run python -m lore consult \"Worktree reap data loss\" --json` exit 0 returned matched_classes=[\"worktree-reap-data-loss\"].",
+                "derived": true
+              },
+              {
+                "criterion": "Consulting worktree-reap-data-loss returns its OWN checks from the compiled runbook, not shared-checkout-collision's",
+                "status": "PASS",
+                "detail": "consult_failure(\"Worktree reap data loss\") returned suggestion class=worktree-reap-data-loss with ordered checks [1 'git worktree list', 2 'git -C <worktree> rev-parse HEAD']; compile_class('shared-checkout-collision').checks are [1 'git status --short', 2 'ls .git/index.lock 2>/dev/null; ps aux | grep -c [g]it', 3 'git worktree list'] \u2014 command lists verified distinct. Runbook body lives at lore/compiler.py:557+ under CHECKS[\"worktree-reap-data-loss\"].",
+                "derived": true
+              },
+              {
+                "criterion": "No threshold loosened: gains come only from token-exact signature patterns in lore/classes.py; classifier gates untouched",
+                "status": "PASS",
+                "detail": "`git diff 1c50972~1 1c50972 --stat -- lore/` shows only lore/classes.py changed (+53/-4); lore/classifier.py diff is empty. The only deletions: the bare reap alternative r\"worktree\\s+(reap\\b|collision)\" NARROWED to require (sibling|collision|index.lock|swept) context, and r\"disk\\s+pressure...\" widened to r\"disk[-\\s]pressure...\" (hyphenated class-name form). Runtime constants verified: KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, SIGNATURE_CONFIDENCE=0.9.",
+                "derived": true
+              },
+              {
+                "criterion": "The round-trip test iterates the LIVE registry (not a hand list) with a count anchor so drift lands loudly",
+                "status": "PASS",
+                "detail": "tests/test_lore20261019_self_match_dominance.py:38-46 iterates get_registry().all_classes() minus UNCLASSIFIED_ID and asserts len(curated)==len(SEED_CLASSES) (line 45) \u2014 no hand-written list. Runtime: len(curated)==13==len(SEED_CLASSES). Count-sync guard: `PATH=$PWD/.venv/bin:$PATH bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0.",
+                "derived": true
+              }
+            ],
+            "summary": "LORE-20261019 is complete: the live-registry round-trip pin passes 13/13, the worktree-reap steal is fixed (consult returns worktree-reap-data-loss with its own two checks), collision/disk-pressure/unclassified/honesty-threshold behaviors all hold, and no threshold or gate was touched \u2014 the only residual risk is the by-design 60-char context window on the narrowed reap branch, which has no pin. [uncovered failure paths: failure mode 0 (A reap+collision phrasing whose collision marker sits more than 60 characters after 'worktree reap' AND contains no index.lock/swept token misses the narrowed reap branch (r\"worktree\\s+(reap\\b.{0,60}(sibling|collision|index\\.lock|swept)|collision)\") and may fall below the keyword gate to unclassified): detected_by is empty \u2014 uncovered failure path]",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6714
+            },
+            "not_reviewed": {
+              "reason": "All code the change touches was read in full and every graded criterion had tool evidence (fresh pytest runs, live CLI runs, direct classifier probes, diff inspection of commit 1c50972). Only non-code surfaces were skipped: docs/dogfood prose, board/event bookkeeping jsonl, and build artifacts, none of which the criteria depend on",
+              "areas": [
+                "docs/ evidence prose and .coding-hermes board jsonl contents (bookkeeping only; not read)",
+                "build/ and e2e-output/ artifacts (generated; not read)"
+              ]
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6714
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"LORE-20261019\"}",
+          "exit_code": 0,
+          "output_sha": "3c64de8d3ee4cde6ad417959efd7914baf2f9fccd758b078f59c908b70aca473"
+        },
+        {
+          "tool": "run_command",
+          "command": "find /home/kara/get-h3/lore -maxdepth 2 -type d -not -path '*/.git*' | head -50",
+          "exit_code": 0,
+          "output_sha": "b5d365809fb4cab156c32a4a59c59e54c886c1339629dd81ffdcd5552edf64b4"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls /home/kara/get-h3/lore",
+          "exit_code": 0,
+          "output_sha": "d6d1a64ae260b964eec715ab1d8a240a79d733bd24ee039199d8338d4bc46c21"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls /home/kara/get-h3/lore/lore /home/kara/get-h3/lore/tests",
+          "exit_code": 0,
+          "output_sha": "5f31209a6242813f692159cb51ed38d432d6447825dca18b73ab0abb65acd716"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"*.py\", \"regex\": \"worktree-reap-data-loss\"}",
+          "exit_code": 0,
+          "output_sha": "4416b34a137254eeb73d245ce2805125ab2ff046c6af1ae4bc91b0a5f29a4bf2"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/test_lore20261019_self_match_dominance.py\"}",
+          "exit_code": 0,
+          "output_sha": "572999f860ebd98de4b8851cffa7a3e2e5872e78eeec1c98d3520cc29e6b7208"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"lore/classes.py\"}",
+          "exit_code": 0,
+          "output_sha": "bf003d204549e750b7f4535045ac4746cd821d5cecfc588fabde0fdd9be41a48"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 200, \"offset\": 400, \"path\": \"lore/classes.py\"}",
+          "exit_code": 0,
+          "output_sha": "926224cfc53401bb8f463d10b43eedda3b69250d386f42668bc2e6f2496023cf"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"lore/classifier.py\"}",
+          "exit_code": 0,
+          "output_sha": "fc8973ce759c6e307a81c7bea43b58b0f02d7f354909f5855465e861343f8b85"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git log --oneline -20",
+          "exit_code": 0,
+          "output_sha": "d55ec9ec5c24fc89e9271e9c3690987f4fd04a54baad6f8b1d0dc39b29dce13f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show --stat HEAD~5 --format='%h %s' 2>/dev/null | head -30; echo \"---\"; git log --all --oneline --grep=\"20261019\" | head",
+          "exit_code": 0,
+          "output_sha": "dea86b42549a5c4e7c55f22f8a149d703267f57e387a0b898dba4e41d5a8c586"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1c50972 --stat | head -30",
+          "exit_code": 0,
+          "output_sha": "ad409e7063c3466e2520208e5030facfef6ea1ea1382a6b45d0f2945426bc4d4"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1c50972 --stat | tail -20",
+          "exit_code": 0,
+          "output_sha": "f609d886eafd0e9bed0a81e460897e04c5a1170fe6c6111a306056321e0f1446"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && cat .gitreins/config.yaml 2>/dev/null | head -50",
+          "exit_code": 0,
+          "output_sha": "2d13d6d627f550d18a6c57d36f32001f0615927bf59e12d99788250d9196e142"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Reachability: the CLI consult path (`lore consult` / LORE-007 tick-start consult) actually feeds the board-row title text into lore.classifier.classify, so the fixed classification is reachable from the user-facing entrypoint.\", \"key\": \"derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "df872b0be16ffa55e301c261107ec707d6c3f01a40f3a1cb02044a07ce944a9e"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"The new runbook class' own checks: consulting worktree-reap-data-loss returns its OWN checks/steps from the compiled runbook (not shared-checkout-collision's), i.e. the compiled runbook for the class id carries distinct checks and the consult serves them.\", \"key\": \"derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "6d5faf17ba9b7b4d2c92c720f031945f51c13a13f4dea1b3ea5564ac3c120eaf"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"No threshold loosened: the LORE-20261019 commit does not modify lore/classifier.py constants (SIGNATURE_CONFIDENCE, KEYWORD_THRESHOLD, SHORT_KEYWORD_THRESHOLD, SHORT_TEXT_WORD_LIMIT) or any keyword gate; all classification gains come from added signature patterns in lore/classes.py.\", \"key\": \"derived_2\"}",
+          "exit_code": 0,
+          "output_sha": "383be48a751f35722ce4f09e59d476c9868acacaaf82ea04d5728639ed363e30"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"The round-trip test iterates the LIVE registry (get_registry().all_classes()), not a hand-written list, and asserts 13 curated classes \\u2014 so a new class joins automatically and count drift fails loudly.\", \"key\": \"derived_3\"}",
+          "exit_code": 0,
+          "output_sha": "92c21a6207aed78b5ab3908ce444e0c9c39682d0cd6845b22056ee05c0c7fecd"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_lore20261019_self_match_dominance.py -v --tb=short 2>&1 | tail -30",
+          "exit_code": 0,
+          "output_sha": "2ecb3a4e25a36b62611a81186ab88a3ee422c52bcd648c7bcc7ef4174489b52d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -c \"\nfrom lore.classes import SEED_CLASSES, UNCLASSIFIED_ID, get_registry\nfrom lore.classifier import classify, classify_all\n\ncurated = [c for c in get_registry().all_classes() if c.id != UNCLASSIFIED_ID]\nprint('curated count:', len(curated), '| SEED_CLASSES:', len(SEED_CLASSES))\nfails = 0\nfor cls in curated:\n    phrasings = [cls.name, cls.name.lower()]\n    id_ph = cls.id.replace('-', ' ')\n    if id_ph not in phrasings:\n        phrasings.append(id_ph)\n    for ph in phrasings:\n        cands = classify_all(ph)\n        top = cands[0]\n        ok = top.class_id == cls.id\n        if not ok:\n            fails += 1\n        print(f'{cls.id:32s} {ph!r:45s} -> {top.class_id:32s} conf={top.confidence} {\\\"OK\\\" if ok else \\\"MISMATCH\\\"}')\nprint('FAILS:', fails)\n\"",
+          "exit_code": 0,
+          "output_sha": "1f6a8588f56f286ee97273d97daaa4e083c71bdf52f87e97707c2f78f81a3934"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -c \"\nfrom lore.classifier import classify\ncases = [\n    'Worktree reap data loss',\n    'two sessions edited the same checkout, index.lock left behind',\n    'no space left on device',\n    'truncated JSONL record',\n    'connection refused',\n    'gateway',\n]\nfor t in cases:\n    r = classify(t)\n    print(f'{t!r:65s} -> {r.class_id:32s} conf={r.confidence} sig={r.matched_signature!r}')\n\"",
+          "exit_code": 0,
+          "output_sha": "219249afd870090abe150b07bd54655672454d080af9020a476d7e4e94c1b492"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 80, \"path\": \"lore/consult.py\"}",
+          "exit_code": 0,
+          "output_sha": "78218e89024a65cb565e5add0f1e44002f09ac01ef27f1e7a851a87dda9e47cd"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 140, \"offset\": 80, \"path\": \"lore/consult.py\"}",
+          "exit_code": 0,
+          "output_sha": "5743785ee1e18576151d3bccf8532380e597f5d1d65e47b3ad38e2a9c6e9b560"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -c \"\nfrom lore.consult import consult, consult_failure\n\nprint('=== consult(\\\"Worktree reap data loss\\\") ===')\nr = consult('Worktree reap data loss')\nprint('matched:', r.matched, '| classes:', r.matched_classes)\nfor ref in r.runbook_refs:\n    print(' ref:', ref)\n\nprint()\nprint('=== consult_failure(\\\"Worktree reap data loss\\\") ===')\nrf = consult_failure('Worktree reap data loss')\nprint('matched:', rf.matched, '| classes:', rf.matched_classes)\nfor s in rf.suggestions:\n    print(' suggestion class:', s['class_id'], '| name:', s['name'], '| checks:')\n    for c in s['checks']:\n        print('   ', c['order'], c['command'][:100])\n\"",
+          "exit_code": 0,
+          "output_sha": "3f9b0912e66e9edaa34924ed4089407a580fb093e55e5b4336f978e998ac8eda"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -c \"\nfrom lore.compiler import compile_class\nrb_reap = compile_class('worktree-reap-data-loss')\nrb_col = compile_class('shared-checkout-collision')\nprint('reap checks:')\nfor c in rb_reap.checks: print('  ', c.order, c.command)\nprint('collision checks:')\nfor c in rb_col.checks: print('  ', c.order, c.command)\nprint()\nprint('distinct check commands:', [c.command for c in rb_reap.checks] != [c.command for c in rb_col.checks])\n\" 2>&1 | tail -20",
+          "exit_code": 0,
+          "output_sha": "81ccf36ceb9ae512ed5ddabd543a066818c8b6dffdd76bcb72a538a51df61517"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1c50972 -- lore/classes.py | head -150",
+          "exit_code": 0,
+          "output_sha": "2d77135f6cc3c8d270959950be65d95bbf4bdbcf35556fb620306850abdc8eb9"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1c50972 -- lore/classifier.py | wc -l; echo \"---diff of classifier.py above---\"; git diff 1c50972~1 1c50972 --stat -- lore/ ; echo '---'; git diff 1c50972~1 1c50972 -- lore/classes.py | grep -E '^[-]' | grep -vE '^---' | head -20",
+          "exit_code": 0,
+          "output_sha": "873e2823bd04977046d3b79258e2e810fb993e52cef01cce393a3ce1addbf0a1"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git diff 1c50972~1 1c50972 -- lore/classes.py | grep -B6 -A6 '^-' | head -50",
+          "exit_code": 0,
+          "output_sha": "e527504e8b082600d6f4dc1277c14442fb236777eed35e33cf59fefb968bbe27"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -c \"\nfrom lore.classes import get_registry, UNCLASSIFIED_ID\nfrom lore.classifier import classify\n\nfor cls in get_registry().all_classes():\n    if cls.id == UNCLASSIFIED_ID:\n        continue\n    kw = cls.keywords[0]\n    r = classify(kw)\n    n = len(cls.keywords)\n    labeled = r.class_id != UNCLASSIFIED_ID\n    print(f'{cls.id:32s} n_kw={n} 1hit_frac={1/n:.3f} probe={kw!r:22s} -> {r.class_id:32s} conf={r.confidence} {\\\"LABELED\\\" if labeled else \\\"unlabeled\\\"}')\n\"",
+          "exit_code": 0,
+          "output_sha": "ed42ef4c8c88538f51e972aced4d340bd939fd6db642a263a657738448310264"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1c50972~1:lore/classes.py > /tmp/classes_before.py && grep -E 'r\\\"(index\\\\\\\\\\.lock|ENOSPC|gateway\\\\\\\\s\\+guard|non\\[-\\s\\]fast\\[-\\s\\]forward)' /tmp/classes_before.py",
+          "exit_code": 0,
+          "output_sha": "54328da8ed52d343508681a1d42e8db215c67d3f0c311db77d4abfb3e2b55bf8"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git stash list; git status --short | head; echo \"HEAD: $(git rev-parse HEAD)\"",
+          "exit_code": 0,
+          "output_sha": "8d4933545241435977470e738d368f384e9f7f6df20f42eed101dd3f7ad9d425"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -E 'index\\.lock|gateway\\\\s\\+guard' /tmp/classes_before.py | head -10",
+          "exit_code": 0,
+          "output_sha": "327996fa530b3d7660714d3a19ee13d1f096a900937dffa9cad9bca881e7d6fc"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n 'index' /tmp/classes_before.py | head; echo '==='; grep -c 'signature_patterns' /tmp/classes_before.py",
+          "exit_code": 0,
+          "output_sha": "44e8e9a862a6842921edf98befb9ee17a2b334af24de560a9f53257a961f56da"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -q --tb=short 2>&1 | tail -8",
+          "exit_code": 0,
+          "output_sha": "93ab5a36f95d1baf9b568d75201c629f68ee1e7d05159add4c88bd3e54013f1d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_lore043_short_text_threshold.py tests/test_classifier.py tests/test_lore034_reap_and_push_classes.py -v --tb=short 2>&1 | tail -45",
+          "exit_code": 0,
+          "output_sha": "6ea85d909f8600fca2d1ea721ebefa7dd2f5e3b6eb2062c6aff8829cc9f2b29f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -n 'consult\\|classify' lore/__main__.py | head -20",
+          "exit_code": 0,
+          "output_sha": "cd76d574ff542330cade5a6ba254c3210c17421124f358c03ed7b8ebb66fa227"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -m lore consult \"Worktree reap data loss\" --json 2>&1 | head -20; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "73f50c10ec385d0bab297eb11df46eea981651042a9e586edd6ef68035aa94ed"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -m lore consult \"no space left on device\" --json 2>&1 | head -15; echo '==='; uv run python -m lore consult \"connection refused\" --json 2>&1 | head -8",
+          "exit_code": 0,
+          "output_sha": "5200fccfa0621b99fc5f77fb24c9c9a0d33ffddca1e594f946a9ee111d292a09"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn \"worktree reap\\|worktree\\\\\\\\s+(reap\" tests/ --include='*.py' | grep -v test_lore20261019 | head -20",
+          "exit_code": 0,
+          "output_sha": "99b07a524c411e1fd1f8d06e092d66c9782833a4cfc1d77beac9c072c64f4314"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n '550,565p;680,695p' lore/compiler.py",
+          "exit_code": 0,
+          "output_sha": "17327ce8f80dc18089a4c7b72a6033960fd2546d86e0a0181bad917abbc27cc2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_classifier.py::test_worktree_reap_variants tests/test_consult.py -q --tb=long 2>&1 | tail -6; grep -n 'worktree reap' tests/test_classifier.py tests/test_consult.py",
+          "exit_code": 0,
+          "output_sha": "5e918524c707ef2386277517bf31b5826a4c1af4eb0244c84f8228c6ceb0b933"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn \"SHARED\\|0.9\\|shared-checkout\" tests/test_classifier.py | head -12",
+          "exit_code": 0,
+          "output_sha": "41842942f06bc0bea21bb8c57364735f7958c5e2a9fca10bcdb1894e850e5969"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 40, \"path\": \"tests/test_classifier.py\"}",
+          "exit_code": 0,
+          "output_sha": "0a7decbc9de59f45220006ef77543837bec1f653a154036e410ffacf23ec8469"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n '75,95p' tests/test_consult.py",
+          "exit_code": 0,
+          "output_sha": "3965e2ca4781f7153dbb13043f54009f7f7b527538430f17eb379314685c32af"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && cat scripts/test-count.txt; echo '==='; git show 0bfb14c --stat | tail -5; echo '==='; grep -rn \"60[0-9]\" README.md docs/INSTALL.md CONTRIBUTING.md skills/lore-usage/SKILL.md 2>/dev/null | grep -iE 'test|count' | head -8",
+          "exit_code": 0,
+          "output_sha": "463b0d2f96b4b0967c6f96acd722cbb100aef100e6771c06d7d78c42a8cd23cc"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest --collect-only -q 2>&1 | tail -2; echo '==='; bash scripts/check-test-count.sh 2>&1 | tail -6",
+          "exit_code": 0,
+          "output_sha": "e9f56978059aba4bbf1c81cc6a5c339eea4fa913e1e84286ea2654865e5c68a4"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && head -40 scripts/check-test-count.sh",
+          "exit_code": 0,
+          "output_sha": "ddf98f8d202a316001a9f7f486f0083bf57011a82350d2e571f6e92b270a0c61"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && PATH=\"$PWD/.venv/bin:$PATH\" bash scripts/check-test-count.sh 2>&1 | tail -4; echo \"exit=$?\"",
+          "exit_code": 0,
+          "output_sha": "54e266e44f1d951e01eadb0933dc972d24edb5f778ea49253a04d70b41883b1f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -c \"\nfrom lore.classifier import KEYWORD_THRESHOLD, SHORT_KEYWORD_THRESHOLD, SHORT_TEXT_WORD_LIMIT, SIGNATURE_CONFIDENCE, classify\nprint('constants:', KEYWORD_THRESHOLD, SHORT_KEYWORD_THRESHOLD, SHORT_TEXT_WORD_LIMIT, SIGNATURE_CONFIDENCE)\nprobes = [\n    'the cooldown state of the scheduler was reviewed at length by the operations team this morning',\n    'a reap of several stale branches was scheduled by the platform team last week',\n    'the push of the release branch happened after lunch without any incident',\n]\nfor t in probes:\n    r = classify(t)\n    words = len(t.split())\n    print(f'words={words} path_gate={\\\"short\\\" if words<=8 else \\\"long\\\"} -> {r.class_id} conf={r.confidence}')\n\"",
+          "exit_code": 0,
+          "output_sha": "99b9f5744a867d17ddf9bd795abe1246f8e2c90061f804900c28f496f3dcabeb"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run python -c \"\nfrom lore.classifier import classify\nprobes = [\n    # reap marker and collision marker >60 chars apart\n    'worktree reap removed the checkout which the other concurrent process had staged, index.lock fight followed',\n    'worktree reap: the reaper deleted a checkout while a sibling worker held index.lock',\n    'worktree reap collision near a sibling worker',\n]\nfor t in probes:\n    r = classify(t)\n    print(f'-> {r.class_id} conf={r.confidence} sig={r.matched_signature!r}')\n\"",
+          "exit_code": 0,
+          "output_sha": "1c9cdd0e255290257482c1bb75d6d04e045987c91c907b3e5bdc59992e2e0a25"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS (all 6 sub-behaviors of the single compound criterion):\\n(1) Round-trip 13/13: own run `uv run python` iterating get_registry().all_classes() minus unclassified = 13 classes (== len(SEED_CLASSES)); every name/lower/id-title phrasing top-matched ITSELF at 0.9 \\u2014 printed \\\"FAILS: 0\\\". Test tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself PASSED (exit 0, \\\"7 passed in 0.09s\\\"). Full suite fresh: \\\"608 passed in 9.19s\\\" (exit 0).\\n(2) consult \\\"Worktree reap data loss\\\": CLI `python -m lore consult \\\"Worktree reap data loss\\\" --json` -> matched_classes=[\\\"worktree-reap-data-loss\\\"]; consult_failure -> suggestion class worktree-reap-data-loss with OWN checks (1 git worktree list, 2 git -C <worktree> rev-parse HEAD) \\u2014 NOT shared-checkout-collision.\\n(3) Genuine collision: classify(\\\"two sessions edited the same checkout, index.lock left behind\\\") -> shared-checkout-collision 0.9; reap+collision context probes also stay collision.\\n(4) classify(\\\"no space left on device\\\") -> disk-pressure-corruption 0.9 sig='no space left on device'; classify(\\\"truncated JSONL record\\\") -> disk-pressure-corruption 0.9 sig='truncated JSONL'.\\n(5) classify(\\\"connection refused\\\") -> unclassified 0.0; CLI consult -> matched:false.\\n(6) Honesty threshold untouched: `git diff 1c50972~1 1c50972 -- lore/classifier.py` = 0 lines changed; constants 0.6/0.3/8/0.9 unchanged; 1-keyword long/short probes all -> unclassified 0.0; the 4 single-keyword labeled cases (index.lock, ENOSPC, gateway guard, non-fast-forward) are pre-existing signature matches confirmed present in 1c50972~1:lore/classes.py (grep hits at old file lines 72, ENOSPC, gateway\\\\s+guard, non[- ]fast[- ]forward) \\u2014 not keyword-gate loosening.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "fb2eabb927b79c644a779d1bae429974013b40a1687ca3c3f5f73cf80363a555"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: reachability \\u2014 lore/__main__.py:40,42,187,238 wires `lore consult` (subparser at 835-842) to lore.consult.consult, which calls lore.classifier.classify (lore/consult.py:106). Live CLI run `uv run python -m lore consult \\\"Worktree reap data loss\\\" --json` exit 0 returned matched_classes=[\\\"worktree-reap-data-loss\\\"], proving the fixed path is reachable from the user entrypoint.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "343f751e29c1038f7280349206b5821a10628b5c92280712174060ea871e00a5"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: consult_failure(\\\"Worktree reap data loss\\\") returns the reap class's OWN compiled runbook checks \\u2014 compile_class(\\\"worktree-reap-data-loss\\\").checks = [(1, \\\"git worktree list\\\"), (2, \\\"git -C <worktree> rev-parse HEAD\\\")] vs shared-checkout-collision checks = [(1,\\\"git status --short\\\"),(2,\\\"ls .git/index.lock ...\\\"),(3,\\\"git worktree list\\\")] \\u2014 commands differ (verified distinct=True). Runbook body lives in lore/compiler.py:557+ (CHECKS[\\\"worktree-reap-data-loss\\\"] with order/decision fields).\", \"key\": \"verified_derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "4fd77fa48a9a4bebc38cbaba49ea793aaf40035263e976f15daefd84e187b634"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: no threshold loosened \\u2014 `git diff 1c50972~1 1c50972 --stat -- lore/` shows only lore/classes.py changed (53 insertions, 4 deletions); lore/classifier.py untouched (diff = 0 lines). The 4 deletions are: (a) shared-checkout-collision's bare reap alternative `r\\\"worktree\\\\s+(reap\\\\b|collision)\\\"` NARROWED to require sibling/collision/index.lock/swept context, and (b) `r\\\"disk\\\\s+pressure...\\\"` WIDENED to `r\\\"disk[-\\\\s]pressure...\\\"` (accepts the hyphenated form of the class's own name \\u2014 a signature addition, not a gate change). All gains are token-exact signature patterns; KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, SIGNATURE_CONFIDENCE=0.9 verified at runtime.\", \"key\": \"verified_derived_2\"}",
+          "exit_code": 0,
+          "output_sha": "500a71422138f3fce95f008c49375f7bc371ab924c70888d23de3b2a8aba8eab"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: tests/test_lore20261019_self_match_dominance.py:38-40 iterates get_registry().all_classes() (live registry, minus UNCLASSIFIED_ID) with an anchor assert len(curated) == len(SEED_CLASSES) (line 45), so no hand list and count drift fails loudly. Runtime confirmed len(curated)==13==len(SEED_CLASSES). Count-sync guard: PATH=.venv/bin:$PATH bash scripts/check-test-count.sh -> \\\"PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs\\\" exit 0; pytest --collect-only = 608 = scripts/test-count.txt.\", \"key\": \"verified_derived_3\"}",
+          "exit_code": 0,
+          "output_sha": "a3c789c5ad7ff3185780c05b599e55b2e36192a803273ba14c73a0c3106b7183"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Evidence log:\\n- Files read in full: lore/classes.py (593 lines), lore/classifier.py (352 lines), lore/consult.py (217 lines), tests/test_lore20261019_self_match_dominance.py (115 lines), tests/test_classifier.py (head), scripts/check-test-count.sh (head).\\n- Diff reviewed: git show 1c50972 (fix commit), full classes.py diff incl. all +/- lines; commit 0bfb14c (unrelated CI red-fix on test_qalore7), HEAD c70b73e board-only.\\n- Commands: uv run pytest (fresh, full suite) 608 passed exit 0; targeted rounds for new tests + threshold/classifier/reap pins 44 passed; live CLI consult runs (3) exit 0; direct classify probes for all 6 criterion sub-behaviors; registry sweep 13/13 self-round-trip; honesty probes; count guard PASS.\\n- Not covered: docs/ dogfood evidence prose (out of scope), board jsonl changes (bookkeeping), build/ artifacts.\", \"key\": \"evidence_log\"}",
+          "exit_code": 0,
+          "output_sha": "184e55eac6f963f668aa53ee3ef954f7704453c221c4041c09de877043e1353d"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6714
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "The visible change only removes three completed task rows from the board bookkeeping file (.coding-hermes/board/tasks.jsonl) with no product code touched, and no evidenced correctness, wiring, test, or convention defect appears in the visible lines; the hunk header claims 9 lines on both sides but the addition side is not shown, so it could not be reviewed.",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": "{\"findings\":[],\"summary\":\"The visible change only removes three completed task rows from the board bookkeeping file (.coding-hermes/board/tasks.jsonl) with no product code touched, and no evidenced correctness, wiring, test, or convention defect appears in the visible lines; the hunk header claims 9 lines on both sides but the addition side is not shown, so it could not be reviewed.\"}",
+      "reduced_input": true,
+      "input": "reduced"
+    },
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.: All 6 sub-behaviors verified with fresh command output at HEAD c70b73e: (1) ROUND-TRIP 13/13 \u2014 own registry sweep (get_registry().all_classes() minus unclassified == 13 == len(SEED_CLASSES)) printed every name/lower/id-title phrasing top-matching ITSELF at conf=0.9 with 'FAILS: 0'; test tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself PASSED ('7 passed in 0.09s', exit 0). (2) CONSULT \u2014 `uv run python -m lore consult \"Worktree reap data loss\" --json` exit 0 -> matched_classes=[\"worktree-reap-data-loss\"]; consult_failure returns the class's OWN checks (1: git worktree list, 2: git -C <worktree> rev-parse HEAD) which differ from shared-checkout-collision's checks (git status --short / ls .git/index.lock / git worktree list). (3) COLLISION \u2014 classify(\"two sessions edited the same checkout, index.lock left behind\") -> shared-checkout-collision 0.9; reap+collision-context probes also stay collision. (4) DISK \u2014 classify(\"no space left on device\") -> disk-pressure-corruption 0.9 sig='no space left on device'; classify(\"truncated JSONL record\") -> disk-pressure-corruption 0.9 sig='truncated JSONL'. (5) UNCLASSIFIED \u2014 classify(\"connection refused\") -> unclassified 0.0; CLI consult -> matched:false. (6) THRESHOLD \u2014 `git diff 1c50972~1 1c50972 -- lore/classifier.py` is empty (0 lines); constants 0.6/0.3/8/0.9 unchanged at runtime; 1-keyword probes on all 13 classes return unclassified 0.0 except 4 cases whose labels come from pre-existing signature patterns (index.lock, ENOSPC, gateway guard, non-fast-forward all confirmed present in 1c50972~1:lore/classes.py), not keyword-gate loosening. Full suite fresh run: '608 passed in 9.19s' exit 0.\n  \u2713 Reachability: the CLI consult path actually feeds board-row title text into lore.classifier.classify so the fixed classification is reachable from the user-facing entrypoint: lore/__main__.py:40,42 imports classify_all/near_misses and consult; _cmd_consult at lore/__main__.py:187-238 calls lore.consult.consult (subparser registered at 835-842); lore/consult.py:106 calls classify(text). Live proof: `uv run python -m lore consult \"Worktree reap data loss\" --json` exit 0 returned matched_classes=[\"worktree-reap-data-loss\"].\n  \u2713 Consulting worktree-reap-data-loss returns its OWN checks from the compiled runbook, not shared-checkout-collision's: consult_failure(\"Worktree reap data loss\") returned suggestion class=worktree-reap-data-loss with ordered checks [1 'git worktree list', 2 'git -C <worktree> rev-parse HEAD']; compile_class('shared-checkout-collision').checks are [1 'git status --short', 2 'ls .git/index.lock 2>/dev/null; ps aux | grep -c [g]it', 3 'git worktree list'] \u2014 command lists verified distinct. Runbook body lives at lore/compiler.py:557+ under CHECKS[\"worktree-reap-data-loss\"].\n  \u2713 No threshold loosened: gains come only from token-exact signature patterns in lore/classes.py; classifier gates untouched: `git diff 1c50972~1 1c50972 --stat -- lore/` shows only lore/classes.py changed (+53/-4); lore/classifier.py diff is empty. The only deletions: the bare reap alternative r\"worktree\\s+(reap\\b|collision)\" NARROWED to require (sibling|collision|index.lock|swept) context, and r\"disk\\s+pressure...\" widened to r\"disk[-\\s]pressure...\" (hyphenated class-name form). Runtime constants verified: KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, SIGNATURE_CONFIDENCE=0.9.\n  \u2713 The round-trip test iterates the LIVE registry (not a hand list) with a count anchor so drift lands loudly: tests/test_lore20261019_self_match_dominance.py:38-46 iterates get_registry().all_classes() minus UNCLASSIFIED_ID and asserts len(curated)==len(SEED_CLASSES) (line 45) \u2014 no hand-written list. Runtime: len(curated)==13==len(SEED_CLASSES). Count-sync guard: `PATH=$PWD/.venv/bin:$PATH bash scripts/check-test-count.sh` -> 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0.\nLORE-20261019 is complete: the live-registry round-trip pin passes 13/13, the worktree-reap steal is fixed (consult returns worktree-reap-data-loss with its own two checks), collision/disk-pressure/unclassified/honesty-threshold behaviors all hold, and no threshold or gate was touched \u2014 the only residual risk is the by-design 60-char context window on the narrowed reap branch, which has no pin. [uncovered failure paths: failure mode 0 (A reap+collision phrasing whose collision marker sits more than 60 characters after 'worktree reap' AND contains no index.lock/swept token misses the narrowed reap branch (r\"worktree\\s+(reap\\b.{0,60}(sibling|collision|index\\.lock|swept)|collision)\") and may fall below the keyword gate to unclassified): detected_by is empty \u2014 uncovered failure path]\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-06T13:03:36.835524",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-06T13:03:36.877661+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 65283,
+        "truncated": false,
+        "source": "git show c70b73e3c805"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 62317,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "LORE-20261019"
+  }
+}

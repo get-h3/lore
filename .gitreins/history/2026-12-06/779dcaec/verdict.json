@@ -1,0 +1,422 @@
+{
+  "task_id": "LORE-20261019",
+  "task_title": "classifier must match every curated class name and stop worktree-reap signature theft",
+  "task_criteria": [
+    "PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "c70b73e3c80598410ef953d2b20aba9a3e1e7bd5",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "be422d8a7c6ada2260fc41ee69f2894536f18542af96926c12007d05410ea91a",
+  "working_tree_dirty_path_count": 21,
+  "items": [
+    {
+      "criterion": "PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.",
+      "status": "PASS",
+      "detail": "Registry has exactly 13 curated classes (get_registry().all_classes() minus unclassified; my driver printed 'curated count: 13' and 'roundtrip failures: 0' sweeping {name, name.lower(), id-as-title} per class through classify_all). The pin is tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself, derived from the live registry (asserts len(curated)==len(SEED_CLASSES), no hand list) \u2014 '7 passed in 0.08s'. Steal fix: lore/classes.py:435-452 adds signature r\"worktree\\s+reap(?:ed|ing)?\\s+data\\s+loss\" and lore/classes.py:73-77 narrows shared-checkout-collision's reap alternative to require sibling/collision/index.lock context; consult_failure('Worktree reap data loss') -> matched ['worktree-reap-data-loss'] with its OWN 2 ordered checks [1,2] (not shared-checkout-collision's 3). Genuine collision text 'two sessions edited the same checkout, index.lock left behind' -> shared-checkout-collision 0.9; reap+collision and LORE-034 bare-'worktree deleted'+sibling probes -> shared-checkout-collision 0.9 (pins passed). 'no space left on device' and 'truncated JSONL'/'truncated JSONL record' -> disk-pressure-corruption 0.9 via lore/classes.py:228-231 signatures. 'connection refused' -> unclassified 0.00 (classify and consult_failure matched=False). Honesty thresholds untouched: git show 1c50972 touches only lore/classes.py + tests; lore/classifier.py:24-46 still KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, KEYWORD_CONFIDENCE_MAX=0.5, and 1-keyword short probes ('drain','docs stale','gateway','volume') all return unclassified 0.0. Full fresh suite: `uv run pytest tests/ -q` -> exit 0, '608 passed in 6.88s'; adjacent pins (test_lore034/test_lore041/test_lore043/test_classifier/test_classes) -> '64 passed in 0.15s'."
+    },
+    {
+      "criterion": "Derived: the LORE-007 tick-start consult path actually reaches the fixed classification (consult/consult_failure wire classify and the compiled per-class runbook checks)",
+      "status": "PASS",
+      "detail": "lore/consult.py:104 `top = classify(text)` consumes the classifier, and _failure_suggestion (lore/consult.py:176-200) compiles the class runbook to emit ordered checks. Live run: consult_failure('Worktree reap data loss') -> matched=True, matched_classes ['worktree-reap-data-loss'], top suggestion class_id 'worktree-reap-data-loss', name 'Worktree reap data loss', check_count 2, orders [1,2]; consult_failure('worktree reap collision: index.lock fight between sibling workers') -> shared-checkout-collision; consult_failure('no space left on device') -> disk-pressure-corruption (3 checks); consult_failure('connection refused') -> matched False.",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "full coverage \u2014 every file the fix touches was read in full (lore/classes.py 593 lines, lore/classifier.py 352 lines, the new pin file, consult.py consumer path), the fix commit was inspected via git show, and every graded claim was backed by commands run in this conversation: a live-registry round-trip driver, a classify/consult_failure probe battery, and a fresh full-suite pytest run (608 passed). The doc count-token edits (README/INSTALL/CONTRIBUTING/SKILL.md) were verified through the suite's count guard rather than line-by-line prose reading.",
+    "areas": []
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n7:54AM INF scanned ~6781833 bytes (6.78 MB) in 3.71s\n7:54AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 417 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 608 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 37%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1120 chars omitted \u2014 14 line(s)] \u2026\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 608 passed in 12.01s =============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.: Registry has exactly 13 curated classes (get_registry().all_classes() minus unclassified; my driver printed 'curated count: 13' and 'roundtrip failures: 0' sweeping {name, name.lower(), id-as-title} per class through classify_all). The pin is tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself, derived from the live registry (asserts len(curated)==len(SEED_CLASSES), no hand list) \u2014 '7 passed in 0.08s'. Steal fix: lore/classes.py:435-452 adds signature r\"worktree\\s+reap(?:ed|ing)?\\s+data\\s+loss\" and lore/classes.py:73-77 narrows shared-checkout-collision's reap alternative to require sibling/collision/index.lock context; consult_failure('Worktree reap data loss') -> matched ['worktree-reap-data-loss'] with its OWN 2 ordered checks [1,2] (not shared-checkout-collision's 3). Genuine collision text 'two sessions edited the same checkout, index.lock left behind' -> shared-checkout-collision 0.9; reap+collision and LORE-034 bare-'worktree deleted'+sibling probes -> shared-checkout-collision 0.9 (pins passed). 'no space left on device' and 'truncated JSONL'/'truncated JSONL record' -> disk-pressure-corruption 0.9 via lore/classes.py:228-231 signatures. 'connection refused' -> unclassified 0.00 (classify and consult_failure matched=False). Honesty thresholds untouched: git show 1c50972 touches only lore/classes.py + tests; lore/classifier.py:24-46 still KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, KEYWORD_CONFIDENCE_MAX=0.5, and 1-keyword short probes ('drain','docs stale','gateway','volume') all return unclassified 0.0. Full fresh suite: `uv run pytest tests/ -q` -> exit 0, '608 passed in 6.88s'; adjacent pins (test_lore034/test_lore041/test_lore043/test_classifier/test_classes) -> '64 passed in 0.15s'.\n  \u2713 Derived: the LORE-007 tick-start consult path actually reaches the fixed classification (consult/consult_failure wire classify and the compiled per-class runbook checks): lore/consult.py:104 `top = classify(text)` consumes the classifier, and _failure_suggestion (lore/consult.py:176-200) compiles the class runbook to emit ordered checks. Live run: consult_failure('Worktree reap data loss') -> matched=True, matched_classes ['worktree-reap-data-loss'], top suggestion class_id 'worktree-reap-data-loss', name 'Worktree reap data loss', check_count 2, orders [1,2]; consult_failure('worktree reap collision: index.lock fight between sibling workers') -> shared-checkout-collision; consult_failure('no space left on device') -> disk-pressure-corruption (3 checks); consult_failure('connection refused') -> matched False.\nAll 13 curated class names round-trip to themselves through the live registry, the worktree-reap-data-loss name is no longer stolen by shared-checkout-collision (which keeps genuine collision and reap-with-context texts), the canonical disk-pressure phrases resolve, 'connection refused' stays unclassified 0.00, and all thresholds are unchanged \u2014 fresh full suite 608 passed.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.: Registry has exactly 13 curated classes (get_registry().all_classes() minus unclassified; my driver printed 'curated count: 13' and 'roundtrip failures: 0' sweeping {name, name.lower(), id-as-title} per class through classify_all). The pin is tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself, derived from the live registry (asserts len(curated)==len(SEED_CLASSES), no hand list) \u2014 '7 passed in 0.08s'. Steal fix: lore/classes.py:435-452 adds signature r\"worktree\\s+reap(?:ed|ing)?\\s+data\\s+loss\" and lore/classes.py:73-77 narrows shared-checkout-collision's reap alternative to require sibling/collision/index.lock context; consult_failure('Worktree reap data loss') -> matched ['worktree-reap-data-loss'] with its OWN 2 ordered checks [1,2] (not shared-checkout-collision's 3). Genuine collision text 'two sessions edited the same checkout, index.lock left behind' -> shared-checkout-collision 0.9; reap+collision and LORE-034 bare-'worktree deleted'+sibling probes -> shared-checkout-collision 0.9 (pins passed). 'no space left on device' and 'truncated JSONL'/'truncated JSONL record' -> disk-pressure-corruption 0.9 via lore/classes.py:228-231 signatures. 'connection refused' -> unclassified 0.00 (classify and consult_failure matched=False). Honesty thresholds untouched: git show 1c50972 touches only lore/classes.py + tests; lore/classifier.py:24-46 still KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, KEYWORD_CONFIDENCE_MAX=0.5, and 1-keyword short probes ('drain','docs stale','gateway','volume') all return unclassified 0.0. Full fresh suite: `uv run pytest tests/ -q` -> exit 0, '608 passed in 6.88s'; adjacent pins (test_lore034/test_lore041/test_lore043/test_classifier/test_classes) -> '64 passed in 0.15s'.\n  \u2713 Derived: the LORE-007 tick-start consult path actually reaches the fixed classification (consult/consult_failure wire classify and the compiled per-class runbook checks): lore/consult.py:104 `top = classify(text)` consumes the classifier, and _failure_suggestion (lore/consult.py:176-200) compiles the class runbook to emit ordered checks. Live run: consult_failure('Worktree reap data loss') -> matched=True, matched_classes ['worktree-reap-data-loss'], top suggestion class_id 'worktree-reap-data-loss', name 'Worktree reap data loss', check_count 2, orders [1,2]; consult_failure('worktree reap collision: index.lock fight between sibling workers') -> shared-checkout-collision; consult_failure('no space left on device') -> disk-pressure-corruption (3 checks); consult_failure('connection refused') -> matched False.\nAll 13 curated class names round-trip to themselves through the live registry, the worktree-reap-data-loss name is no longer stolen by shared-checkout-collision (which keeps genuine collision and reap-with-context texts), the canonical disk-pressure phrases resolve, 'connection refused' stays unclassified 0.00, and all thresholds are unchanged \u2014 fresh full suite 608 passed.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.",
+                "status": "PASS",
+                "detail": "Registry has exactly 13 curated classes (get_registry().all_classes() minus unclassified; my driver printed 'curated count: 13' and 'roundtrip failures: 0' sweeping {name, name.lower(), id-as-title} per class through classify_all). The pin is tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself, derived from the live registry (asserts len(curated)==len(SEED_CLASSES), no hand list) \u2014 '7 passed in 0.08s'. Steal fix: lore/classes.py:435-452 adds signature r\"worktree\\s+reap(?:ed|ing)?\\s+data\\s+loss\" and lore/classes.py:73-77 narrows shared-checkout-collision's reap alternative to require sibling/collision/index.lock context; consult_failure('Worktree reap data loss') -> matched ['worktree-reap-data-loss'] with its OWN 2 ordered checks [1,2] (not shared-checkout-collision's 3). Genuine collision text 'two sessions edited the same checkout, index.lock left behind' -> shared-checkout-collision 0.9; reap+collision and LORE-034 bare-'worktree deleted'+sibling probes -> shared-checkout-collision 0.9 (pins passed). 'no space left on device' and 'truncated JSONL'/'truncated JSONL record' -> disk-pressure-corruption 0.9 via lore/classes.py:228-231 signatures. 'connection refused' -> unclassified 0.00 (classify and consult_failure matched=False). Honesty thresholds untouched: git show 1c50972 touches only lore/classes.py + tests; lore/classifier.py:24-46 still KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, KEYWORD_CONFIDENCE_MAX=0.5, and 1-keyword short probes ('drain','docs stale','gateway','volume') all return unclassified 0.0. Full fresh suite: `uv run pytest tests/ -q` -> exit 0, '608 passed in 6.88s'; adjacent pins (test_lore034/test_lore041/test_lore043/test_classifier/test_classes) -> '64 passed in 0.15s'."
+              },
+              {
+                "criterion": "Derived: the LORE-007 tick-start consult path actually reaches the fixed classification (consult/consult_failure wire classify and the compiled per-class runbook checks)",
+                "status": "PASS",
+                "detail": "lore/consult.py:104 `top = classify(text)` consumes the classifier, and _failure_suggestion (lore/consult.py:176-200) compiles the class runbook to emit ordered checks. Live run: consult_failure('Worktree reap data loss') -> matched=True, matched_classes ['worktree-reap-data-loss'], top suggestion class_id 'worktree-reap-data-loss', name 'Worktree reap data loss', check_count 2, orders [1,2]; consult_failure('worktree reap collision: index.lock fight between sibling workers') -> shared-checkout-collision; consult_failure('no space left on device') -> disk-pressure-corruption (3 checks); consult_failure('connection refused') -> matched False.",
+                "derived": true
+              }
+            ],
+            "summary": "All 13 curated class names round-trip to themselves through the live registry, the worktree-reap-data-loss name is no longer stolen by shared-checkout-collision (which keeps genuine collision and reap-with-context texts), the canonical disk-pressure phrases resolve, 'connection refused' stays unclassified 0.00, and all thresholds are unchanged \u2014 fresh full suite 608 passed.",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6714
+            },
+            "not_reviewed": {
+              "reason": "full coverage \u2014 every file the fix touches was read in full (lore/classes.py 593 lines, lore/classifier.py 352 lines, the new pin file, consult.py consumer path), the fix commit was inspected via git show, and every graded claim was backed by commands run in this conversation: a live-registry round-trip driver, a classify/consult_failure probe battery, and a fresh full-suite pytest run (608 passed). The doc count-token edits (README/INSTALL/CONTRIBUTING/SKILL.md) were verified through the suite's count guard rather than line-by-line prose reading.",
+              "areas": []
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6714
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"LORE-20261019\"}",
+          "exit_code": 0,
+          "output_sha": "deaa24a283c20dc765141789c42f7d6355a3ba920e7be80fd440ccf7621f3279"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git log --oneline -5 && ls",
+          "exit_code": 0,
+          "output_sha": "d28e29f9fff032f2011504e9dd3e8d044e44e3d1ca58584b67bd3557dacb0d06"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Task LORE-20261019: classifier self-match + worktree-reap signature theft.\\nCriteria: (1) name-to-class round-trip test 13/13 iterating live registry; (2) consult \\\"Worktree reap data loss\\\" -> worktree-reap-data-loss (own checks, not shared-checkout-collision); (3) genuine collision text -> shared-checkout-collision; (4) no-space-left + truncated JSONL -> disk-pressure-corruption; (5) connection refused -> unclassified 0.00; (6) honesty threshold untouched (1-keyword text unlabeled).\\nPlan: read classifier module, tests/test_lore20261019_self_match_dominance.py, class registry; run pytest fresh with -count defeat; run ad-hoc classifier probes for each consult text.\", \"key\": \"plan\"}",
+          "exit_code": 0,
+          "output_sha": "9fb6fa0517fd123e44bb42639a3524652a27adc6c92866cd912cc4a981729fe2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1c50972 --stat && echo ---- && git show 0bfb14c --stat",
+          "exit_code": 0,
+          "output_sha": "56c2cb368006ef6d001f76ea19e66ce54add03abac88670b28181ded1ecb13e6"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && ls lore tests | head -80 && cat .gitreins/config.yaml 2>/dev/null | head -40",
+          "exit_code": 0,
+          "output_sha": "f87612984d468f404a57c0e28a28e29b0d72f50ae70ed2042ff3eef8d352d715"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1c50972 -- lore/classes.py tests/test_lore20261019_self_match_dominance.py",
+          "exit_code": 0,
+          "output_sha": "6ff2ff9e2e9c1714b5fa1321ba9996f15d05099fb722760a62c60a41698cbade"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"lore/classes.py\"}",
+          "exit_code": 0,
+          "output_sha": "bf003d204549e750b7f4535045ac4746cd821d5cecfc588fabde0fdd9be41a48"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 200, \"offset\": 400, \"path\": \"lore/classes.py\"}",
+          "exit_code": 0,
+          "output_sha": "926224cfc53401bb8f463d10b43eedda3b69250d386f42668bc2e6f2496023cf"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/test_lore20261019_self_match_dominance.py\"}",
+          "exit_code": 0,
+          "output_sha": "572999f860ebd98de4b8851cffa7a3e2e5872e78eeec1c98d3520cc29e6b7208"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"lore/classifier.py\"}",
+          "exit_code": 0,
+          "output_sha": "fc8973ce759c6e307a81c7bea43b58b0f02d7f354909f5855465e861343f8b85"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 60, \"offset\": 395, \"path\": \"lore/classifier.py\"}",
+          "exit_code": 1,
+          "output_sha": "14cba576f9b865349deb084ba28caed1a6c19384e29d4b333b43673ad920bd3a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python - <<'EOF'\nfrom lore.classes import SEED_CLASSES, get_registry\nfrom lore.classifier import classify, classify_all, KEYWORD_THRESHOLD, SHORT_KEYWORD_THRESHOLD, SHORT_TEXT_WORD_LIMIT\n\ncurated = [c for c in get_registry().all_classes() if c.id != \"unclassified\"]\nprint(\"curated count:\", len(curated))\nprint(\"thresholds:\", KEYWORD_THRESHOLD, SHORT_KEYWORD_THRESHOLD, SHORT_TEXT_WORD_LIMIT)\n\ndef phrasings(cls):\n    p = [cls.name, cls.name.lower()]\n    ip = cls.id.replace(\"-\", \" \")\n    if ip not in p:\n        p.append(ip)\n    return p\n\nfails = 0\nfor cls in curated:\n    for ph in phrasings(cls):\n        cands = classify_all(ph)\n        top = cands[0]\n        ok = top.class_id == cls.id\n        others = [c.confidence for c in cands if c.class_id not in (cls.id, \"unclassified\")]\n        dom = all(top.confidence >= o for o in others)\n        if not (ok and dom):\n            fails += 1\n            print(\"FAIL\", cls.id, repr(ph), \"->\", top.class_id, top.confidence)\nprint(\"roundtrip failures:\", fails)\n\n# criterion probes\nprobes = {\n    \"Worktree reap data loss\": \"worktree-reap-data-loss\",\n    \"worktree reap data loss\": \"worktree-reap-data-loss\",\n    \"worktree reap collision: index.lock fight between sibling workers\": \"shared-checkout-collision\",\n    \"worktree deleted mid-tick; a sibling worker held index.lock on the same checkout\": \"shared-checkout-collision\",\n    \"no space left on device\": \"disk-pressure-corruption\",\n    \"truncated JSONL record\": \"disk-pressure-corruption\",\n    \"truncated JSONL\": \"disk-pressure-corruption\",\n    \"connection refused\": \"unclassified\",\n    \"fix the flaky test in the parser\": \"unclassified\",\n    \"how do I rename a module\": \"unclassified\",\n}\nfor text, expect in probes.items():\n    r = classify(text)\n    print((\"OK \" if r.class_id == expect else \"BAD\"), repr(text), \"->\", r.class_id, r.confidence, r.matched_signature)\n\n# 1-keyword honesty check\none_kw = classify(\"gateway restart\")\nprint(\"one-keyword probe 'gateway restart':\", one_kw.class_id, one_kw.confidence)\nEOF",
+          "exit_code": 0,
+          "output_sha": "faf03b5a7d5badac6d2c20ecb33f43fd1001a21a001372c142131d7c44436f55"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python - <<'EOF'\nfrom lore.classifier import classify, near_misses\n# keyword-only 1-hit probes on short texts (<=8 words -> short gate 0.3)\nfor t in (\"drain\", \"reap the worktree branch\", \"docs stale\", \"gateway\", \"volume\"):\n    r = classify(t)\n    nm = near_misses(t)\n    print(repr(t), \"->\", r.class_id, r.confidence, \"| near:\", [(n.class_id, round(n.raw_score,3)) for n in nm])\nEOF\necho ==== && cat scripts/test-count.txt && ls scripts | head -30",
+          "exit_code": 0,
+          "output_sha": "c1be67a34aff577090d8aaca84dea0a89ac1cc63a2badc8b721bb75fc78cb59a"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"lore/consult.py\", \"regex\": \"classify|classify_all\"}",
+          "exit_code": 0,
+          "output_sha": "3031f77ec905101bab9d1c686722529d13ece81eab7382f1c9e914b0d9552892"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && sed -n 90,200p lore/consult.py",
+          "exit_code": 0,
+          "output_sha": "3936487c1b675ff300d715aa64c3c10ae6bc3dd1ac192eb2fcc2e297dd5c7fff"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && ls runbook* docs 2>/dev/null; grep -rn \"worktree-reap-data-loss\" --include=\"*.py\" lore | grep -v __pycache__ | head",
+          "exit_code": 0,
+          "output_sha": "b9a390c8800c1a5a8b898859a3e5d0ba6b1ab87450a737a2efd548f5a6c263f2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python - <<'EOF'\nfrom lore.consult import consult_failure\nfor t in (\"Worktree reap data loss\",\n          \"worktree reap data loss\",\n          \"worktree reap collision: index.lock fight between sibling workers\",\n          \"no space left on device\",\n          \"truncated JSONL record\",\n          \"connection refused\"):\n    r = consult_failure(t)\n    print(repr(t))\n    print(\"  matched:\", r.matched, r.matched_classes)\n    if r.suggestions:\n        s = r.suggestions[0]\n        print(\"  top suggestion:\", s[\"class_id\"], \"| name:\", s[\"name\"], \"| checks:\", s[\"check_count\"], [c[\"order\"] for c in s[\"checks\"]])\nEOF",
+          "exit_code": 0,
+          "output_sha": "db5b1c735185da8231a216b027082a73f137ae553a76bf1aa8cab6c849b1f0a4"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python -m pytest tests/ -q -p no:cacheprovider 2>&1 | tail -5",
+          "exit_code": 0,
+          "output_sha": "2e354aa222895dc38f8f6e2952d95784c2e5afd023d82d4b0d0a8b0d3ea2d9c3"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && (uv run pytest tests/ -q 2>&1 | tail -6) || (which pytest; pytest tests/ -q 2>&1 | tail -6)",
+          "exit_code": 0,
+          "output_sha": "d2c0fd9bb63bd07298991ebcb56be87cc6e029d9eb613d093ef742db17e89740"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_lore20261019_self_match_dominance.py -v 2>&1 | tail -14 && grep -rn \"SEED_CLASSES\\|all_classes()\" tests/test_classes.py | head -8",
+          "exit_code": 0,
+          "output_sha": "8ea566e880f1bb73659b0ba1bfb7fbe83e6d79cfd295ebb37c526fe0a5566786"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"c0 round-trip: PASS. My own driver iterating the live registry over {name, name.lower(), id-as-title} phrasings: \\\"curated count: 13\\\", \\\"roundtrip failures: 0\\\". Same pin in tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself PASSED (uv run pytest output, 7 passed in 0.08s).\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "3c31cc5530ca4edcb809b2c5ca2ed51fe068afc33ec4e6a909f80ef8944627d9"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"c1 reap consult: PASS. consult_failure(\\\"Worktree reap data loss\\\") -> matched ['worktree-reap-data-loss'], top suggestion worktree-reap-data-loss with its OWN 2 checks (orders [1,2]), not shared-checkout-collision (which compiles 3 checks). classify() 0.9 with matched_signature \\\"Worktree reap data loss\\\".\", \"key\": \"verified_1\"}",
+          "exit_code": 0,
+          "output_sha": "067bc3033005fe7887cde46b739bec807af7cd2399d88262c872e8b0a4c9d740"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"c2 genuine collision + reap-with-context: PASS. classify(\\\"two sessions edited the same checkout, index.lock left behind\\\") -> shared-checkout-collision 0.9 (pin in test_genuine_collision_text_still_resolves_collision PASSED). Reap-with-sibling-context \\\"worktree reap collision: index.lock fight between sibling workers\\\" -> shared-checkout-collision 0.9, and LORE-034 bare \\\"worktree deleted\\\"+sibling text -> shared-checkout-collision 0.9 (my probe OK; pins passed). Narrowed reap alternative r\\\"worktree\\\\s+(reap\\\\b.{0,60}(sibling|collision|index\\\\.lock|swept)|collision)\\\" at lore/classes.py:77 preserves both.\", \"key\": \"verified_2\"}",
+          "exit_code": 0,
+          "output_sha": "5bcebd30800b59ed1a22dc389d7a102eed0cdf7e7e706a51039c1e8b1c2fcd01"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"c3 disk-pressure canonical: PASS. classify(\\\"no space left on device\\\") -> disk-pressure-corruption 0.9 sig; \\\"truncated JSONL record\\\" and bare \\\"truncated JSONL\\\" -> disk-pressure-corruption 0.9 sig. consult_failure resolves disk-pressure-corruption with 3 checks. Pins test_disk_pressure_canonical_phrases_resolve PASSED.\", \"key\": \"verified_3\"}",
+          "exit_code": 0,
+          "output_sha": "300543dec03dc2aab81161bf1b1875a4aeecd2a41d2c4d6147d3fa072abdf05a"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"c4 honesty/thresholds: PASS. classify(\\\"connection refused\\\") -> unclassified 0.0; consult_failure -> matched False. Constants unchanged vs prior commit: KEYWORD_THRESHOLD 0.6, SHORT_KEYWORD_THRESHOLD 0.3, SHORT_TEXT_WORD_LIMIT 8, KEYWORD_CONFIDENCE_MAX 0.5 (lore/classifier.py:24-46; git diff 1c50972 on classifier.py shows no change to those lines). 1-keyword-only short probes: \\\"drain\\\"->unclassified 0.0, \\\"docs stale\\\"->unclassified 0.0, \\\"gateway\\\"->unclassified 0.0, \\\"volume\\\"->unclassified 0.0. Full suite 608 passed in 6.88s fresh (uv run pytest tests/ -q), including test_lore043_short_text_threshold.py (20 tests) and test_lore041/test_lore034 pins.\", \"key\": \"verified_4\"}",
+          "exit_code": 0,
+          "output_sha": "c1e1fc4f82b7d8adb57d8f73e69504facef7309e99bf74e97c9e2d76ad6fe57c"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"derived_0: the tick-start consult path (lore/consult.py consult/consult_failure) actually reaches the fixed behavior \\u2014 \\\"Worktree reap data loss\\\" consult returns worktree-reap-data-loss with its own compiled checks.\\nverified_derived_0: PASS \\u2014 consult_failure(\\\"Worktree reap data loss\\\") output: matched ['worktree-reap-data-loss'], top suggestion worktree-reap-data-loss name 'Worktree reap data loss' checks 2 orders [1,2]; consult.py:104 `top = classify(text)` wires classify into consult, and _failure_suggestion compiles the class runbook (lore/consult.py:176-200).\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "f7a5e7e798cbb6dc1414a9e3b1c4cbe9d2a48741cf35d1a88586947f45c3086c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_lore034_reap_and_push_classes.py tests/test_lore041_collision_canonical.py tests/test_lore043_short_text_threshold.py tests/test_classifier.py tests/test_classes.py -q 2>&1 | tail -3 && git diff HEAD --stat | tail -3",
+          "exit_code": 0,
+          "output_sha": "c4872a09359040782d7e83dd33e9685fca6439b18966f5374c306cc2c1d19a1b"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Task LORE-20261019 review \\u2014 ALL CHECKS DONE. Given criterion (single composite, index 0) PASS via verified_0..4 (sandbox). Derived criterion (consult wiring reaches fix) PASS via verified_derived_0. Evidence: full-file reads lore/classes.py (593 lines) + lore/classifier.py (352 lines) + tests/test_lore20261019_self_match_dominance.py; git show 1c50972; commands: (a) my round-trip driver over live registry -> \\\"curated count: 13 / roundtrip failures: 0\\\"; (b) probe battery: all OK incl \\\"no space left on device\\\"->disk-pressure-corruption 0.9, \\\"connection refused\\\"->unclassified 0.0; (c) consult_failure battery: reap title -> worktree-reap-data-loss 2 own checks; (d) fresh full suite `uv run pytest tests/ -q` -> \\\"608 passed in 6.88s\\\"; new pin file alone -> \\\"7 passed in 0.08s\\\"; adjacent-pin subset (lore034/lore041/lore043/classifier/classes) -> \\\"64 passed in 0.15s\\\". Working tree clean vs HEAD except board bookkeeping (tasks.jsonl). Verdict COMPLETE.\", \"key\": \"summary_note\"}",
+          "exit_code": 0,
+          "output_sha": "89e75ea39d03e6689fda97cf888ab88dba3ceab00dd0dad3961b9d4bd4260171"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6714
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "",
+    "error": "unparseable reviewer reply: no parseable JSON object in reply: ''",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": "",
+      "reduced_input": true,
+      "input": "reduced"
+    },
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: a name-to-class round-trip test iterating the live registry passes 13/13 (each class name classifies to its own class_id); lore consult Worktree reap data loss returns worktree-reap-data-loss with its own checks and not shared-checkout-collision; genuine collision text still resolves shared-checkout-collision; no space left on device and truncated JSONL resolve disk-pressure-corruption; connection refused still returns unclassified 0.00; the honesty threshold is untouched (a 1-keyword text is still not labeled). FAILIF: any curated class name misclassifies; shared-checkout-collision loses genuine collision text; disk-pressure-corruption still misses the canonical texts; any threshold loosened.: Registry has exactly 13 curated classes (get_registry().all_classes() minus unclassified; my driver printed 'curated count: 13' and 'roundtrip failures: 0' sweeping {name, name.lower(), id-as-title} per class through classify_all). The pin is tests/test_lore20261019_self_match_dominance.py::test_every_curated_class_name_round_trips_to_itself, derived from the live registry (asserts len(curated)==len(SEED_CLASSES), no hand list) \u2014 '7 passed in 0.08s'. Steal fix: lore/classes.py:435-452 adds signature r\"worktree\\s+reap(?:ed|ing)?\\s+data\\s+loss\" and lore/classes.py:73-77 narrows shared-checkout-collision's reap alternative to require sibling/collision/index.lock context; consult_failure('Worktree reap data loss') -> matched ['worktree-reap-data-loss'] with its OWN 2 ordered checks [1,2] (not shared-checkout-collision's 3). Genuine collision text 'two sessions edited the same checkout, index.lock left behind' -> shared-checkout-collision 0.9; reap+collision and LORE-034 bare-'worktree deleted'+sibling probes -> shared-checkout-collision 0.9 (pins passed). 'no space left on device' and 'truncated JSONL'/'truncated JSONL record' -> disk-pressure-corruption 0.9 via lore/classes.py:228-231 signatures. 'connection refused' -> unclassified 0.00 (classify and consult_failure matched=False). Honesty thresholds untouched: git show 1c50972 touches only lore/classes.py + tests; lore/classifier.py:24-46 still KEYWORD_THRESHOLD=0.6, SHORT_KEYWORD_THRESHOLD=0.3, SHORT_TEXT_WORD_LIMIT=8, KEYWORD_CONFIDENCE_MAX=0.5, and 1-keyword short probes ('drain','docs stale','gateway','volume') all return unclassified 0.0. Full fresh suite: `uv run pytest tests/ -q` -> exit 0, '608 passed in 6.88s'; adjacent pins (test_lore034/test_lore041/test_lore043/test_classifier/test_classes) -> '64 passed in 0.15s'.\n  \u2713 Derived: the LORE-007 tick-start consult path actually reaches the fixed classification (consult/consult_failure wire classify and the compiled per-class runbook checks): lore/consult.py:104 `top = classify(text)` consumes the classifier, and _failure_suggestion (lore/consult.py:176-200) compiles the class runbook to emit ordered checks. Live run: consult_failure('Worktree reap data loss') -> matched=True, matched_classes ['worktree-reap-data-loss'], top suggestion class_id 'worktree-reap-data-loss', name 'Worktree reap data loss', check_count 2, orders [1,2]; consult_failure('worktree reap collision: index.lock fight between sibling workers') -> shared-checkout-collision; consult_failure('no space left on device') -> disk-pressure-corruption (3 checks); consult_failure('connection refused') -> matched False.\nAll 13 curated class names round-trip to themselves through the live registry, the worktree-reap-data-loss name is no longer stolen by shared-checkout-collision (which keeps genuine collision and reap-with-context texts), the canonical disk-pressure phrases resolve, 'connection refused' stays unclassified 0.00, and all thresholds are unchanged \u2014 fresh full suite 608 passed.\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-06T12:57:53.574478",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-06T12:57:53.606870+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 65283,
+        "truncated": false,
+        "source": "git show c70b73e3c805"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 62317,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "LORE-20261019"
+  }
+}
