@@ -70,14 +70,18 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
         ),
         signature_patterns=(
             r"index\.lock",
-            r"worktree\s+(reap\b|collision)",
-            # LORE-034: bare "worktree deleted" belongs to the collision
-            # family only WITH sibling/collision context — the specific
+            # LORE-20261019: the reap alternative now requires sibling/
+            # collision context — the same doctrine as the "worktree
+            # deleted" branch below. The bare "worktree reap" alternative
+            # used to STEAL the reap class's own registry-sibling name
+            # ("worktree reap data loss" classified HERE at 0.90, routing
+            # the tick-start consult to the wrong runbook). The specific
             # reap-classified-merged loss (zero commits / never committed)
             # is the dedicated worktree-reap-data-loss class, which sits
             # AFTER this class in the registry, so the generic alternative
             # must not swallow its phrasings (first class wins in the
             # classifier's registry order).
+            r"worktree\s+(reap\b.{0,60}(sibling|collision|index\.lock|swept)|collision)",
             r"worktree\s+deleted.{0,60}(sibling|collision|index\.lock|swept)",
             r"(sibling|concurrent)\s+worker\s+.{0,40}(reset|stage|sweep|checkout)",
             # LORE-023 (dogfood 2026-09-25 run 3): the shared-checkout family
@@ -101,6 +105,12 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
             # bare git-collision "overwritten").
             r"would\s+be\s+overwritten\s+by\s+checkout",
             r"please\s+commit\s+your\s+changes\s+or\s+stash",
+            # LORE-20261019: the class's own name must round-trip — the
+            # title-shaped phrase "Shared checkout collision" carries none
+            # of the incident vocabulary above and measured unclassified
+            # 0.00. Token-exact: the name phrase only, never the sentence
+            # around it.
+            r"shared\s+checkout\s+collision",
         ),
         keywords=(
             "index.lock",
@@ -170,8 +180,17 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
         ),
         signature_patterns=(
             r"ENOSPC",
-            r"disk\s+pressure.{0,60}corrupt",
+            # LORE-20261019: name round-trip — "Disk-pressure corruption"
+            # (hyphenated) never matched the space-only branch below it.
+            r"disk[-\s]pressure.{0,60}corrupt",
             r"(sqlite|database)\s+header\s+(wip|corrupt|truncat)",
+            # LORE-20261019: the canonical disk-full error text and the
+            # class's own descriptor phrase measured unclassified 0.00
+            # (keyword-only evidence below the short-text gate). Absorb
+            # the canonical phrases as signatures, never loosen thresholds;
+            # matched_signature stays token-exact.
+            r"no\s+space\s+left\s+on\s+device",
+            r"truncated\s+JSONL",
         ),
         keywords=(
             "ENOSPC",
@@ -196,6 +215,10 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
             r"fleet\.toml\s+.{0,40}(but|while).{0,40}\bDB\b",
             r"\bDB\b.{0,40}(but|while).{0,40}fleet\.toml",
             r"cooldown\s+(authority|pin|state)\s+drift",
+            # LORE-20261019: the class's own name round-trips by signature
+            # (the slash-separated title shape carries no incident
+            # vocabulary; token-exact name phrase only).
+            r"cooldown\s*(?:/\s*)?pin\s+drift",
         ),
         keywords=("cooldown", "fleet.toml", "pin", "drift", "paused", "dual-store"),
         provenance=SEED_PROVENANCE
@@ -212,6 +235,11 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
             r"40[13]\s+Unauthorized.{0,60}rotat",
             r"rotat(ed|ion).{0,40}(expired|revoked|401)",
             r"expired\s+key.{0,60}(re-?issu|401|auth)",
+            # LORE-20261019: the class's own name round-trips — "Key
+            # rotation / expiry" (and the slash-less title shape) never
+            # matched the "expired" spelling in the patterns above.
+            # Token-exact name phrase only.
+            r"key\s+rotation(?:\s*/\s*|\s+)expir(?:y|ed)",
         ),
         keywords=(
             "401",
@@ -236,6 +264,11 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
             r"guard\s+(pass|result).{0,80}not\s+gate[- ]equivalent",
             r"(worktree|control).{0,60}(pass|fail).{0,40}main[- ]tree",
             r"gate\s+(fail|equivalence).{0,80}same\s+commit",
+            # LORE-20261019: the class's own name round-trips — the
+            # slash-separated title shape and the bare "guard degradation"
+            # title carried no signature vocabulary. Token-exact name
+            # phrase only.
+            r"guard\s*(?:/\s*gate)?\s+degradation",
         ),
         keywords=(
             "guard",
@@ -380,6 +413,10 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
             r"stale\s+(test|doc|docs)\s+count",
             r"docs?\s+drift(ed|ing)?(?=\s|!|\.|,|$)",
             r"count[- ]sync\s+guard",
+            # LORE-20261019: the class's own name round-trips — "Docs count
+            # drift" carries none of the mismatch-shaped vocabulary above.
+            # Token-exact name phrase only.
+            r"docs?\s+count\s+drift",
         ),
         keywords=(
             "docs",
@@ -412,6 +449,13 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
         # confirmation" is a HEALTHY post-merge reap, not data loss — no
         # pattern fires without an un-committed-work marker.
         signature_patterns=(
+            # LORE-20261019: the class's own name round-trips by signature —
+            # shared-checkout-collision's bare "worktree reap" alternative
+            # used to steal exactly this phrase at 0.90 (its reap branch now
+            # requires sibling/collision context, so the name lands HERE,
+            # the registry-later class that owns it). Token-exact: the name
+            # phrase only, never the surrounding sentence.
+            r"worktree\s+reap(?:ed|ing)?\s+data\s+loss",
             r"reap(ed|er|s)?\s+deleted\s+(a\s+|the\s+)?(fresh\s+)?zero[- ]commit\s+worktree",
             r"deleted\s+(a\s+|the\s+)?(fresh\s+)?zero[- ]commit\s+worktree",
             r"zero[- ]commit\s+worktree\s+(vanished|deleted|gone)(?=\s|!|\.|,|$)",
@@ -455,6 +499,11 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
             r"push\s+(was\s+)?rejected.{0,60}(non[- ]fast[- ]forward|diverged|remote\s+advanced|origin\s+advanced)",
             r"(origin|remote)\s+(has\s+)?(diverged|advanced)",
             r"pull\s+--rebase",
+            # LORE-20261019: the class's own name round-trips — "Fast-forward
+            # push reject" has no divergence marker in the sentence-shaped
+            # patterns above (the name IS the divergence marker). Token-exact
+            # name phrase only; auth-shaped refusals stay excluded.
+            r"fast[- ]forward\s+push\s+reject(?:ed|ion)?",
         ),
         keywords=(
             "non-fast-forward",
