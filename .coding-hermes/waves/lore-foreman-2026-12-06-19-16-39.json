@@ -1,0 +1,40 @@
+{
+  "tick_id": "lore-foreman-2026-12-06-19-16-39",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "wave",
+  "recovery_summary": "Recovery injection cited lore-foreman-2026-11-29-16-44-11; its manifest was ALREADY CLOSED (finished_at 2026-11-30T17:20:00Z, recovery_note names verifying tick lore-foreman-2026-11-30-17-08-30, 0 worker branches). Injection stale; recovered nothing.",
+  "wave_note": "2 independent ready rows (both depends_on empty, disjoint file seams). QA-LORE-9 excluded: deferred/owner-routed to coding-hermes-tools QA. COS plan review ruling CHANGES (deleg_3585a5ef): merge LORE-20261206 FIRST, re-derive 0.3.1 changelog against post-B tip (one foreman-added entry at the A merge), merge RELEASE-LORE-011 LAST; RELEASE-LORE-011 stays PENDING after prep (owner-gated 'once authorized --dry-run --authorized' leg = residual; evidence via boardctl --note + events line, NO status flip); worker A commits bump BEFORE release.sh --dry-run so the captured refusal lands on the authorization rung; exact-candidate CI binds to final post-merge tip. Base sha 9e93a4f + bookkeeping commit.",
+  "base_sha": "9e93a4f58f263a150f2f5ccc6cf6a6a94856785e",
+  "cos_review": {"delegation_id": "deleg_3585a5ef", "ruling": "CHANGES (adopted)", "reviewer_seat": "in-process subagent glm-5.3-flash"},
+  "worker_seat": {"model": "z-ai/glm-5.3-flashx", "provider": "commandcode"},
+  "merge_order": ["LORE-20261206", "RELEASE-LORE-011"],
+  "rows": [
+    {
+      "id": "LORE-20261206",
+      "priority": "P3",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261206",
+      "branch": "wt/LORE-20261206",
+      "seat": "z-ai/glm-5.3-flashx@commandcode",
+      "brief": "/tmp/lore-brief-LORE-20261206-20261206-191639.txt",
+      "gitreins_task": "LORE-20261206",
+      "scope": "skills/lore-usage/SKILL.md only: fix 5 stale citations of completed rows (findings live-verified before editing)"
+    },
+    {
+      "id": "RELEASE-LORE-011",
+      "priority": "P2",
+      "status_at_manifest_write": "pending",
+      "worktree": "/home/kara/worktrees/lore-RELEASE-LORE-011",
+      "branch": "wt/RELEASE-LORE-011",
+      "seat": "z-ai/glm-5.3-flashx@commandcode",
+      "brief": "/tmp/lore-brief-RELEASE-LORE-011-20261206-191639.txt",
+      "gitreins_task": "RELEASE-LORE-011",
+      "scope": "PREP ONLY: bump 0.3.0->0.3.1 in pyproject.toml+lore/__init__.py, promote CHANGELOG 0.3.1 section, capture release.sh --dry-run refusal at clean tree. NO tag/publish/--authorized. Row stays PENDING at close."
+    }
+  ],
+  "started_at": "2026-12-06T19:16:39-05:00",
+  "finished_at": null
+}
