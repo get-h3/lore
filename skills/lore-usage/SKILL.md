@@ -50,11 +50,11 @@ exist", run `uv tool upgrade lore` before filing a bug.
   `--reason`. ALLOW → exit 0, DENY → exit 1 with all violations listed.
   `--source qa-dagger|dogfood-dagger` records provenance on the verdict line.
 - `absorb --class X --lesson "..." [--source ...]` — the runbook-update
-  PROPOSAL payload (stdout only, propose-not-write). EXIT-CODE CAVEAT (run 15b,
-  LORE-20261011): an UNKNOWN class prints `{"error": "unknown class 'X'"}` and
-  still exits **0** — unlike `match --class`, `show` and `compile --class`,
-  which exit 2. In a script, do not trust `absorb`'s rc alone: check that the
-  payload carries no `error` key (or pre-validate the id with `lore show X`).
+  PROPOSAL payload (stdout only, propose-not-write). An UNKNOWN class prints
+  `{"error": "unknown class 'X'"}` and exits **2** — the same ladder as
+  `match --class`, `show` and `compile --class` (verified live 2026-12-06;
+  the old exit-0 caveat from run 15b / LORE-20261011 is fixed). The rc is now
+  trustworthy on its own; pre-validating the id with `lore show X` still works.
 - `absorb --window 2h [--trail-file P|--ns N|--source ...]` — sweep a PRIOR
   evidence trail into per-class absorb proposals (stdout only). The trail
   must be a logsey-export payload: a line matching `logsey export` followed by
@@ -118,10 +118,10 @@ exist", run `uv tool upgrade lore` before filing a bug.
 - Fresh-box install (run 4, all three paths pass): anonymous clone works;
   `uv sync --extra dev` ≈9 s incl. a 4 s uv bootstrap from the astral-sh/uv
   GitHub release tarball; pip fallback (`venv` + `pip install -e ".[dev]"`)
-  ≈15 s; `uv tool install` ≈2 s. INSTALL.md does not yet say how to GET uv
-  (its docs' installer is a curl-piped-to-shell one-liner — the tarball
-  route needs only curl+tar), and bare Debian lacks `unzip`, which
-  `uv self update` wants (LORE-044).
+  ≈15 s; `uv tool install` ≈2 s. INSTALL.md now says how to GET uv —
+  LORE-044 (complete, 6dfe3b0) added "### Installing uv" (docs/INSTALL.md),
+  covering the installer and the curl+tar tarball route; bare Debian still
+  lacks `unzip`, which `uv self update` wants.
 
 ## Dev loop
 
@@ -223,17 +223,20 @@ miss. Before scripting, check the shape per verb (or just `--help` that verb):
 A lore runbook is shell strings aimed at OTHER tools; its validity drifts with the
 sibling tool's real CLI, not with lore's own code. Two live truths at HEAD 9b97fa2:
 
-- **gateway-drain-window's logsey checks (orders 1 and 7) do not run on the real logsey
-  CLI** — `logsey query --pattern X --since <wd>` exits 2 ("unexpected second argument");
-  logsey takes ONE quoted SQL string (`logsey query "<sql>"`). The class grades `stale`
-  from its own runbook text (board row LORE-060), not because logsey is missing. Do not
-  "fix" this by removing logsey from PATH in a test — the runbook TEXT is the defect.
-- **`stale` conflates env-absent and drifted at the render layer** — the data layer
-  separates them (`env_absent_orders` vs `drifted_orders`), but the plain-text runbook
-  and the audit table print one word. On a box without logsey, gateway-drain-window
-  reads "stale" for a healthy reason (board row LORE-061). Before treating a stale
-  class as a regression, run `validate --execute` and read `env_absent_orders` vs
-  `drifted_orders` in the JSON, not the table.
+- **gateway-drain-window's logsey checks (orders 1 and 7) now run on the real logsey
+  CLI** — LORE-060 (complete, c439947) rewrote them at `lore/compiler.py` (orders 1
+  and 7) to the ONE quoted SQL string logsey wants (`logsey query "<sql>"`); the old
+  `logsey query --pattern X --since <wd>` shape exits 2 ("unexpected second argument")
+  and was the runbook-TEXT defect, not a missing logsey. On this repo's audit the
+  class now grades `proposal`, not `stale`.
+- **env-absent vs drifted is now rendered distinctly** — LORE-061 (complete,
+  ee3ff77/f704c6e) made the plain-text runbook, audit table AND audit JSON render
+  `env_absent_orders` (an `env_absent` column) beside `drifted_orders`, so a class
+  that lints green minus a missing tool no longer reads "stale" for a healthy reason
+  (verified live 2026-12-06: gateway-drain-window audits as `proposal`). The
+  JSON-first habit still stands: before treating a stale class as a regression, run
+  `validate --execute` and read `env_absent_orders` vs `drifted_orders` in the JSON,
+  not the table.
 
 Fresh-machine install envelope (hand leg, bunker-mvp agent 26678b35, destroyed):
 clone -> uv tarball bootstrap -> `uv venv`+`uv pip install -e ".[dev]"` -> first match:
@@ -368,8 +371,9 @@ When you are mid-incident and pasting a symptom, the verb form you choose change
   0.17 each. Naming the class's own words ("drain 503", ".env clobber", "non-fast-forward") is what clears the gate.
 
 **Do not use this section as a recall complaint.** Paraphrase recall is a filed-and-closed family (LORE-016,
-LORE-023, REVIEW-LORE-002, LORE-043, all complete). `docs/PRD.md:24`'s example (`match "spawn 503"`) does not
-reproduce and is filed for a doc fix as **LORE-070** — the fix is the example or a pointer to `--failure`, not a
+LORE-023, REVIEW-LORE-002, LORE-043, LORE-070, all complete). `docs/PRD.md:24`'s example was fixed by
+**LORE-070** (complete, fad9faf): the PRD now phrases US-1 with a signature-matching phrase
+(`match "gateway drain 503"`, 0.90) and notes the raw `spawn 503` alone stays unclassified — a doc fix, not a
 classifier change.
 
 Ordering contract, re-verified here: every registry class's `checks[].order` is contiguous from 1, ascending in
@@ -380,7 +384,7 @@ runbook top-to-bottom.
 
 At HEAD `a92b577`, the complete CLI path was re-proven: `match`, `match --explain`, `consult --failure`, `compile`, `show`, `validate` plan/execute, `audit`, `absorb` single/window, and `gate`. `compile --format json` returns a one-element JSON list; `show --format json` returns one object. The audit JSON contains `.classes` and `.summary`; a known-plus-novel event control yielded `incident_seen` for the known class and `summary.uncovered_classes` for the novel class. A fresh bunker agent installed `get-h3-lore-0.2.0` and passed the applicable install, CI, upgrade, disconnect, resource, and error-path cells; compose, UI, and persistent-state cells were inapplicable.
 
-The PRD responder example remains intentionally tracked by LORE-070: `match "spawn 503"` is an unclassified near miss, while `consult --failure "spawn 503 while restarting"` returns the gateway-drain-window runbook. Warm timings were 52.5ms for match and 74.7ms for audit over 12 hyperfine runs; cold match was 40–50ms. These are not user-noticeable, so no PERF row was filed.
+The PRD responder example was fixed by LORE-070 (complete, fad9faf): the PRD now matches on a signature phrase. The behavior itself is unchanged and still true: `match "spawn 503"` is an unclassified near miss, while `consult --failure "spawn 503 while restarting"` returns the gateway-drain-window runbook. Warm timings were 52.5ms for match and 74.7ms for audit over 12 hyperfine runs; cold match was 40–50ms. These are not user-noticeable, so no PERF row was filed.
 
 ## Dogfood run 18 (2026-11-23, HEAD 23f800b, v0.3.0 surfaces)
 
