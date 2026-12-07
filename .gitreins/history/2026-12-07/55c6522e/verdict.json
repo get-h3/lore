@@ -1,0 +1,431 @@
+{
+  "task_id": "RELEASE-LORE-013",
+  "task_title": "RELEASE-CUT decision row: authorize and execute the lore v0.3.1 patch cut",
+  "task_criteria": [
+    "PROOF: the board row RELEASE-LORE-013 names version v0.3.1 and its candidate (prep base 311d6da, product-identical to the cut tip) and was filed before the mutation; scripts/release.sh --dry-run --authorized exited 0 at the candidate tip; the authorized cut created annotated tag v0.3.1 at the graded tip, pushed it, and created GitHub Release v0.3.1; no PyPI upload occurred (this project publishes git tags and GitHub Releases only). FAILIF: the decision row is absent, the dry-run did not pass before the cut, the tag points elsewhere than the graded tip, or any PyPI publishing step ran."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "2b4ea7c0422b8b95d61c11cd9979bd75271fedac",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "409493bfdc82474125caca638b07697f73a23dcf8e34740ef32f8ce4fc30a351",
+  "working_tree_dirty_path_count": 9,
+  "items": [
+    {
+      "criterion": "PROOF: the board row RELEASE-LORE-013 names version v0.3.1 and its candidate (prep base 311d6da, product-identical to the cut tip) and was filed before the mutation; scripts/release.sh --dry-run --authorized exited 0 at the candidate tip; the authorized cut created annotated tag v0.3.1 at the graded tip, pushed it, and created GitHub Release v0.3.1; no PyPI upload occurred (this project publishes git tags and GitHub Releases only). FAILIF: the decision row is absent, the dry-run did not pass before the cut, the tag points elsewhere than the graded tip, or any PyPI publishing step ran.",
+      "status": "PASS",
+      "detail": "(a) ROW PRESENT+NAMES VERSION/CANDIDATE: .coding-hermes/board/tasks.jsonl:181 is the RELEASE-LORE-013 row; acceptance_criteria says 'Cut lore v0.3.1 at the CI-green tip carrying product content identical to prep candidate 311d6da' and 'Verify scripts/release.sh --dry-run --authorized exits 0 with an absent v0.3.1 tag; then execute the authorized cut'; filed 2026-12-07T04:14:05Z (events.jsonl:394, event 554 task_created) and committed inside tip 2b4ea7c. (b) FILED BEFORE MUTATION: annotated tag created 2026-12-07 04:20:35Z (git show v0.3.1 tagger date), GitHub Release publishedAt 2026-12-07T04:20:38Z (gh release view v0.3.1) \u2014 row precedes the mutation by ~6.5 minutes. (c) CANDIDATE PRODUCT-IDENTICAL TO CUT TIP: git diff 311d6da 2b4ea7c touches only .coding-hermes/board/*, .gitreins/history/* and CHANGELOG.md (10 files, all bookkeeping); 311d6da is an ancestor of 2b4ea7c (git merge-base --is-ancestor OK); zero product files changed. (d) DRY-RUN EXIT 0 AT CANDIDATE TIP: live reproduction \u2014 throwaway clone checked out at 2b4ea7c with refs/tags/v0.3.1 deleted (tag_exists=NO), 0 dirty files, origin=https://github.com/get-h3/lore.git \u2014 bash scripts/release.sh --dry-run --authorized printed 'ok: CI success on HEAD sha 2b4ea7c\u2026 / ok: version 0.3.1 -> tag v0.3.1 / ok: tag v0.3.1 does not exist / ok: CHANGELOG.md has a promoted [0.3.1] section / ok: cut authorized / DRY-RUN: all checks passed', DRYRUN_EXIT=0 (release.sh mutates nothing in dry-run, scripts/release.sh:92-97); matches the executor's recorded identical reconstruction in .gitreins/history/2026-12-07/b022047e/verdict.json tier2 item detail ('release.sh --dry-run --authorized \u2192 exit_code=0 \u2026 DRY-RUN: all checks passed'). (e) ANNOTATED TAG AT GRADED TIP: git cat-file -t v0.3.1 = 'tag' (annotated, message 'lore v0.3.1'); peels to 2b4ea7c0422b8b95d61c11cd9979bd75271fedac = git rev-parse HEAD = the graded tip (working tree clean, 2b4ea7c is the last commit). (f) PUSHED, NOT MOVED: git ls-remote --tags origin refs/tags/v0.3.1 \u2192 a963bd3084f205c780bb35f52166bbc1267d2334 refs/tags/v0.3.1, peel 2b4ea7c0422b8b95d61c11cd9979bd75271fedac \u2014 local tag object and remote tag object are byte-identical (not just peel), and git reflog show refs/tags/v0.3.1 is empty (no move). (g) GITHUB RELEASE CREATED: gh release view v0.3.1 \u2192 tagName v0.3.1, isDraft:false, publishedAt 2026-12-07T04:20:38Z, url https://github.com/get-h3/lore/releases/tag/v0.3.1; gh release list shows 'v0.3.1 Latest'. (h) NO PYPI: scripts/release.sh:96-100 mutation phase is exactly git tag -a + git push origin <tag> + gh release create --generate-notes --verify-tag (no build/twine/upload); docs/RELEASE.md states 'PyPI publishing is NOT enabled: releases never go to PyPI'; grep -i 'pypi|twine|publish' over .github/workflows/*.yml \u2192 no hits; only PyPI references repo-wide are read-only dep-drift/upgrade-path checks (scripts/dep-drift.sh, scripts/upgrade-path-check.sh). Supporting test evidence: pipeline tier1 at this tip exited 0 with '608 passed in 30.72s'; hosted CI run 47747911016 and tag-gated release-check run 47748601781 both concluded success on headSha 2b4ea7c (gh run list)."
+    },
+    {
+      "criterion": "Derived: the v0.3.1 tag was never moved after creation, and the version stamps agree with the tag (release-check seam holds)",
+      "status": "PASS",
+      "detail": "git reflog show refs/tags/v0.3.1 \u2192 empty (never re-created or moved); local tag object a963bd3084f205c780bb35f52166bbc1267d2334 == remote ls-remote tag object (object-level parity, not just peel). Seam: .github/workflows/release-check.yml:34-79 asserts pyproject.toml version == lore.__version__ == newest numeric CHANGELOG heading == pushed tag name on every v* tag push, and its hosted run at 2026-12-07T04:20:38Z on headSha 2b4ea7c concluded success (gh run list). Locally verified stamps: pyproject.toml `version = \"0.3.1\"`, lore/__init__.py `__version__ = \"0.3.1\"`, CHANGELOG.md '## [0.3.1] \u2014 2026-12-07' promoted (no 'Not released' marker).",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "Release-surface criteria were verified with direct tool evidence (git object/remote inspection, live dry-run re-execution, gh release/run queries, workflow and script reads, full 311d6da\u2192tip diff). Two surfaces were covered indirectly:",
+    "areas": [
+      "body of the auto-generated GitHub Release notes (existence/draft-state/target/publish-time verified; notes text not read)",
+      "one-to-one audit of every CHANGELOG [0.3.1] bullet against a shipped commit (header, promotion state, and product-identity of the cut verified; the per-bullet mapping was taken from the executor's tier-2 verdict detail, not re-derived)"
+    ]
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n11:29PM INF scanned ~6932570 bytes (6.93 MB) in 9.54s\n11:29PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 419 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 608 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 37%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1120 chars omitted \u2014 14 line(s)] \u2026\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 608 passed in 30.72s =============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 PROOF: the board row RELEASE-LORE-013 names version v0.3.1 and its candidate (prep base 311d6da, product-identical to the cut tip) and was filed before the mutation; scripts/release.sh --dry-run --authorized exited 0 at the candidate tip; the authorized cut created annotated tag v0.3.1 at the graded tip, pushed it, and created GitHub Release v0.3.1; no PyPI upload occurred (this project publishes git tags and GitHub Releases only). FAILIF: the decision row is absent, the dry-run did not pass before the cut, the tag points elsewhere than the graded tip, or any PyPI publishing step ran.: (a) ROW PRESENT+NAMES VERSION/CANDIDATE: .coding-hermes/board/tasks.jsonl:181 is the RELEASE-LORE-013 row; acceptance_criteria says 'Cut lore v0.3.1 at the CI-green tip carrying product content identical to prep candidate 311d6da' and 'Verify scripts/release.sh --dry-run --authorized exits 0 with an absent v0.3.1 tag; then execute the authorized cut'; filed 2026-12-07T04:14:05Z (events.jsonl:394, event 554 task_created) and committed inside tip 2b4ea7c. (b) FILED BEFORE MUTATION: annotated tag created 2026-12-07 04:20:35Z (git show v0.3.1 tagger date), GitHub Release publishedAt 2026-12-07T04:20:38Z (gh release view v0.3.1) \u2014 row precedes the mutation by ~6.5 minutes. (c) CANDIDATE PRODUCT-IDENTICAL TO CUT TIP: git diff 311d6da 2b4ea7c touches only .coding-hermes/board/*, .gitreins/history/* and CHANGELOG.md (10 files, all bookkeeping); 311d6da is an ancestor of 2b4ea7c (git merge-base --is-ancestor OK); zero product files changed. (d) DRY-RUN EXIT 0 AT CANDIDATE TIP: live reproduction \u2014 throwaway clone checked out at 2b4ea7c with refs/tags/v0.3.1 deleted (tag_exists=NO), 0 dirty files, origin=https://github.com/get-h3/lore.git \u2014 bash scripts/release.sh --dry-run --authorized printed 'ok: CI success on HEAD sha 2b4ea7c\u2026 / ok: version 0.3.1 -> tag v0.3.1 / ok: tag v0.3.1 does not exist / ok: CHANGELOG.md has a promoted [0.3.1] section / ok: cut authorized / DRY-RUN: all checks passed', DRYRUN_EXIT=0 (release.sh mutates nothing in dry-run, scripts/release.sh:92-97); matches the executor's recorded identical reconstruction in .gitreins/history/2026-12-07/b022047e/verdict.json tier2 item detail ('release.sh --dry-run --authorized \u2192 exit_code=0 \u2026 DRY-RUN: all checks passed'). (e) ANNOTATED TAG AT GRADED TIP: git cat-file -t v0.3.1 = 'tag' (annotated, message 'lore v0.3.1'); peels to 2b4ea7c0422b8b95d61c11cd9979bd75271fedac = git rev-parse HEAD = the graded tip (working tree clean, 2b4ea7c is the last commit). (f) PUSHED, NOT MOVED: git ls-remote --tags origin refs/tags/v0.3.1 \u2192 a963bd3084f205c780bb35f52166bbc1267d2334 refs/tags/v0.3.1, peel 2b4ea7c0422b8b95d61c11cd9979bd75271fedac \u2014 local tag object and remote tag object are byte-identical (not just peel), and git reflog show refs/tags/v0.3.1 is empty (no move). (g) GITHUB RELEASE CREATED: gh release view v0.3.1 \u2192 tagName v0.3.1, isDraft:false, publishedAt 2026-12-07T04:20:38Z, url https://github.com/get-h3/lore/releases/tag/v0.3.1; gh release list shows 'v0.3.1 Latest'. (h) NO PYPI: scripts/release.sh:96-100 mutation phase is exactly git tag -a + git push origin <tag> + gh release create --generate-notes --verify-tag (no build/twine/upload); docs/RELEASE.md states 'PyPI publishing is NOT enabled: releases never go to PyPI'; grep -i 'pypi|twine|publish' over .github/workflows/*.yml \u2192 no hits; only PyPI references repo-wide are read-only dep-drift/upgrade-path checks (scripts/dep-drift.sh, scripts/upgrade-path-check.sh). Supporting test evidence: pipeline tier1 at this tip exited 0 with '608 passed in 30.72s'; hosted CI run 47747911016 and tag-gated release-check run 47748601781 both concluded success on headSha 2b4ea7c (gh run list).\n  \u2713 Derived: the v0.3.1 tag was never moved after creation, and the version stamps agree with the tag (release-check seam holds): git reflog show refs/tags/v0.3.1 \u2192 empty (never re-created or moved); local tag object a963bd3084f205c780bb35f52166bbc1267d2334 == remote ls-remote tag object (object-level parity, not just peel). Seam: .github/workflows/release-check.yml:34-79 asserts pyproject.toml version == lore.__version__ == newest numeric CHANGELOG heading == pushed tag name on every v* tag push, and its hosted run at 2026-12-07T04:20:38Z on headSha 2b4ea7c concluded success (gh run list). Locally verified stamps: pyproject.toml `version = \"0.3.1\"`, lore/__init__.py `__version__ = \"0.3.1\"`, CHANGELOG.md '## [0.3.1] \u2014 2026-12-07' promoted (no 'Not released' marker).\nEvery clause of the RELEASE-LORE-013 proof holds on direct evidence: the decision row (tasks.jsonl:181, filed 04:14:05Z) precedes the cut (tag 04:20:35Z, release 04:20:38Z); the candidate 311d6da differs from the graded tip 2b4ea7c only in board/evidence/changelog files; the dry-run exits 0 in a live reconstruction of the pre-cut state; the annotated, pushed tag peels to the graded tip with object-level remote parity; the GitHub Release exists; and no PyPI step exists anywhere in the release path. [uncovered failure paths: failure mode 1 (An operator cuts on a sha with unverified CI by passing --skip-ci-check during a gh-auth outage (script only WARNs)): detected_by is empty \u2014 uncovered failure path]",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n\n\u2026 [3733 chars omitted \u2014 1 line(s)] \u2026\n  \u2713 Derived: the v0.3.1 tag was never moved after creation, and the version stamps agree with the tag (release-check seam holds): git reflog show refs/tags/v0.3.1 \u2192 empty (never re-created or moved); local tag object a963bd3084f205c780bb35f52166bbc1267d2334 == remote ls-remote tag object (object-level parity, not just peel). Seam: .github/workflows/release-check.yml:34-79 asserts pyproject.toml version == lore.__version__ == newest numeric CHANGELOG heading == pushed tag name on every v* tag push, and its hosted run at 2026-12-07T04:20:38Z on headSha 2b4ea7c concluded success (gh run list). Locally verified stamps: pyproject.toml `version = \"0.3.1\"`, lore/__init__.py `__version__ = \"0.3.1\"`, CHANGELOG.md '## [0.3.1] \u2014 2026-12-07' promoted (no 'Not released' marker).\nEvery clause of the RELEASE-LORE-013 proof holds on direct evidence: the decision row (tasks.jsonl:181, filed 04:14:05Z) precedes the cut (tag 04:20:35Z, release 04:20:38Z); the candidate 311d6da differs from the graded tip 2b4ea7c only in board/evidence/changelog files; the dry-run exits 0 in a live reconstruction of the pre-cut state; the annotated, pushed tag peels to the graded tip with object-level remote parity; the GitHub Release exists; and no PyPI step exists anywhere in the release path. [uncovered failure paths: failure mode 1 (An operator cuts on a sha with unverified CI by passing --skip-ci-check during a gh-auth outage (script only WARNs)): detected_by is empty \u2014 uncovered failure path]",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: the board row RELEASE-LORE-013 names version v0.3.1 and its candidate (prep base 311d6da, product-identical to the cut tip) and was filed before the mutation; scripts/release.sh --dry-run --authorized exited 0 at the candidate tip; the authorized cut created annotated tag v0.3.1 at the graded tip, pushed it, and created GitHub Release v0.3.1; no PyPI upload occurred (this project publishes git tags and GitHub Releases only). FAILIF: the decision row is absent, the dry-run did not pass before the cut, the tag points elsewhere than the graded tip, or any PyPI publishing step ran.",
+                "status": "PASS",
+                "detail": "(a) ROW PRESENT+NAMES VERSION/CANDIDATE: .coding-hermes/board/tasks.jsonl:181 is the RELEASE-LORE-013 row; acceptance_criteria says 'Cut lore v0.3.1 at the CI-green tip carrying product content identical to prep candidate 311d6da' and 'Verify scripts/release.sh --dry-run --authorized exits 0 with an absent v0.3.1 tag; then execute the authorized cut'; filed 2026-12-07T04:14:05Z (events.jsonl:394, event 554 task_created) and committed inside tip 2b4ea7c. (b) FILED BEFORE MUTATION: annotated tag created 2026-12-07 04:20:35Z (git show v0.3.1 tagger date), GitHub Release publishedAt 2026-12-07T04:20:38Z (gh release view v0.3.1) \u2014 row precedes the mutation by ~6.5 minutes. (c) CANDIDATE PRODUCT-IDENTICAL TO CUT TIP: git diff 311d6da 2b4ea7c touches only .coding-hermes/board/*, .gitreins/history/* and CHANGELOG.md (10 files, all bookkeeping); 311d6da is an ancestor of 2b4ea7c (git merge-base --is-ancestor OK); zero product files changed. (d) DRY-RUN EXIT 0 AT CANDIDATE TIP: live reproduction \u2014 throwaway clone checked out at 2b4ea7c with refs/tags/v0.3.1 deleted (tag_exists=NO), 0 dirty files, origin=https://github.com/get-h3/lore.git \u2014 bash scripts/release.sh --dry-run --authorized printed 'ok: CI success on HEAD sha 2b4ea7c\u2026 / ok: version 0.3.1 -> tag v0.3.1 / ok: tag v0.3.1 does not exist / ok: CHANGELOG.md has a promoted [0.3.1] section / ok: cut authorized / DRY-RUN: all checks passed', DRYRUN_EXIT=0 (release.sh mutates nothing in dry-run, scripts/release.sh:92-97); matches the executor's recorded identical reconstruction in .gitreins/history/2026-12-07/b022047e/verdict.json tier2 item detail ('release.sh --dry-run --authorized \u2192 exit_code=0 \u2026 DRY-RUN: all checks passed'). (e) ANNOTATED TAG AT GRADED TIP: git cat-file -t v0.3.1 = 'tag' (annotated, message 'lore v0.3.1'); peels to 2b4ea7c0422b8b95d61c11cd9979bd75271fedac = git rev-parse HEAD = the graded tip (working tree clean, 2b4ea7c is the last commit). (f) PUSHED, NOT MOVED: git ls-remote --tags origin refs/tags/v0.3.1 \u2192 a963bd3084f205c780bb35f52166bbc1267d2334 refs/tags/v0.3.1, peel 2b4ea7c0422b8b95d61c11cd9979bd75271fedac \u2014 local tag object and remote tag object are byte-identical (not just peel), and git reflog show refs/tags/v0.3.1 is empty (no move). (g) GITHUB RELEASE CREATED: gh release view v0.3.1 \u2192 tagName v0.3.1, isDraft:false, publishedAt 2026-12-07T04:20:38Z, url https://github.com/get-h3/lore/releases/tag/v0.3.1; gh release list shows 'v0.3.1 Latest'. (h) NO PYPI: scripts/release.sh:96-100 mutation phase is exactly git tag -a + git push origin <tag> + gh release create --generate-notes --verify-tag (no build/twine/upload); docs/RELEASE.md states 'PyPI publishing is NOT enabled: releases never go to PyPI'; grep -i 'pypi|twine|publish' over .github/workflows/*.yml \u2192 no hits; only PyPI references repo-wide are read-only dep-drift/upgrade-path checks (scripts/dep-drift.sh, scripts/upgrade-path-check.sh). Supporting test evidence: pipeline tier1 at this tip exited 0 with '608 passed in 30.72s'; hosted CI run 47747911016 and tag-gated release-check run 47748601781 both concluded success on headSha 2b4ea7c (gh run list)."
+              },
+              {
+                "criterion": "Derived: the v0.3.1 tag was never moved after creation, and the version stamps agree with the tag (release-check seam holds)",
+                "status": "PASS",
+                "detail": "git reflog show refs/tags/v0.3.1 \u2192 empty (never re-created or moved); local tag object a963bd3084f205c780bb35f52166bbc1267d2334 == remote ls-remote tag object (object-level parity, not just peel). Seam: .github/workflows/release-check.yml:34-79 asserts pyproject.toml version == lore.__version__ == newest numeric CHANGELOG heading == pushed tag name on every v* tag push, and its hosted run at 2026-12-07T04:20:38Z on headSha 2b4ea7c concluded success (gh run list). Locally verified stamps: pyproject.toml `version = \"0.3.1\"`, lore/__init__.py `__version__ = \"0.3.1\"`, CHANGELOG.md '## [0.3.1] \u2014 2026-12-07' promoted (no 'Not released' marker).",
+                "derived": true
+              }
+            ],
+            "summary": "Every clause of the RELEASE-LORE-013 proof holds on direct evidence: the decision row (tasks.jsonl:181, filed 04:14:05Z) precedes the cut (tag 04:20:35Z, release 04:20:38Z); the candidate 311d6da differs from the graded tip 2b4ea7c only in board/evidence/changelog files; the dry-run exits 0 in a live reconstruction of the pre-cut state; the annotated, pushed tag peels to the graded tip with object-level remote parity; the GitHub Release exists; and no PyPI step exists anywhere in the release path. [uncovered failure paths: failure mode 1 (An operator cuts on a sha with unverified CI by passing --skip-ci-check during a gh-auth outage (script only WARNs)): detected_by is empty \u2014 uncovered failure path]",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6512
+            },
+            "not_reviewed": {
+              "reason": "Release-surface criteria were verified with direct tool evidence (git object/remote inspection, live dry-run re-execution, gh release/run queries, workflow and script reads, full 311d6da\u2192tip diff). Two surfaces were covered indirectly:",
+              "areas": [
+                "body of the auto-generated GitHub Release notes (existence/draft-state/target/publish-time verified; notes text not read)",
+                "one-to-one audit of every CHANGELOG [0.3.1] bullet against a shipped commit (header, promotion state, and product-identity of the cut verified; the per-bullet mapping was taken from the executor's tier-2 verdict detail, not re-derived)"
+              ]
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6512
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"RELEASE-LORE-013\"}",
+          "exit_code": 0,
+          "output_sha": "e4621318718e6d67f38ab71e7f5ac95e1b0825924ddf0bccdcf65ef0fa19720d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git log --oneline -15 && echo \"---TAGS---\" && git tag -l && echo \"---TAG DETAIL---\" && git show v0.3.1 --no-patch 2>/dev/null | head -20",
+          "exit_code": 0,
+          "output_sha": "d72612281b4b68c59790a3d3e44f4868d81a51026f3dc226002a885cf5f24230"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -n \"RELEASE-LORE-013\" .coding-hermes/board/tasks.jsonl | head -5",
+          "exit_code": 0,
+          "output_sha": "5501e50b441f046dbb374bd6127ae3c041d0bc2d7ab686d07a6be69eaa59e508"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -n \"RELEASE-LORE-013\" .coding-hermes/board/events.jsonl | head -5",
+          "exit_code": 0,
+          "output_sha": "78bb8d4146f7681a4cc1136e15337badf947498f655424b3532ce19915579b8a"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"scripts/release.sh\"}",
+          "exit_code": 0,
+          "output_sha": "0652d8a4ad0582279ae638b3f8cef6779f9413d12645550184b14f18af926bb2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git log --oneline 311d6da..2b4ea7c && echo \"---ANCESTRY---\" && git merge-base --is-ancestor 311d6da 2b4ea7c && echo \"311d6da IS ancestor of 2b4ea7c\" && echo \"---REMOTE---\" && git remote -v && echo \"---PUSH STATE---\" && git branch -r --contains v0.3.1 2>/dev/null; git ls-remote --tags origin 2>/dev/null | head",
+          "exit_code": 0,
+          "output_sha": "a387e26fcf476ff7dd585a5c6c3892e249ddb2305467e8ad864c6f13659f4f6d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && echo \"---FULL DIFF 311d6da..2b4ea7c---\" && git diff 311d6da 2b4ea7c --stat && echo \"---PRODUCT FILES DIFF (excluding board/changelog/evidence docs)---\" && git diff 311d6da 2b4ea7c -- . ':(exclude).coding-hermes' ':(exclude)CHANGELOG.md' ':(exclude)docs/evidence' ':(exclude)docs' --stat && echo \"EXIT:$?\" && echo \"---VERSION---\" && grep '^version' pyproject.toml",
+          "exit_code": 0,
+          "output_sha": "d9d8f956322a3763eae79af96501afa1c510953eea95e629722a461b7f7ad626"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn -i \"pypi\\|twine\\|python -m build\\|dist/\\|wheel\" scripts/ .github/ docs/RELEASE.md pyproject.toml 2>/dev/null | grep -v -i \"distribute\\|distribution\" | head -20; echo \"---\"; ls .github/workflows/ 2>/dev/null; ls scripts/",
+          "exit_code": 0,
+          "output_sha": "49ed2cecb9eea37c218859cb896c157fa88bb41cae9f6ae23e9f219da06e6246"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"docs/RELEASE.md\"}",
+          "exit_code": 0,
+          "output_sha": "63c4ee991e0449abc947f6dcbe78bc49025f14acabf70495ba20e87e9e166dfe"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && gh release view v0.3.1 --json tagName,isDraft,publishedAt,createdAt,url,author 2>&1 | head -20; echo \"---RELEASES LIST---\"; gh release list 2>&1 | head -10",
+          "exit_code": 0,
+          "output_sha": "9595883b367f51650c2e8b57717756a04a13509d1b1adb4dfaf4518c0ac8bdb0"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rn \"dry-run\" .gitreins/history/2026-12-06/ .gitreins/history/2026-12-07/ docs/ 2>/dev/null | grep -i \"v0.3.1\\|0.3.1\\|authorized\\|exited 0\\|exit 0\\|DRY-RUN\" | head -20; echo \"---EVENTS around cut---\"; grep -n \"2026-12-07T04:2\" .coding-hermes/board/events.jsonl | head -10",
+          "exit_code": 0,
+          "output_sha": "dc7cecc11fc8783784e0e29529dcb0aefdb8d24ddff348b6770ffd247cb4a165"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && gh run list --limit 10 --json headSha,conclusion,workflowName,displayTitle,createdAt 2>&1 | head -30",
+          "exit_code": 0,
+          "output_sha": "8b2ba57eabfdc7e37cabeac4ece8aa6481febe2f0ebadc28e214c8938ad82653"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && ls docs/qa/evidence/ 2>/dev/null && echo \"---\" && find docs/qa/evidence -type f | head -30 && echo \"---013 dirs---\" && ls docs/qa/evidence/ | grep -i \"013\\|011\"",
+          "exit_code": 0,
+          "output_sha": "edda1e3508b5d6f4dc222e307380c2d741b99a8d1ff743bd8126d0b89cdd3141"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 2b4ea7c --stat && echo \"---CHANGELOG 0.3.1 section---\" && sed -n '/## \\[0.3.1\\]/,/^## \\[0.3.0\\]/p' CHANGELOG.md | head -30",
+          "exit_code": 0,
+          "output_sha": "bf3ccb4486fd11363291aa6f8d7e3798c4f1b62000bc8591a5f2fcd3e8a958f1"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && grep -rln \"all checks passed\" .gitreins docs .coding-hermes 2>/dev/null | head; echo \"---2---\"; grep -rln \"dry-run --authorized\\|--dry-run --authorized\\|DRY-RUN\" .gitreins/history docs/qa/evidence 2>/dev/null | head -20; echo \"---3---\"; ls .gitreins/history/2026-12-07/ 2>/dev/null; ls .gitreins/history/2026-12-06/",
+          "exit_code": 0,
+          "output_sha": "d8f0e04623d08adec1a786301184fbd0d1d818c901a615b4d4bc622734b4c064"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && echo \"=====b022047e summary=====\" && cat .gitreins/history/2026-12-07/b022047e/summary.md && echo \"=====911e7581 files=====\" && ls .gitreins/history/2026-12-07/911e7581/ && echo \"=====911e7581 verdict head=====\" && head -40 .gitreins/history/2026-12-07/911e7581/verdict.json && echo \"=====c4fcab10 verdict head=====\" && head -40 .gitreins/history/2026-12-07/c4fcab10/verdict.json",
+          "exit_code": 0,
+          "output_sha": "7f5878362c93cf27a204ff654c0ec6b813bd2de3bfda171ac65d3253df6aff46"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 - <<'EOF'\nimport json\nfor h in [\"911e7581\",\"b022047e\",\"c4fcab10\"]:\n    p=f\".gitreins/history/2026-12-07/{h}/verdict.json\"\n    d=json.load(open(p))\n    print(\"=\"*20, h, \"=\"*20)\n    print(\"task_id:\", d.get(\"task_id\"), \"| title:\", d.get(\"task_title\"))\n    print(\"commit:\", d.get(\"commit\"), \"| evaluated:\", d.get(\"evaluated_at\"))\n    print(\"summary:\", (d.get(\"summary\") or \"\")[:400])\n    rc = d.get(\"review_criteria\") or d.get(\"criteria\") or []\n    if isinstance(rc, list):\n        for c in rc:\n            if isinstance(c, dict):\n                st=c.get(\"status\"); txt=(c.get(\"criterion\") or c.get(\"text\") or \"\")[:200]\n                det=(c.get(\"detail\") or \"\")[:300]\n                print(f\"  [{st}] {txt}\")\n                print(f\"       detail: {det}\")\n    print()\nEOF",
+          "exit_code": 0,
+          "output_sha": "3e0e9ca1a935a42447511abf48744b8cb383999ef34851889c49f431a698c01e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 - <<'EOF'\nimport json\nd=json.load(open(\".gitreins/history/2026-12-07/b022047e/verdict.json\"))\nst=d.get(\"stages\",{}).get(\"tier2\",{})\nprint(json.dumps(st, indent=1)[:4000])\nEOF",
+          "exit_code": 0,
+          "output_sha": "3ed1e5a03679e3d5b4b5d8fc254351a9fb47290b5734698859c8950cb72bda3f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 - <<'EOF'\nimport json\nd=json.load(open(\".gitreins/history/2026-12-07/b022047e/verdict.json\"))\nst=d.get(\"stages\",{}).get(\"tier2\",{})\nfor s in st.get(\"steps\",[]):\n    for f in s.get(\"findings\",[]) or []:\n        for it in (f.get(\"items\") or []):\n            print(\"STATUS:\", it.get(\"status\"))\n            print(\"CRIT:\", (it.get(\"criterion\") or \"\")[:160])\n            print(\"DETAIL:\", (it.get(\"detail\") or \"\"))\n            print(\"NV:\", it.get(\"not_verifiable_reason\",\"\"))\n            print(\"-\"*60)\nEOF",
+          "exit_code": 0,
+          "output_sha": "2ac88b01b7b10fa7b79aec722f86e05636bb1aec47cbfd72b751be42e8c1ce75"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 - <<'EOF'\nimport json\nd=json.load(open(\".gitreins/history/2026-12-07/b022047e/verdict.json\"))\nst=d.get(\"stages\",{}).get(\"tier2\",{})\nprint(\"tier2 keys:\", list(st.keys()))\nfor s in st.get(\"steps\",[]):\n    print(\"step keys:\", list(s.keys()), \"id:\", s.get(\"id\"))\n    f=s.get(\"findings\")\n    if f is not None:\n        print(\"findings type:\", type(f), \"len:\", len(f) if hasattr(f,'__len__') else '')\n        if isinstance(f, list):\n            for i,x in enumerate(f):\n                print(f\" finding[{i}] keys:\", list(x.keys()) if isinstance(x,dict) else type(x))\nEOF",
+          "exit_code": 0,
+          "output_sha": "7189d3dd122356224cd2ffb29b7e3d14fd52d837df372b18b5a5c6dbddbd4e9a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 - <<'EOF'\nimport json\nd=json.load(open(\".gitreins/history/2026-12-07/b022047e/verdict.json\"))\ns=d[\"stages\"][\"tier2\"][\"steps\"][0]\nprint(\"output len:\", len(s.get(\"output\") or \"\"))\nprint(\"data keys:\", list((s.get(\"data\") or {}).keys()))\nout = s.get(\"output\") or \"\"\n# print the portion mentioning dry-run\nfor chunk in out.split(\"\\n\"):\n    if \"dry\" in chunk.lower() or \"PROOF\" in chunk or \"\u2713\" in chunk or \"\u2717\" in chunk:\n        print(chunk[:400])\nEOF",
+          "exit_code": 0,
+          "output_sha": "18a8cc0e5ac25ecd6d4f1c8a8e4bf3f73007e16bc84a86d1c7155e1d3b0a519d"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python3 - <<'EOF'\nimport json\nd=json.load(open(\".gitreins/history/2026-12-07/b022047e/verdict.json\"))\ns=d[\"stages\"][\"tier2\"][\"steps\"][0]\nfor it in (s.get(\"data\",{}).get(\"items\") or []):\n    print(\"STATUS:\", it.get(\"status\"))\n    print(\"CRIT:\", (it.get(\"criterion\") or \"\")[:250])\n    print(\"DETAIL:\", (it.get(\"detail\") or \"\"))\n    print(\"=\"*70)\nprint(\"SUMMARY:\", s.get(\"data\",{}).get(\"summary\",\"\"))\nprint(\"NOT_REVIEWED:\", json.dumps(s.get(\"data\",{}).get(\"not_reviewed\",{}))[:300])\nEOF",
+          "exit_code": 0,
+          "output_sha": "f55255c44fafe4076c90425d04ea0ac36f7d6d597e2b89c26f3baeda2ef6e557"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && echo \"---TAG REFLOG---\" && git reflog show refs/tags/v0.3.1 2>&1; echo \"---STAMPS---\" && grep '^version' pyproject.toml && grep '__version__' lore/__init__.py && echo \"---WORKFLOWS pypi check---\" && grep -in \"pypi\\|twine\\|publish\" .github/workflows/*.yml; echo \"(none = clean)\"",
+          "exit_code": 0,
+          "output_sha": "9b3f0256aa85179e2f6fb7a1ec1a150038b91ff4af413a393dee951359788465"
+        },
+        {
+          "tool": "run_command",
+          "command": "TMP=$(mktemp -d) && cd /home/kara/get-h3/lore && git clone -q --no-local . \"$TMP/lore-dryrun\" && cd \"$TMP/lore-dryrun\" && git checkout -q 2b4ea7c0422b8b95d61c11cd9979bd75271fedac 2>/dev/null || git checkout -q main && git tag -d v0.3.1 >/dev/null && git status --porcelain | wc -l && git rev-parse HEAD && bash scripts/release.sh --dry-run --authorized; echo \"DRYRUN_EXIT=$?\"; rm -rf \"$TMP\"",
+          "exit_code": 0,
+          "output_sha": "64a94623f558340c290a38e319dc2ff039641c4de8d03697d1b74b6752220ac8"
+        },
+        {
+          "tool": "run_command",
+          "command": "TMP=$(mktemp -d) && cd /home/kara/get-h3/lore && git clone -q --no-local . \"$TMP/lore-dryrun\" && cd \"$TMP/lore-dryrun\" && git checkout -q 2b4ea7c0422b8b95d61c11cd9979bd75271fedac && git tag -d v0.3.1 >/dev/null && git remote set-url origin https://github.com/get-h3/lore.git && echo \"dirty_files=$(git status --porcelain | wc -l) head=$(git rev-parse --short HEAD) tag_exists=$(git rev-parse -q --verify refs/tags/v0.3.1 || echo NO)\" && bash scripts/release.sh --dry-run --authorized; echo \"DRYRUN_EXIT=$?\"; cd /; rm -rf \"$TMP\"",
+          "exit_code": 0,
+          "output_sha": "75feab4e346520c78176b811e1a6e94438021683f8ba4c4c3ae0bc09a216534b"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \".github/workflows/release-check.yml\"}",
+          "exit_code": 0,
+          "output_sha": "3689d6332c5eeed5b37f7a474f5fc4c973938568f6b8c731d257c725468af524"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: (a) Board row: .coding-hermes/board/tasks.jsonl:181 RELEASE-LORE-013, acceptance_criteria names \\\"lore v0.3.1\\\" + \\\"prep candidate 311d6da\\\", created_at 2026-12-07T04:14:05Z (events.jsonl:394 event 554 task_created) \\u2014 committed inside tip 2b4ea7c. (b) Before mutation: tag created 2026-12-07 04:20:35Z (git cat-file tag), GH Release published 04:20:38Z (gh release view) \\u2014 row precedes cut by ~6.5min. (c) Candidate product-identical: git diff 311d6da 2b4ea7c touches only .coding-hermes/*, .gitreins/*, CHANGELOG.md \\u2014 zero product files; 311d6da is ancestor (merge-base --is-ancestor). (d) Dry-run exit 0 at candidate tip: live reproduction in throwaway clone at 2b4ea7c with v0.3.1 deleted, origin=real remote \\u2192 \\\"ok: CI success on HEAD sha 2b4ea7c... / DRY-RUN: all checks passed\\\", DRYRUN_EXIT=0; matches executor's recorded reconstruction (.gitreins/history/2026-12-07/b022047e/verdict.json item detail). (e) Annotated tag at graded tip: git cat-file -t v0.3.1 = \\\"tag\\\" (annotated, msg \\\"lore v0.3.1\\\"), peels to 2b4ea7c = HEAD = graded tip (clean tree, last commit). No move: local tag object a963bd3084 == git ls-remote origin a963bd3084 (identical object, not just peel); tag reflog empty. (f) Pushed: ls-remote origin refs/tags/v0.3.1 = a963bd3084, peel 2b4ea7c0422b8b95d61c11cd9979bd75271fedac (github.com/get-h3/lore). (g) GitHub Release: gh release view v0.3.1 \\u2192 isDraft:false, publishedAt 2026-12-07T04:20:38Z, url .../releases/tag/v0.3.1; gh release list shows v0.3.1 Latest. (h) No PyPI: scripts/release.sh:96-100 mutation = git tag -a + git push origin + gh release create --verify-tag only; docs/RELEASE.md \\\"PyPI publishing is NOT enabled: releases never go to PyPI\\\"; grep -i pypi|twine|publish over .github/workflows \\u2192 no hits; only PyPI mentions are read-only dep-drift checks.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "0265d535fef37da0bada32d7ef24e2ffaf2dad3ec3bc8d95851c0adf338f18ca"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Tag not moved + stamp/tag agreement \\u2014 PASS: (a) git reflog show refs/tags/v0.3.1 \\u2192 empty (tag never re-created/moved); local tag object a963bd3084f205c780bb35f52166bbc1267d2334 == git ls-remote origin refs/tags/v0.3.1 a963bd3084f205c780bb35f52166bbc1267d2334 (identical tag objects, not just peel), peel = 2b4ea7c = HEAD/graded tip. (b) Seam: .github/workflows/release-check.yml:34-79 asserts pyproject.toml version == lore.__version__ == newest numeric CHANGELOG heading == pushed tag name, and the hosted release-check run created 2026-12-07T04:20:38Z on headSha 2b4ea7c concluded success (gh run list). Stamps verified locally: pyproject.toml version = \\\"0.3.1\\\", lore/__init__.py __version__ = \\\"0.3.1\\\"; CHANGELOG.md \\\"## [0.3.1] \\u2014 2026-12-07\\\" promoted and dated.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "9a64e84cb59d371f198ca30842c427bd96af0e35849fd334d7845296e2a98a55"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"derived_0: \\\"The v0.3.1 tag was never moved after creation, and the version stamps agree with the tag (release-check seam holds)\\\"\"}",
+          "exit_code": 1,
+          "output_sha": "af1dde5e0e0821822c3822322fb7ce9a3283e6f097350ca31f1c1a1b478d6944"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"derived_0: \\\"The v0.3.1 tag was never moved after creation, and the version stamps agree with the tag (release-check seam holds)\\\"\", \"key\": \"derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "f661846f701e79bbd2d5fac3f0e429fb40f7d016702ab52a4f867ad525a13aee"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6512
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "No evidenced defects: the change is a well-formed, sequentially consistent append to board event/task logs with no code to review.",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": "{\"findings\":[],\"summary\":\"The diff only appends board bookkeeping data (a sequential task_created event for RELEASE-LORE-013 with consistent id/timestamp/detail formatting and a corresponding tasks.jsonl hunk) with no code changes and no evidence of any defect in the visible lines.\",\"summary\":\"No evidenced defects: the change is a well-formed, sequentially consistent append to board event/task logs with no code to review.\"}",
+      "reduced_input": true,
+      "input": "reduced"
+    },
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 PROOF: the board row RELEASE-LORE-013 names version v0.3.1 and its candidate (prep base 311d6da, product-identical to the cut tip) and was filed before the mutation; scripts/release.sh --dry-run --authorized exited 0 at the candidate tip; the authorized cut created annotated tag v0.3.1 at the graded tip, pushed it, and created GitHub Release v0.3.1; no PyPI upload occurred (this project publishes git tags and GitHub Releases only). FAILIF: the decision row is absent, the dry-run did not pass before the cut, the tag points elsewhere than the graded tip, or any PyPI publishing step ran.: (a) ROW PRESENT+NAMES VERSION/CANDIDATE: .coding-hermes/board/tasks.jsonl:181 is the RELEASE-LORE-013 row; acceptance_criteria says 'Cut lore v0.3.1 at the CI-green tip carrying product content identical to prep candidate 311d6da' and 'Verify scripts/release.sh --dry-run --authorized exits 0 with an absent v0.3.1 tag; then execute the authorized cut'; filed 2026-12-07T04:14:05Z (events.jsonl:394, event 554 task_created) and committed inside tip 2b4ea7c. (b) FILED BEFORE MUTATION: annotated tag created 2026-12-07 04:20:35Z (git show v0.3.1 tagger date), GitHub Release publishedAt 2026-12-07T04:20:38Z (gh release view v0.3.1) \u2014 row precedes the mutation by ~6.5 minutes. (c) CANDIDATE PRODUCT-IDENTICAL TO CUT TIP: git diff 311d6da 2b4ea7c touches only .coding-hermes/board/*, .gitreins/history/* and CHANGELOG.md (10 files, all bookkeeping); 311d6da is an ancestor of 2b4ea7c (git merge-base --is-ancestor OK); zero product files changed. (d) DRY-RUN EXIT 0 AT CANDIDATE TIP: live reproduction \u2014 throwaway clone checked out at 2b4ea7c with refs/tags/v0.3.1 deleted (tag_exists=NO), 0 dirty files, origin=https://github.com/get-h3/lore.git \u2014 bash scripts/release.sh --dry-run --authorized printed 'ok: CI success on HEAD sha 2b4ea7c\u2026 / ok: version 0.3.1 -> tag v0.3.1 / ok: tag v0.3.1 does not exist / ok: CHANGELOG.md has a promoted [0.3.1] section / ok: cut authorized / DRY-RUN: all checks passed', DRYRUN_EXIT=0 (release.sh mutates nothing in dry-run, scripts/release.sh:92-97); matches the executor's recorded identical reconstruction in .gitreins/history/2026-12-07/b022047e/verdict.json tier2 item detail ('release.sh --dry-run --authorized \u2192 exit_code=0 \u2026 DRY-RUN: all checks passed'). (e) ANNOTATED TAG AT GRADED TIP: git cat-file -t v0.3.1 = 'tag' (annotated, message 'lore v0.3.1'); peels to 2b4ea7c0422b8b95d61c11cd9979bd75271fedac = git rev-parse HEAD = the graded tip (working tree clean, 2b4ea7c is the last commit). (f) PUSHED, NOT MOVED: git ls-remote --tags origin refs/tags/v0.3.1 \u2192 a963bd3084f205c780bb35f52166bbc1267d2334 refs/tags/v0.3.1, peel 2b4ea7c0422b8b95d61c11cd9979bd75271fedac \u2014 local tag object and remote tag object are byte-identical (not just peel), and git reflog show refs/tags/v0.3.1 is empty (no move). (g) GITHUB RELEASE CREATED: gh release view v0.3.1 \u2192 tagName v0.3.1, isDraft:false, publishedAt 2026-12-07T04:20:38Z, url https://github.com/get-h3/lore/releases/tag/v0.3.1; gh release list shows 'v0.3.1 Latest'. (h) NO PYPI: scripts/release.sh:96-100 mutation phase is exactly git tag -a + git push origin <tag> + gh release create --generate-notes --verify-tag (no build/twine/upload); docs/RELEASE.md states 'PyPI publishing is NOT enabled: releases never go to PyPI'; grep -i 'pypi|twine|publish' over .github/workflows/*.yml \u2192 no hits; only PyPI references repo-wide are read-only dep-drift/upgrade-path checks (scripts/dep-drift.sh, scripts/upgrade-path-check.sh). Supporting test evidence: pipeline tier1 at this tip exited 0 with '608 passed in 30.72s'; hosted CI run 47747911016 and tag-gated release-check run 47748601781 both concluded success on headSha 2b4ea7c (gh run list).\n  \u2713 Derived: the v0.3.1 tag was never moved after creation, and the version stamps agree with the tag (release-check seam holds): git reflog show refs/tags/v0.3.1 \u2192 empty (never re-created or moved); local tag object a963bd3084f205c780bb35f52166bbc1267d2334 == remote ls-remote tag object (object-level parity, not just peel). Seam: .github/workflows/release-check.yml:34-79 asserts pyproject.toml version == lore.__version__ == newest numeric CHANGELOG heading == pushed tag name on every v* tag push, and its hosted run at 2026-12-07T04:20:38Z on headSha 2b4ea7c concluded success (gh run list). Locally verified stamps: pyproject.toml `version = \"0.3.1\"`, lore/__init__.py `__version__ = \"0.3.1\"`, CHANGELOG.md '## [0.3.1] \u2014 2026-12-07' promoted (no 'Not released' marker).\nEvery clause of the RELEASE-LORE-013 proof holds on direct evidence: the decision row (tasks.jsonl:181, filed 04:14:05Z) precedes the cut (tag 04:20:35Z, release 04:20:38Z); the candidate 311d6da differs from the graded tip 2b4ea7c only in board/evidence/changelog files; the dry-run exits 0 in a live reconstruction of the pre-cut state; the annotated, pushed tag peels to the graded tip with object-level remote parity; the GitHub Release exists; and no PyPI step exists anywhere in the release path. [uncovered failure paths: failure mode 1 (An operator cuts on a sha with unverified CI by passing --skip-ci-check during a gh-auth outage (script only WARNs)): detected_by is empty \u2014 uncovered failure path]\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-07T04:35:03.091120",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-07T04:35:03.142960+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 12487,
+        "truncated": false,
+        "source": "git show 2b4ea7c0422b"
+      }
+    ],
+    "task_id": "RELEASE-LORE-013"
+  }
+}

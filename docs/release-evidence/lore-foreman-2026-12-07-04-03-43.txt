@@ -1,0 +1,32 @@
+# lore-foreman tick lore-foreman-2026-12-07-04-03-43 — v0.3.1 release cut evidence
+# candidate tip: 2b4ea7c0422b8b95d61c11cd9979bd75271fedac (CI success on sha; board-only+changelog-date commit on top of prep 311d6da)
+# note: pipelines below tee stdout; exit codes evidenced by the scripts' success-path terminators (dry-run 'all checks passed' and final 'DONE: release ... created and verified' print only on their exit-0 paths)
+
+$ bash scripts/release.sh --dry-run --authorized
+ok: working tree clean
+ok: CI success on HEAD sha 2b4ea7c0422b8b95d61c11cd9979bd75271fedac
+ok: version 0.3.1 -> tag v0.3.1
+ok: tag v0.3.1 does not exist
+ok: CHANGELOG.md has a promoted [0.3.1] section
+ok: cut authorized
+DRY-RUN: all checks passed — would now: git tag -a v0.3.1, push origin v0.3.1, gh release create v0.3.1 --generate-notes
+
+$ bash scripts/release.sh --authorized
+ok: working tree clean
+ok: CI success on HEAD sha 2b4ea7c0422b8b95d61c11cd9979bd75271fedac
+ok: version 0.3.1 -> tag v0.3.1
+ok: tag v0.3.1 does not exist
+ok: CHANGELOG.md has a promoted [0.3.1] section
+ok: cut authorized
+To https://github.com/get-h3/lore.git
+ * [new tag]         v0.3.1 -> v0.3.1
+https://github.com/get-h3/lore/releases/tag/v0.3.1
+DONE: release v0.3.1 created and verified (gh release view v0.3.1).
+Rollback: gh release delete v0.3.1 --yes && git push origin :refs/tags/v0.3.1
+
+# independent verification:
+# git rev-parse v0.3.1^{commit} = 2b4ea7c0422b8b95d61c11cd9979bd75271fedac == HEAD
+# git cat-file -t v0.3.1 = tag (annotated)
+# gh release view v0.3.1: name v0.3.1, publishedAt 2026-12-07T04:20:38Z, targetCommitish main
+# tag-push CI: release-check.yml run on headBranch v0.3.1 = success; CI run on 2b4ea7c = success
+# gates at tip: 608 passed in 12.36s; check-test-count.sh PASS canonical=608 live=608 class-count=13
