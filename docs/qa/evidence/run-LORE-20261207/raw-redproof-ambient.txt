@@ -1,0 +1,2723 @@
+2026-12-07T08:43:22Z
+28.70 32.75 32.93 27/4163 1304414
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 01:     31.1 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 02:     20.2 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 03:     14.7 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 04:     12.5 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 05:     12.5 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 06:     11.9 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 07:     22.8 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 08:     18.4 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 09:     32.6 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 10:     11.9 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 11:     12.7 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 12:     12.5 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 13:     13.0 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 14:     12.0 ms  (budget 100 ms, under)
+{
+  "classes": [
+    {
+      "class_id": "gateway-drain-window",
+      "name": "Gateway drain window",
+      "runbook_compiled": true,
+      "check_count": 7,
+      "command_count": 7,
+      "last_validated": "no data",
+      "status": "stale",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "stale_reason": "lint drift: check 2"
+    },
+    {
+      "class_id": "shared-checkout-collision",
+      "name": "Shared checkout collision",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "secret-env-clobber",
+      "name": "Secret / .env clobber",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "disk-pressure-corruption",
+      "name": "Disk-pressure corruption",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "cooldown-pin-drift",
+      "name": "Cooldown / pin drift",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "key-rotation-expiry",
+      "name": "Key rotation / expiry",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "guard-degradation",
+      "name": "Guard / gate degradation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "spawn-hot-loop",
+      "name": "Spawn hot loop",
+      "runbook_compiled": true,
+      "check_count": 3,
+      "command_count": 3,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "ingest-backfill-gap",
+      "name": "Ingest backfill gap",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "gateway-guard-violation",
+      "name": "Gateway guard violation",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "docs-count-drift",
+      "name": "Docs count drift",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "worktree-reap-data-loss",
+      "name": "Worktree reap data loss",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "fast-forward-push-reject",
+      "name": "Fast-forward push reject",
+      "runbook_compiled": true,
+      "check_count": 2,
+      "command_count": 2,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents"
+    },
+    {
+      "class_id": "unclassified",
+      "name": "Unclassified",
+      "runbook_compiled": true,
+      "check_count": 0,
+      "command_count": 0,
+      "last_validated": "no data",
+      "status": "proposal",
+      "incident_seen": false,
+      "coverage_note": "incident source unavailable \u2014 coverage based on registry, not incidents",
+      "bucket": true,
+      "compile_note": "bucket runbook compiled-by-design \u2014 no executable checks (LORE-051/LORE-066); executable-check health is check_count/command_count"
+    }
+  ],
+  "summary": {
+    "total_classes": 14,
+    "classes_with_zero_real_commands": 1,
+    "stale_classes": 1,
+    "incident_count": 0,
+    "uncovered_classes": [],
+    "note": "last_validated is never auto-populated in v0.1 (operator attestation is planned, not implemented \u2014 a lint run is not attestation); today's freshness signal is the lint itself \u2014 the stale flag and its drift reason \u2014 and the field honestly reports 'no data' until a human attests. Stale comes from the local validate history (not attestation)."
+  }
+}
+run 15:     11.8 ms  (budget 100 ms, under)
+{"runs_ms": [31.1, 20.2, 14.7, 12.5, 12.5, 11.9, 22.8, 18.4, 32.6, 11.9, 12.7, 12.5, 13.0, 12.0, 11.8], "max_ms": 32.6, "median_ms": 12.7, "budget_ms": 100.0, "loadavg": [28.6953125, 32.74609375, 32.9326171875]}
+28.70 32.75 32.93 25/4159 1304631

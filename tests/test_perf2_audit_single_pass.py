@@ -33,6 +33,7 @@ derived from ``SEED_CLASSES`` + the unclassified bucket — never hardcoded.
 from __future__ import annotations
 
 import json
+import os
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -59,6 +60,30 @@ BATCHES = 226
 #: ledger (generous margin over the measured single-pass ~40 ms; the old
 #: 14-pass code spent ~144 ms on the same input).
 AUDIT_BUDGET_S = 0.100
+
+#: LORE-20261207 — the wall budget above is machine-relative: the same
+#: healthy single pass that takes ~40 ms idle measured 198.6 ms in an
+#: injected-load window (loadavg 72.7 on 16 cpus) and 481.5 ms in the
+#: field at loadavg 52 — while hosted CI passed the identical sha. A
+#: flat wall budget therefore false-fails tier-1 gates on loaded hosts.
+#: Shape chosen: LOAD-SCALED CEILING (not a skip — the check still runs
+#: everywhere). Above one runnable thread per cpu, wall-clock inflation
+#: of a fixed CPU-bound snippet is super-linear in load-per-cpu, so the
+#: idle budget is scaled by ``1 + (load/cpu - 1) * LOAD_SENSITIVITY``
+#: and hard-capped so a pathological load average can never switch the
+#: gate off entirely (cap == 1.2 s ceiling).
+LOAD_SENSITIVITY = 3.0
+MAX_LOAD_FACTOR = 12.0
+
+
+def _budget_ceiling() -> float:
+    """Idle-exact budget, inflated by ambient contention, hard-capped."""
+    cpus = os.cpu_count() or 1
+    per_cpu = os.getloadavg()[0] / cpus
+    if per_cpu <= 1.0:
+        return AUDIT_BUDGET_S
+    factor = min(1.0 + (per_cpu - 1.0) * LOAD_SENSITIVITY, MAX_LOAD_FACTOR)
+    return AUDIT_BUDGET_S * factor
 
 
 # ----------------------------------------------------------------- helpers
@@ -181,17 +206,42 @@ class TestAuditSinglePass:
         assert "stale_reason" not in by_order
 
     def test_audit_cli_under_budget(self, tmp_path: Path, monkeypatch, capsys) -> None:
-        """PERF-2 acceptance: a warm ``lore audit`` completes < 100 ms.
+        """PERF-2 acceptance: a warm ``lore audit`` completes under budget.
 
         One warmup call pays any lazy init (mirrors hyperfine --warmup),
         then the measured run must parse the ~3.2k-row ledger once and
-        render the full matrix inside the budget.
+        render the full matrix inside the ceiling.
+
+        Budget shape (LORE-20261207): LOAD-SCALED CEILING. The idle
+        budget AUDIT_BUDGET_S (100 ms) is inflated by ambient contention
+        — ``os.getloadavg()[0] / os.cpu_count()`` per cpu, factor
+        ``1 + (per_cpu - 1) * 3``, hard-capped at 12x — instead of a
+        skip marker, so the check still executes (and still asserts the
+        audit output) on every host. Chosen over the warmup-anchored
+        relative ceiling because a pure ``K x warmup`` rule can never
+        fail a regression that inflates the warmup call by the same
+        factor; chosen over a declared-load skip because gates run on
+        loaded fleet hosts, where a skip would silently drop the only
+        perf assertion PERF-2 owns.
+
+        Why the teeth survive: at idle (load/cpu <= 1) the ceiling is
+        EXACTLY AUDIT_BUDGET_S, and the old multi-pass regression
+        measured ~144 ms mean on this same ledger (~3.6x the single-pass
+        ~40 ms) — it still fails, hard. Under load the ceiling grows
+        with the measured wall inflation of a healthy single pass
+        (198.6 ms at loadavg 72.7; 481.5 ms at loadavg 52 in the field),
+        which is the false-fail mode this fix exists for; the tradeoff
+        is that at extreme contention the check degrades toward a smoke
+        assertion (the output contract below stays fully pinned), and
+        the algorithmic regression teeth are guaranteed on the idle
+        hosts where a perf regression is actually measurable.
         """
         ledger = tmp_path / HISTORY_REL
         _synthetic_ledger(ledger)
         monkeypatch.chdir(tmp_path)
         main(["audit", "--format", "json"])  # warmup
         capsys.readouterr()
+        ceiling = _budget_ceiling()
         start = time.perf_counter()
         code = main(["audit", "--format", "json"])
         elapsed = time.perf_counter() - start
@@ -199,8 +249,10 @@ class TestAuditSinglePass:
         assert code == 0
         payload = json.loads(out)
         assert payload["summary"]["total_classes"] == len(ALL_CLASS_IDS)
-        assert elapsed < AUDIT_BUDGET_S, (
-            f"lore audit took {elapsed * 1000:.1f} ms (budget "
+        assert elapsed < ceiling, (
+            f"lore audit took {elapsed * 1000:.1f} ms (ceiling "
+            f"{ceiling * 1000:.0f} ms @ loadavg "
+            f"{os.getloadavg()[0]:.1f} / {os.cpu_count()} cpus, base "
             f"{AUDIT_BUDGET_S * 1000:.0f} ms) on a "
             f"{len(ALL_CLASS_IDS) * BATCHES + 1}-row ledger — single-pass "
             "read regressed?"
