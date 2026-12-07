@@ -1,0 +1,381 @@
+{
+  "task_id": "LORE-20261207",
+  "task_title": "Load-tolerant perf budget for test_audit_cli_under_budget",
+  "task_criteria": [
+    "The perf-budget assertion in tests/test_perf2_audit_single_pass.py::test_audit_cli_under_budget no longer false-FAILs on a loaded host (100ms wall budget vs observed 481.5ms at load 52) while still failing a real single-pass regression: a red-proof run under docs/qa/evidence/run-LORE-20261207/ documents the load-window observation, the budget check is made load-tolerant (load-scaled multiplier, declared-load skip marker, or widened ceiling that still catches order-of-magnitude regressions) without deleting the test, and the full suite passes via .venv/bin/python -m pytest -q plus scripts/check-test-count.sh PASS canonical=live"
+  ],
+  "passed": true,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "ff9a58104bc4b0af4369b6cd2d33e267b15629ad",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "94516a094ea91297f64ebbff4d691f874703dbefcb005ec0a3404d57a62b25fb",
+  "working_tree_dirty_path_count": 0,
+  "items": [
+    {
+      "criterion": "The perf-budget assertion in tests/test_perf2_audit_single_pass.py::test_audit_cli_under_budget no longer false-FAILs on a loaded host (100ms wall budget vs observed 481.5ms at load 52) while still failing a real single-pass regression: a red-proof run under docs/qa/evidence/run-LORE-20261207/ documents the load-window observation, the budget check is made load-tolerant (load-scaled multiplier, declared-load skip marker, or widened ceiling that still catches order-of-magnitude regressions) without deleting the test, and the full suite passes via .venv/bin/python -m pytest -q plus scripts/check-test-count.sh PASS canonical=live",
+      "status": "PASS",
+      "detail": "All four parts verified with fresh command output this conversation. (1) Load-window documented: docs/qa/evidence/run-LORE-20261207/red-proof.md binds 3 windows to the claim; raw-redproof-injected.txt:7 shows loadavg '72.73 46.80 37.96' and :11 the exact pre-fix failure 'AssertionError: lore audit took 198.6 ms (budget 100 ms) on a 3165-row ledger \u2014 single-pass read regressed?' with 'FAILED tests/...::test_audit_cli_under_budget' (:16); raw-postfix-verification.txt:14 shows the identical injection profile PASSED post-fix at loadavg 72.28; raw-redproof-ambient.txt shows the load ~29-33 window passing under budget (max 32.6ms); the 481.5ms@load52 field observation is quoted in red-proof.md and the module docstring (tests/test_perf2_audit_single_pass.py:56-62). (2) Load-tolerant without deleting: _budget_ceiling() at tests/test_perf2_audit_single_pass.py:85-92 implements the load-scaled multiplier form (factor 1+(loadavg/cpu-1)*3, hard cap MAX_LOAD_FACTOR=12); grep for skip|xfail in the file finds no skip marker \u2014 the test still runs everywhere and still asserts code==0, JSON payload and total_classes==14. (3) Teeth: idle ceiling is EXACTLY 0.100 (factor 1.0 at per_cpu<=1); measured on this host via import of the test module: single-pass batch read 10.8ms, old multi-pass shape 167.1ms > 100ms idle ceiling (fails hard), and a 10x order-of-magnitude regression (108ms) also exceeds the idle ceiling. (4) Gates: '.venv/bin/python -m pytest -q' \u2192 '608 passed in 13.59s' exit 0 (fresh run); 'sh scripts/check-test-count.sh' \u2192 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0."
+    },
+    {
+      "criterion": "The ceiling is sampled at measurement time (not import time) so it reflects the load actually in force during the measured run",
+      "status": "PASS",
+      "detail": "tests/test_perf2_audit_single_pass.py: test_audit_cli_under_budget calls ceiling = _budget_ceiling() immediately before the timed section (after the warmup main() call), and _budget_ceiling() invokes os.getloadavg() live on every call \u2014 no import-time caching. Verified by reading the test body and by importing the module and calling _budget_ceiling() live (returned 0.38-0.46s matching the host's current loadavg ~31-40/16cpus).",
+      "derived": true
+    },
+    {
+      "criterion": "No skip path exists: even at the capped ceiling the check still executes and still asserts the audit output contract",
+      "status": "PASS",
+      "detail": "tests/test_perf2_audit_single_pass.py: grep for 'skip|xfail' matches only prose comments (lines 69, 156, 219, 223-224); the elapsed assertion is unconditional and at MAX_LOAD_FACTOR=12 the ceiling is a finite 1200ms, so the output-contract asserts (code==0, json.loads(out), payload['summary']['total_classes']==len(ALL_CLASS_IDS)) execute on every host at every load \u2014 the tradeoff of degrading to a smoke assertion under extreme contention is honestly documented in the docstring lines 209-224.",
+      "derived": true
+    },
+    {
+      "criterion": "A failure under the new ceiling is diagnosable: the assertion message carries the actual numbers (elapsed, ceiling, loadavg, cpus, base budget, ledger rows)",
+      "status": "PASS",
+      "detail": "tests/test_perf2_audit_single_pass.py, the assert message f-string: 'lore audit took {elapsed*1000:.1f} ms (ceiling {ceiling*1000:.0f} ms @ loadavg {os.getloadavg()[0]:.1f} / {os.cpu_count()} cpus, base {AUDIT_BUDGET_S*1000:.0f} ms) on a {rows}-row ledger \u2014 single-pass read regressed?' \u2014 the same format the raw captures show at raw-redproof-injected.txt:11, so a future failure is diagnosable from the CI log alone.",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "Decisive lines of the three ~2.7k-line raw capture files were verified (loadavg headers, pytest outcome lines, 15-run probe JSON summaries); not every line of the raw captures was read line-by-line \u2014 their role is evidence capture, and their decisive content matched red-proof.md's claims exactly",
+    "areas": [
+      "line-by-line audit of the full 2742/2723/2743-line raw capture bodies beyond the decisive header/failure/probe lines"
+    ]
+  },
+  "merge_recommendation": "no_concerns_found",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n3:54AM INF scanned ~7285085 bytes (7.29 MB) in 11.3s\n3:54AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 424 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 608 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 25%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 31%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 37%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1120 chars omitted \u2014 14 line(s)] \u2026\ntests/test_lore063r2_count_sweep_exemption.py .....                      [ 67%]\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ..                                  [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 75%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 608 passed in 18.22s =============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "COMPLETE\n  \u2713 The perf-budget assertion in tests/test_perf2_audit_single_pass.py::test_audit_cli_under_budget no longer false-FAILs on a loaded host (100ms wall budget vs observed 481.5ms at load 52) while still failing a real single-pass regression: a red-proof run under docs/qa/evidence/run-LORE-20261207/ documents the load-window observation, the budget check is made load-tolerant (load-scaled multiplier, declared-load skip marker, or widened ceiling that still catches order-of-magnitude regressions) without deleting the test, and the full suite passes via .venv/bin/python -m pytest -q plus scripts/check-test-count.sh PASS canonical=live: All four parts verified with fresh command output this conversation. (1) Load-window documented: docs/qa/evidence/run-LORE-20261207/red-proof.md binds 3 windows to the claim; raw-redproof-injected.txt:7 shows loadavg '72.73 46.80 37.96' and :11 the exact pre-fix failure 'AssertionError: lore audit took 198.6 ms (budget 100 ms) on a 3165-row ledger \u2014 single-pass read regressed?' with 'FAILED tests/...::test_audit_cli_under_budget' (:16); raw-postfix-verification.txt:14 shows the identical injection profile PASSED post-fix at loadavg 72.28; raw-redproof-ambient.txt shows the load ~29-33 window passing under budget (max 32.6ms); the 481.5ms@load52 field observation is quoted in red-proof.md and the module docstring (tests/test_perf2_audit_single_pass.py:56-62). (2) Load-tolerant without deleting: _budget_ceiling() at tests/test_perf2_audit_single_pass.py:85-92 implements the load-scaled multiplier form (factor 1+(loadavg/cpu-1)*3, hard cap MAX_LOAD_FACTOR=12); grep for skip|xfail in the file finds no skip marker \u2014 the test still runs everywhere and still asserts code==0, JSON payload and total_classes==14. (3) Teeth: idle ceiling is EXACTLY 0.100 (factor 1.0 at per_cpu<=1); measured on this host via import of the test module: single-pass batch read 10.8ms, old multi-pass shape 167.1ms > 100ms idle ceiling (fails hard), and a 10x order-of-magnitude regression (108ms) also exceeds the idle ceiling. (4) Gates: '.venv/bin/python -m pytest -q' \u2192 '608 passed in 13.59s' exit 0 (fresh run); 'sh scripts/check-test-count.sh' \u2192 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0.\n  \u2713 The ceiling is sampled at measurement time (not import time) so it reflects the load actually in force during the measured run: tests/test_perf2_audit_single_pass.py: test_audit_cli_under_budget calls ceiling = _budget_ceiling() immediately before the timed section (after the warmup main() call), and _budget_ceiling() invokes os.getloadavg() live on every call \u2014 no import-time caching. Verified by reading the test body and by importing the module and calling _budget_ceiling() live (returned 0.38-0.46s matching the host's current loadavg ~31-40/16cpus).\n  \u2713 No skip path exists: even at the capped ceiling the check still executes and still asserts the audit output contract: tests/test_perf2_audit_single_pass.py: grep for 'skip|xfail' matches only prose comments (lines 69, 156, 219, 223-224); the elapsed assertion is unconditional and at MAX_LOAD_FACTOR=12 the ceiling is a finite 1200ms, so the output-contract asserts (code==0, json.loads(out), payload['summary']['total_classes']==len(ALL_CLASS_IDS)) execute on every host at every load \u2014 the tradeoff of degrading to a smoke assertion under extreme contention is honestly documented in the docstring lines 209-224.\n  \u2713 A failure under the new ceiling is diagnosable: the assertion message carries the actual numbers (elapsed, ceiling, loadavg, cpus, base budget, ledger rows): tests/test_perf2_audit_single_pass.py, the assert message f-string: 'lore audit took {elapsed*1000:.1f} ms (ceiling {ceiling*1000:.0f} ms @ loadavg {os.getloadavg()[0]:.1f} / {os.cpu_count()} cpus, base {AUDIT_BUDGET_S*1000:.0f} ms) on a {rows}-row ledger \u2014 single-pass read regressed?' \u2014 the same format the raw captures show at raw-redproof-injected.txt:11, so a future failure is diagnosable from the CI log alone.\nThe fix is a load-scaled ceiling (1+(loadavg/cpu-1)*3, capped 12x, exactly 100ms at idle) with genuine three-window red-proof evidence reproducing the false-fail (198.6ms FAILED at loadavg 72.7 pre-fix, PASSED at the same injection post-fix), teeth verified by measurement (old multi-pass 167.1ms and a 10x regression both exceed the idle ceiling), and fresh gate runs passing: pytest 608 passed, check-test-count.sh PASS canonical=608/live=608. [uncovered failure paths: failure mode 1 (Residual false-fail window for an abrupt load spike: os.getloadavg() 1-minute average lags, so a spike beginning between the _budget_ceiling() sample and the ~tens-of-ms measured run is not reflected in the ceiling): detected_by is empty \u2014 uncovered failure path]",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "COMPLETE\n  \u2713 The perf-budget assertion in tests/test_perf2_audit_single_pass.py::test_audit_cli_under_budget no longer false-FAILs on a loaded host (100ms wall budget vs observed 481.5ms at load 52) while still failing a real single-pass regression: a red-proof run under docs/qa/evidence/run-LORE-20261207/ documents the load-window observation, the budget check is made load-tolerant (load-scaled multiplier, declared-load skip marker, or widened ceiling that still catches order-of-magnitude regressions) without deleting the test, and the full suite passes via .venv/bin/python -m pytest -q plus scripts/check-test-count.sh PASS canonical=live: All four parts verified with fresh command output this conversation. (1) Load-window documented: docs/qa/evidence/run-LORE-20261207/red-proof.md binds 3 windows to the claim; raw-redproof-injected.txt:7 shows loadavg '72.73 46.80 37.96' and :11 the exact pre-fix failure 'AssertionError: lore audit took 198.6 ms (budget 100 ms) on a 3165-row ledger \u2014 single-pass read regressed?' with 'FAILED tests/...::test_audit_cli_under_budget' (:16); raw-postfix-verification.txt:14 shows the identical injection profile PASSED post-fix at loadavg 72.28; raw-redproof-ambient.txt shows the load ~29-33 window passing under budget (max 32.6ms); the 481.5ms@load52 field observation is quoted in red-proof.md and the module docstring (tests/test_perf2_audit_single_pass.py:56-62). (2) Load-tolerant without deleting: _budget_ceiling() at tests/test_perf2_audit_single_pass.py:85-92 implements the load-scaled multiplier form (factor 1+(loadavg/cpu-1)*3, hard cap MAX_LOAD_FACTOR=12); grep for skip|xfail in the file finds no skip marker \u2014 the test still runs everywhere and still asserts code==0, JSON payload and total_classes==14. (3) Teeth: idle ceiling is EXACTLY 0.100 (factor 1.0 at per_cpu<=1); measured on this host via import of the test module: single-pass batch read 10.8ms, old multi-pass shape 167.1ms > 100ms idle ceiling (fails hard), and a 10x order-of-magnitude regression (108ms) also exceeds the idle ceiling. (4) Gates: '.venv/bin/python -m pytest -q' \u2192 '608 passed in 13.59s' exit 0 (fresh run); 'sh scripts/check-test-count.sh' \u2192 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0.\n\n\u2026 [1182 chars omitted \u2014 2 line(s)] \u2026\n  \u2713 A failure under the new ceiling is diagnosable: the assertion message carries the actual numbers (elapsed, ceiling, loadavg, cpus, base budget, ledger rows): tests/test_perf2_audit_single_pass.py, the assert message f-string: 'lore audit took {elapsed*1000:.1f} ms (ceiling {ceiling*1000:.0f} ms @ loadavg {os.getloadavg()[0]:.1f} / {os.cpu_count()} cpus, base {AUDIT_BUDGET_S*1000:.0f} ms) on a {rows}-row ledger \u2014 single-pass read regressed?' \u2014 the same format the raw captures show at raw-redproof-injected.txt:11, so a future failure is diagnosable from the CI log alone.\nThe fix is a load-scaled ceiling (1+(loadavg/cpu-1)*3, capped 12x, exactly 100ms at idle) with genuine three-window red-proof evidence reproducing the false-fail (198.6ms FAILED at loadavg 72.7 pre-fix, PASSED at the same injection post-fix), teeth verified by measurement (old multi-pass 167.1ms and a 10x regression both exceed the idle ceiling), and fresh gate runs passing: pytest 608 passed, check-test-count.sh PASS canonical=608/live=608. [uncovered failure paths: failure mode 1 (Residual false-fail window for an abrupt load spike: os.getloadavg() 1-minute average lags, so a spike beginning between the _budget_ceiling() sample and the ~tens-of-ms measured run is not reflected in the ceiling): detected_by is empty \u2014 uncovered failure path]",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "The perf-budget assertion in tests/test_perf2_audit_single_pass.py::test_audit_cli_under_budget no longer false-FAILs on a loaded host (100ms wall budget vs observed 481.5ms at load 52) while still failing a real single-pass regression: a red-proof run under docs/qa/evidence/run-LORE-20261207/ documents the load-window observation, the budget check is made load-tolerant (load-scaled multiplier, declared-load skip marker, or widened ceiling that still catches order-of-magnitude regressions) without deleting the test, and the full suite passes via .venv/bin/python -m pytest -q plus scripts/check-test-count.sh PASS canonical=live",
+                "status": "PASS",
+                "detail": "All four parts verified with fresh command output this conversation. (1) Load-window documented: docs/qa/evidence/run-LORE-20261207/red-proof.md binds 3 windows to the claim; raw-redproof-injected.txt:7 shows loadavg '72.73 46.80 37.96' and :11 the exact pre-fix failure 'AssertionError: lore audit took 198.6 ms (budget 100 ms) on a 3165-row ledger \u2014 single-pass read regressed?' with 'FAILED tests/...::test_audit_cli_under_budget' (:16); raw-postfix-verification.txt:14 shows the identical injection profile PASSED post-fix at loadavg 72.28; raw-redproof-ambient.txt shows the load ~29-33 window passing under budget (max 32.6ms); the 481.5ms@load52 field observation is quoted in red-proof.md and the module docstring (tests/test_perf2_audit_single_pass.py:56-62). (2) Load-tolerant without deleting: _budget_ceiling() at tests/test_perf2_audit_single_pass.py:85-92 implements the load-scaled multiplier form (factor 1+(loadavg/cpu-1)*3, hard cap MAX_LOAD_FACTOR=12); grep for skip|xfail in the file finds no skip marker \u2014 the test still runs everywhere and still asserts code==0, JSON payload and total_classes==14. (3) Teeth: idle ceiling is EXACTLY 0.100 (factor 1.0 at per_cpu<=1); measured on this host via import of the test module: single-pass batch read 10.8ms, old multi-pass shape 167.1ms > 100ms idle ceiling (fails hard), and a 10x order-of-magnitude regression (108ms) also exceeds the idle ceiling. (4) Gates: '.venv/bin/python -m pytest -q' \u2192 '608 passed in 13.59s' exit 0 (fresh run); 'sh scripts/check-test-count.sh' \u2192 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0."
+              },
+              {
+                "criterion": "The ceiling is sampled at measurement time (not import time) so it reflects the load actually in force during the measured run",
+                "status": "PASS",
+                "detail": "tests/test_perf2_audit_single_pass.py: test_audit_cli_under_budget calls ceiling = _budget_ceiling() immediately before the timed section (after the warmup main() call), and _budget_ceiling() invokes os.getloadavg() live on every call \u2014 no import-time caching. Verified by reading the test body and by importing the module and calling _budget_ceiling() live (returned 0.38-0.46s matching the host's current loadavg ~31-40/16cpus).",
+                "derived": true
+              },
+              {
+                "criterion": "No skip path exists: even at the capped ceiling the check still executes and still asserts the audit output contract",
+                "status": "PASS",
+                "detail": "tests/test_perf2_audit_single_pass.py: grep for 'skip|xfail' matches only prose comments (lines 69, 156, 219, 223-224); the elapsed assertion is unconditional and at MAX_LOAD_FACTOR=12 the ceiling is a finite 1200ms, so the output-contract asserts (code==0, json.loads(out), payload['summary']['total_classes']==len(ALL_CLASS_IDS)) execute on every host at every load \u2014 the tradeoff of degrading to a smoke assertion under extreme contention is honestly documented in the docstring lines 209-224.",
+                "derived": true
+              },
+              {
+                "criterion": "A failure under the new ceiling is diagnosable: the assertion message carries the actual numbers (elapsed, ceiling, loadavg, cpus, base budget, ledger rows)",
+                "status": "PASS",
+                "detail": "tests/test_perf2_audit_single_pass.py, the assert message f-string: 'lore audit took {elapsed*1000:.1f} ms (ceiling {ceiling*1000:.0f} ms @ loadavg {os.getloadavg()[0]:.1f} / {os.cpu_count()} cpus, base {AUDIT_BUDGET_S*1000:.0f} ms) on a {rows}-row ledger \u2014 single-pass read regressed?' \u2014 the same format the raw captures show at raw-redproof-injected.txt:11, so a future failure is diagnosable from the CI log alone.",
+                "derived": true
+              }
+            ],
+            "summary": "The fix is a load-scaled ceiling (1+(loadavg/cpu-1)*3, capped 12x, exactly 100ms at idle) with genuine three-window red-proof evidence reproducing the false-fail (198.6ms FAILED at loadavg 72.7 pre-fix, PASSED at the same injection post-fix), teeth verified by measurement (old multi-pass 167.1ms and a 10x regression both exceed the idle ceiling), and fresh gate runs passing: pytest 608 passed, check-test-count.sh PASS canonical=608/live=608. [uncovered failure paths: failure mode 1 (Residual false-fail window for an abrupt load spike: os.getloadavg() 1-minute average lags, so a spike beginning between the _budget_ceiling() sample and the ~tens-of-ms measured run is not reflected in the ceiling): detected_by is empty \u2014 uncovered failure path]",
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "prompt_bytes": 6737
+            },
+            "not_reviewed": {
+              "reason": "Decisive lines of the three ~2.7k-line raw capture files were verified (loadavg headers, pytest outcome lines, 15-run probe JSON summaries); not every line of the raw captures was read line-by-line \u2014 their role is evidence capture, and their decisive content matched red-proof.md's claims exactly",
+              "areas": [
+                "line-by-line audit of the full 2742/2723/2743-line raw capture bodies beyond the decisive header/failure/probe lines"
+              ]
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "prompt_bytes": 6737
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"LORE-20261207\"}",
+          "exit_code": 0,
+          "output_sha": "e022f75ce77a665d3bcd110775553ad13661b7f481ae549e1a09dd55290b6c20"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/test_perf2_audit_single_pass.py\"}",
+          "exit_code": 0,
+          "output_sha": "f0a2cc713aeffcb47bd1f5ef494f778f1d027c04fc5c5bd5017b219854bfd19d"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"docs/qa/evidence/run-LORE-20261207/red-proof.md\"}",
+          "exit_code": 0,
+          "output_sha": "b94a47b039b44916cffd7a999716ddacdaf44bd5718c3195ae82fe133d8397ba"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls -la docs/qa/evidence/run-LORE-20261207/ && cat .gitreins/config.yaml 2>/dev/null | head -50",
+          "exit_code": 0,
+          "output_sha": "5a743f1f9a8b7941136570c3e0d017b73fc1002b5fae392d6f7a68abba4bd943"
+        },
+        {
+          "tool": "run_command",
+          "command": "grep -n -m 5 -E \"loadavg|FAILED|PASSED|481|198\\.6\" docs/qa/evidence/run-LORE-20261207/raw-redproof-injected.txt | head -30; echo ===; grep -n -m 5 -E \"loadavg|FAILED|PASSED\" docs/qa/evidence/run-LORE-20261207/raw-postfix-verification.txt | head -30; echo ===; head -40 docs/qa/evidence/run-LORE-20261207/raw-redproof-ambient.txt",
+          "exit_code": 0,
+          "output_sha": "cd9292054f2963e238bbddf7bb9774f68194f33b45ac11ca2923c206857afff6"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls scripts/ | grep -i count; cat scripts/check-test-count.sh 2>/dev/null | head -60",
+          "exit_code": 0,
+          "output_sha": "126cdcfa045a0faf103483c1c7c1539d86b5016f5eaa7f99d7c68c4fd94b6dfd"
+        },
+        {
+          "tool": "run_command",
+          "command": "sed -n 1,14p docs/qa/evidence/run-LORE-20261207/raw-redproof-injected.txt; echo === POSTFIX ===; sed -n 1,14p docs/qa/evidence/run-LORE-20261207/raw-postfix-verification.txt; echo === COUNT ===; cat scripts/test-count.txt",
+          "exit_code": 0,
+          "output_sha": "aff839a1b792569423876c1c92c2468d67022f7f9aba446692dc84fe8dedb524"
+        },
+        {
+          "tool": "run_command",
+          "command": ".venv/bin/python -m pytest -q tests/test_perf2_audit_single_pass.py -k test_audit_cli_under_budget -v 2>&1 | tail -6",
+          "exit_code": 0,
+          "output_sha": "f1fa1e0cfe899ac984bcf7ab8802c2d2030bf80511b8c8c03b96d9ae83f8313a"
+        },
+        {
+          "tool": "run_command",
+          "command": ".venv/bin/python -m pytest -q 2>&1 | tail -3; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "00fc9eba1103f886e03d309a39a38a3291a37ad2a83bfb2921ad2d9b30cfcfa9"
+        },
+        {
+          "tool": "run_command",
+          "command": "sh scripts/check-test-count.sh; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "6ac1ade8851148a90992090be16aff49e8124341450de005617d946d6dcf3435"
+        },
+        {
+          "tool": "run_command",
+          "command": ".venv/bin/python - <<'EOF'\nimport os, sys\nsys.path.insert(0, 'tests')\nimport importlib.util\nspec = importlib.util.spec_from_file_location(\"t\", \"tests/test_perf2_audit_single_pass.py\")\nm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\ncpus = os.cpu_count()\nprint(\"cpus:\", cpus, \"loadavg now:\", os.getloadavg())\nprint(\"ceiling now:\", round(m._budget_ceiling(),4))\n# formula at key observed points\nfor load in (0.0, 16.0, 52.0, 72.7):\n    per_cpu = load/cpus\n    f = 1.0 if per_cpu <= 1.0 else min(1.0+(per_cpu-1.0)*3.0, 12.0)\n    print(f\"load={load}: per_cpu={per_cpu:.2f} factor={f:.2f} ceiling_ms={0.1*f*1000:.0f}\")\n# teeth: old multi-pass 144ms vs ceilings\nprint(\"idle ceiling 100ms < multipass 144ms ->\", 0.144 > m._budget_ceiling() if m._budget_ceiling()<=0.1 else \"load present, use idle math: 144ms > 100ms -> True\")\nEOF",
+          "exit_code": 0,
+          "output_sha": "54e88de42d69a0822b6c4f757a1375ea36c118a9197499ada87e554df451b6ce"
+        },
+        {
+          "tool": "read_diff",
+          "command": "read_diff {}",
+          "exit_code": 0,
+          "output_sha": "ebbfddd04c8c71afcf97ab48d443e1a2c7b337a6e7712f86e9b11788297f10c5"
+        },
+        {
+          "tool": "run_command",
+          "command": "git show HEAD -- tests/test_perf2_audit_single_pass.py | head -120; echo === ; grep -n -i \"skip\\|xfail\" tests/test_perf2_audit_single_pass.py",
+          "exit_code": 0,
+          "output_sha": "c0ebf03e5250b1b0cb0b54dbc5a1c72d37cb93aef1bc64393fa6c3b13373a535"
+        },
+        {
+          "tool": "run_command",
+          "command": ".venv/bin/python - <<'EOF'\nimport json, time, tempfile, importlib.util, os\nfrom pathlib import Path\nspec = importlib.util.spec_from_file_location(\"t\", \"tests/test_perf2_audit_single_pass.py\")\nm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\nfrom lore.validate import last_local_validation, last_local_validation_batch\n\ntmp = Path(tempfile.mkdtemp())\nledger = tmp / \".lore/validate-history.jsonl\"\nrecs = m._synthetic_ledger(ledger)\n\n# warm\nlast_local_validation_batch(path=ledger)\nfor cid in m.ALL_CLASS_IDS[:3]:\n    last_local_validation(cid, path=ledger)\n\nt0=time.perf_counter(); batch = last_local_validation_batch(path=ledger); single=time.perf_counter()-t0\nt0=time.perf_counter()\nfor cid in m.ALL_CLASS_IDS:\n    last_local_validation(cid, path=ledger)\nmulti=time.perf_counter()-t0\nprint(f\"single-pass batch: {single*1000:.1f} ms (ceiling at current load {m._budget_ceiling()*1000:.0f} ms)\")\nprint(f\"old 14-pass shape: {multi*1000:.1f} ms  -> exceeds 100 ms idle ceiling: {multi>0.100}\")\nprint(f\"10x order-of-magnitude regression ({single*10*1000:.0f} ms) exceeds idle ceiling 100 ms: {single*10>0.100}\")\nprint(f\"10x regression at max load (healthy ~{single*12*1000:.0f}ms*10={single*120*1000:.0f}ms) exceeds 1200 ms cap: {single*120>1.2}\")\nEOF",
+          "exit_code": 0,
+          "output_sha": "a5e9c2f62b21d6b97dcedffcfb0673b1a8500aade6679b97662a40cc2e3b8583"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS \\u2014 composite criterion fully verified in 4 parts:\\n(1) Load-window observation documented: docs/qa/evidence/run-LORE-20261207/red-proof.md (71 lines, 3 windows); raw captures genuine \\u2014 raw-redproof-injected.txt:11 shows the exact pre-fix failure \\\"lore audit took 198.6 ms (budget 100 ms) ... 3165-row ledger\\\" at loadavg 72.73 (line 7), raw-postfix-verification.txt:14 shows PASSED at loadavg 72.28 with identical 40-spinner injection profile, raw-redproof-ambient.txt shows 15-run probe under 100 ms at load ~29-33. Field observation 481.5ms@load52 quoted in red-proof.md and test module docstring (tests/test_perf2_audit_single_pass.py:56-62).\\n(2) Budget made load-tolerant WITHOUT deleting test: load-scaled ceiling _budget_ceiling() at tests/test_perf2_audit_single_pass.py:85-92 \\u2014 idle budget AUDIT_BUDGET_S=0.1 scaled by 1+(loadavg/cpu-1)*3, capped MAX_LOAD_FACTOR=12 (1.2s). No skip/xfail anywhere (grep for skip|xfail: only prose comments). Test still asserts exit code 0, JSON payload, total_classes, and elapsed<ceiling unconditionally.\\n(3) Teeth survive: idle ceiling == exactly 0.100 (factor 1.0 when per_cpu<=1). Measured on this host: single-pass batch read 10.8 ms, old multi-pass shape 167.1 ms > 100 ms idle ceiling (fails hard); a 10x order-of-magnitude regression (108 ms) exceeds idle ceiling; even at max load, 10x regression (1296 ms) exceeds the 1200 ms cap.\\n(4) Gates: `.venv/bin/python -m pytest -q` \\u2192 \\\"608 passed in 13.59s\\\", exit 0 (fresh run this conversation); `sh scripts/check-test-count.sh` \\u2192 \\\"PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs\\\", exit 0. scripts/test-count.txt=608.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "aee38afb1334e1d7acd9526c41f861028cda0ee32a3ae20f0e6523fbf57d3bc0"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS \\u2014 ceiling computed at measurement time, not import time: tests/test_perf2_audit_single_pass.py, test_audit_cli_under_budget calls ceiling = _budget_ceiling() AFTER the warmup main() call and immediately before the measured run, so it reflects the loadavg actually in force during the measured window (not a stale import-time value). _budget_ceiling() itself calls os.getloadavg() live each invocation.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "1c42e764b1eb633fe702599e3ce7d39c16350dc85698c69594eb1c861c9ee9ff"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS \\u2014 the check degrades to smoke under extreme load, never to skip: even at MAX_LOAD_FACTOR=12 the ceiling is finite (1200 ms) and the output-contract assertions (code==0, payload summary total_classes==14, valid JSON) still execute on every run. The docstring (lines 209-224) honestly documents this tradeoff. No conditional skip path exists.\", \"key\": \"verified_derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "142028f5a902f7d988acb1811236953b56cfc914a7b3f8613e4b0ab644c7a1c9"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS \\u2014 failure-message seam: the assert message now embeds the actual ceiling, live loadavg, cpu count, base budget and row count (\\\"lore audit took X ms (ceiling Y ms @ loadavg Z / N cpus, base 100 ms) on a 3165-row ledger \\u2014 single-pass read regressed?\\\") so a future false-fail or real regression is diagnosable from the CI log alone; matches the evidence format used in the raw captures.\", \"key\": \"verified_derived_2\"}",
+          "exit_code": 0,
+          "output_sha": "364391eb1e541b1f65b423211e3e4a78da1f969ee3ba4335db5aceaac7f7fe66"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "prompt_bytes": 6737
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "The diff adds only two raw QA evidence text files under docs/qa/evidence with no code, tests, wiring, or configuration changes, so no evidenced correctness, wiring, failure-path-test, or convention-drift defect is present.",
+    "raw_reply": "",
+    "retry": {
+      "count": 1,
+      "raw_reply": "{\"findings\":[],\"summary\":\"The diff adds only two raw QA evidence text files under docs/qa/evidence with no code, tests, wiring, or configuration changes, so no evidenced correctness, wiring, failure-path-test, or convention-drift defect is present.\"}",
+      "reduced_input": true,
+      "input": "reduced"
+    },
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  COMPLETE\n  \u2713 The perf-budget assertion in tests/test_perf2_audit_single_pass.py::test_audit_cli_under_budget no longer false-FAILs on a loaded host (100ms wall budget vs observed 481.5ms at load 52) while still failing a real single-pass regression: a red-proof run under docs/qa/evidence/run-LORE-20261207/ documents the load-window observation, the budget check is made load-tolerant (load-scaled multiplier, declared-load skip marker, or widened ceiling that still catches order-of-magnitude regressions) without deleting the test, and the full suite passes via .venv/bin/python -m pytest -q plus scripts/check-test-count.sh PASS canonical=live: All four parts verified with fresh command output this conversation. (1) Load-window documented: docs/qa/evidence/run-LORE-20261207/red-proof.md binds 3 windows to the claim; raw-redproof-injected.txt:7 shows loadavg '72.73 46.80 37.96' and :11 the exact pre-fix failure 'AssertionError: lore audit took 198.6 ms (budget 100 ms) on a 3165-row ledger \u2014 single-pass read regressed?' with 'FAILED tests/...::test_audit_cli_under_budget' (:16); raw-postfix-verification.txt:14 shows the identical injection profile PASSED post-fix at loadavg 72.28; raw-redproof-ambient.txt shows the load ~29-33 window passing under budget (max 32.6ms); the 481.5ms@load52 field observation is quoted in red-proof.md and the module docstring (tests/test_perf2_audit_single_pass.py:56-62). (2) Load-tolerant without deleting: _budget_ceiling() at tests/test_perf2_audit_single_pass.py:85-92 implements the load-scaled multiplier form (factor 1+(loadavg/cpu-1)*3, hard cap MAX_LOAD_FACTOR=12); grep for skip|xfail in the file finds no skip marker \u2014 the test still runs everywhere and still asserts code==0, JSON payload and total_classes==14. (3) Teeth: idle ceiling is EXACTLY 0.100 (factor 1.0 at per_cpu<=1); measured on this host via import of the test module: single-pass batch read 10.8ms, old multi-pass shape 167.1ms > 100ms idle ceiling (fails hard), and a 10x order-of-magnitude regression (108ms) also exceeds the idle ceiling. (4) Gates: '.venv/bin/python -m pytest -q' \u2192 '608 passed in 13.59s' exit 0 (fresh run); 'sh scripts/check-test-count.sh' \u2192 'PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs' exit 0.\n  \u2713 The ceiling is sampled at measurement time (not import time) so it reflects the load actually in force during the measured run: tests/test_perf2_audit_single_pass.py: test_audit_cli_under_budget calls ceiling = _budget_ceiling() immediately before the timed section (after the warmup main() call), and _budget_ceiling() invokes os.getloadavg() live on every call \u2014 no import-time caching. Verified by reading the test body and by importing the module and calling _budget_ceiling() live (returned 0.38-0.46s matching the host's current loadavg ~31-40/16cpus).\n  \u2713 No skip path exists: even at the capped ceiling the check still executes and still asserts the audit output contract: tests/test_perf2_audit_single_pass.py: grep for 'skip|xfail' matches only prose comments (lines 69, 156, 219, 223-224); the elapsed assertion is unconditional and at MAX_LOAD_FACTOR=12 the ceiling is a finite 1200ms, so the output-contract asserts (code==0, json.loads(out), payload['summary']['total_classes']==len(ALL_CLASS_IDS)) execute on every host at every load \u2014 the tradeoff of degrading to a smoke assertion under extreme contention is honestly documented in the docstring lines 209-224.\n  \u2713 A failure under the new ceiling is diagnosable: the assertion message carries the actual numbers (elapsed, ceiling, loadavg, cpus, base budget, ledger rows): tests/test_perf2_audit_single_pass.py, the assert message f-string: 'lore audit took {elapsed*1000:.1f} ms (ceiling {ceiling*1000:.0f} ms @ loadavg {os.getloadavg()[0]:.1f} / {os.cpu_count()} cpus, base {AUDIT_BUDGET_S*1000:.0f} ms) on a {rows}-row ledger \u2014 single-pass read regressed?' \u2014 the same format the raw captures show at raw-redproof-injected.txt:11, so a future failure is diagnosable from the CI log alone.\nThe fix is a load-scaled ceiling (1+(loadavg/cpu-1)*3, capped 12x, exactly 100ms at idle) with genuine three-window red-proof evidence reproducing the false-fail (198.6ms FAILED at loadavg 72.7 pre-fix, PASSED at the same injection post-fix), teeth verified by measurement (old multi-pass 167.1ms and a 10x regression both exceed the idle ceiling), and fresh gate runs passing: pytest 608 passed, check-test-count.sh PASS canonical=608/live=608. [uncovered failure paths: failure mode 1 (Residual false-fail window for an abrupt load spike: os.getloadavg() 1-minute average lags, so a spike beginning between the _budget_ceiling() sample and the ~tens-of-ms measured run is not reflected in the ceiling): detected_by is empty \u2014 uncovered failure path]\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-07T08:58:37.618425",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-07T08:58:37.659162+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Landed commit patch",
+        "file": "commit.patch",
+        "bytes": 262176,
+        "truncated": true,
+        "source": "git show ff9a58104bc4"
+      }
+    ],
+    "task_id": "LORE-20261207"
+  }
+}
