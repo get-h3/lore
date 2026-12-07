@@ -1,6 +1,6 @@
 """lore: compile the fleet's incident history into living runbooks per failure class."""
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
 
 from lore.classes import UNCLASSIFIED_ID, ClassRegistry, FailureClass, get_registry
 
