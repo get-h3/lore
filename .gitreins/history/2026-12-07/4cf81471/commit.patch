@@ -1,0 +1,46 @@
+commit f3263b57dd3bc1110edb50dd7b150ae6f4315f84
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Sun Dec 6 23:37:38 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Sun Dec 6 23:37:38 2026 -0500
+
+    chore(release): begin the 0.3.2 dev cycle - bump both version stamps post-cut
+    
+    Upgrade-path law (QA-LORE-1): after any release, bump the dev version on main
+    immediately so a @main install over an installed release cannot silently no-op
+    on an unchanged version string. v0.3.0 skipped this bump; v0.3.1 restores it.
+    No changelog entry: the [Unreleased] section is the carrier for 0.3.2 content.
+    
+    Follows the v0.3.1 cut (tag v0.3.1 at 2b4ea7c). Tick lore-foreman-2026-12-07-04-03-43.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ lore/__init__.py | 2 +-
+ pyproject.toml   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/lore/__init__.py b/lore/__init__.py
+index a3ccd6d..cdb7904 100644
+--- a/lore/__init__.py
++++ b/lore/__init__.py
+@@ -1,6 +1,6 @@
+ """lore: compile the fleet's incident history into living runbooks per failure class."""
+ 
+-__version__ = "0.3.1"
++__version__ = "0.3.2"
+ 
+ from lore.classes import UNCLASSIFIED_ID, ClassRegistry, FailureClass, get_registry
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index c60c9ac..370acf5 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
+ 
+ [project]
+ name = "get-h3-lore"
+-version = "0.3.1"
++version = "0.3.2"
+ description = "Runbook compiler: compiles fleet incident history into living, re-validated runbooks per failure class"
+ readme = "README.md"
+ requires-python = ">=3.11"
