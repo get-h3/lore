@@ -1,0 +1,26 @@
+{
+  "tick_id": "lore-foreman-2026-12-07-08-37-34",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "serial-fallback",
+  "recovery_summary": "Recovery injection cited lore-foreman-2026-11-29-16-44-11; that manifest was ALREADY CLOSED 2026-11-30 (finished_at set, recovery_note names verifying tick lore-foreman-2026-11-30-17-08-30, 0 worker branches). Injection stale; nothing recovered.",
+  "wave_note": "Only 1 dispatchable ready row (LORE-20261207, P4) -> serial fallback per wave mandate. QA-LORE-9 excluded: deferred/owner-routed to coding-hermes-tools bunker-qa.sh (defer_reason on row). RELEASE-LORE-011 already complete (sibling close 2026-12-07T04:35Z).",
+  "worker_seat": {"model": "z-ai/glm-5.3-flashx", "provider": "commandcode"},
+  "rows": [
+    {
+      "id": "LORE-20261207",
+      "priority": "P4",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261207 (reaped post-merge)",
+      "branch": "wt/LORE-20261207",
+      "implementation_commit": "ff9a58104bc4b0af4369b6cd2d33e267b15629ad",
+      "board_close_commit": "c230395",
+      "gitreins": {"judge_verdict": "c8840d0a", "complete_verdict": "b0b748ce", "evidence_run_id": "62aae584", "tier1": "PASS", "tier2": "PASS"},
+      "ci": "success on ff9a581",
+      "scope": "tests/test_perf2_audit_single_pass.py load-scaled ceiling + docs/qa/evidence/run-LORE-20261207/ 3-window red-proof"
+    }
+  ],
+  "started_at": "2026-12-07T08:37:34Z",
+  "finished_at": null
+}
