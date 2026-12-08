@@ -7,7 +7,10 @@
   "mode": "serial-fallback",
   "recovery_summary": "Recovery injection cited lore-foreman-2026-11-29-16-44-11; that manifest was ALREADY CLOSED 2026-11-30 (finished_at set, recovery_note names verifying tick lore-foreman-2026-11-30-17-08-30, 0 worker branches). Injection stale; nothing recovered.",
   "wave_note": "Only 1 dispatchable ready row (LORE-20261207, P4) -> serial fallback per wave mandate. QA-LORE-9 excluded: deferred/owner-routed to coding-hermes-tools bunker-qa.sh (defer_reason on row). RELEASE-LORE-011 already complete (sibling close 2026-12-07T04:35Z).",
-  "worker_seat": {"model": "z-ai/glm-5.3-flashx", "provider": "commandcode"},
+  "worker_seat": {
+    "model": "z-ai/glm-5.3-flashx",
+    "provider": "commandcode"
+  },
   "rows": [
     {
       "id": "LORE-20261207",
@@ -16,11 +19,32 @@
       "branch": "wt/LORE-20261207",
       "implementation_commit": "ff9a58104bc4b0af4369b6cd2d33e267b15629ad",
       "board_close_commit": "c230395",
-      "gitreins": {"judge_verdict": "c8840d0a", "complete_verdict": "b0b748ce", "evidence_run_id": "62aae584", "tier1": "PASS", "tier2": "PASS"},
+      "gitreins": {
+        "judge_verdict": "c8840d0a",
+        "complete_verdict": "b0b748ce",
+        "evidence_run_id": "62aae584",
+        "tier1": "PASS",
+        "tier2": "PASS"
+      },
       "ci": "success on ff9a581",
       "scope": "tests/test_perf2_audit_single_pass.py load-scaled ceiling + docs/qa/evidence/run-LORE-20261207/ 3-window red-proof"
     }
   ],
   "started_at": "2026-12-07T08:37:34Z",
-  "finished_at": null
+  "finished_at": "2026-12-08T20:22:29Z",
+  "workers": [
+    {
+      "task_id": "LORE-20261207",
+      "branch": "wt/LORE-20261207",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261207 (reaped post-merge)",
+      "commit_sha": "ff9a58104bc4b0af4369b6cd2d33e267b15629ad",
+      "judge": {
+        "tier1": "PASS",
+        "tier2": "PASS",
+        "evidence_run_id": "62aae584"
+      },
+      "merge": "fast-forward to main; ff9a581 + c230395 verified ancestors of main (merge-base rc=0, 2026-12-08)"
+    }
+  ],
+  "recovery_note": "finished_at stamped at tick lore-2026-09-26-03-25-40-nudge2 (2026-12-08): row LORE-20261207 terminal-complete on origin/main with evidence run 62aae584; implementation ff9a581 and board close c230395 both merge-base ancestors of main (rc=0). Injected co-target lore-foreman-2026-11-29-16-44-11 already closed (finished_at 2026-11-30, DOC-14 commit c90649c ancestor rc=0). No worker branches remain."
 }

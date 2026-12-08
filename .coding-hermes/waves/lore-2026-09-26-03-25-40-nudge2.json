@@ -1,0 +1,24 @@
+{
+  "tick_id": "lore-2026-09-26-03-25-40-nudge2",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "recovery-only-serial-no-dispatch",
+  "recovery_summary": "Both injected wave-recovery targets verified closed: lore-foreman-2026-12-07-08-37-34 (serial close LORE-20261207, ff9a581 ancestor of main, verdicts 62aae584/c8840d0a/b0b748ce) had finished_at null on disk -> stamped this tick; lore-foreman-2026-11-29-16-44-11 already closed 2026-11-30 (DOC-14 c90649c ancestor rc=0). 0 worker branches existed for either.",
+  "wave_note": "0 dispatchable rows: the only open row QA-LORE-9 (P3) is OWNER-ROUTED to coding-hermes-tools QA (all 11 lanes enabled=0 since 2026-11-16 owner directive); PM re-probe lore-pm-2026-12-08-13-10-35 (same-day, commit f3065a0) re-verified the fix still absent in both bunker-qa.sh copies and refreshed review to 2026-12-22. Not actionable from this lane; skipped per lore closure rules. No wave, no worker dispatch.",
+  "worker_seat": {
+    "model": "z-ai/glm-5.3-flashx",
+    "provider": "commandcode"
+  },
+  "workers": [],
+  "rows": [],
+  "row_repairs": [
+    {
+      "id": "LORE-20261207",
+      "repair": "completed_at backfilled to the true close time 2026-12-07T09:09:12Z (board close commit c230395); worker_status was already complete"
+    }
+  ],
+  "started_at": "2026-12-08T20:16:56Z",
+  "finished_at": "2026-12-08T20:22:29Z"
+}
