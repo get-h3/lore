@@ -20,7 +20,12 @@
       "mode": "worker",
       "worktree": "/home/kara/worktrees/lore-DOC-10-R2-R2-20261209",
       "branch": "wt/DOC-10-R2-R2-20261209",
-      "seams": ["README.md (Status)", "docs/RELEASE.md", "new committed release-inventory check", "scripts/check-test-count.sh (run-only)"]
+      "seams": [
+        "README.md (Status)",
+        "docs/RELEASE.md",
+        "new committed release-inventory check",
+        "scripts/check-test-count.sh (run-only)"
+      ]
     },
     {
       "id": "DOC-16",
@@ -31,7 +36,10 @@
       "mode": "worker",
       "worktree": "/home/kara/worktrees/lore-DOC-16-20261209",
       "branch": "wt/DOC-16-20261209",
-      "seams": ["skills/lore-usage/SKILL.md (right-way patterns)", "tests/test_lore046_match_output.py (run-only)"]
+      "seams": [
+        "skills/lore-usage/SKILL.md (right-way patterns)",
+        "tests/test_lore046_match_output.py (run-only)"
+      ]
     }
   ],
   "serial_after_wave": [
@@ -49,5 +57,6 @@
   ],
   "independence_note": "DOC-16 and DOC-17 both touch skills/lore-usage/SKILL.md so DOC-17 is not wave-independent and is held serial. DOC-10-R2-R2 (README/docs/RELEASE + check script) shares no files with DOC-16.",
   "started_at": "2026-12-09T08:51:00-05:00",
-  "finished_at": null
+  "finished_at": "2026-12-09T12:55:00-05:00",
+  "recovery_close_note": "Recovered at tick lore-foreman-2026-12-09-12-37-37: both worker branches (wt/DOC-10-R2-R2-20261209, wt/DOC-16-20261209) were zero-diff at base cc794a1 - workers never launched (gateway dispatch failure). Nothing to merge; empty worktrees removed, empty branches deleted, no evidence lost. Rows DOC-10-R2-R2 and DOC-16 remain pending and are re-dispatched by this tick's new wave. DOC-14 recovery barrier discharged: verdict 2080e0d2 is commit-pinned to c90649c, an ancestor of origin/main carrying the graded change; the 7 dirty paths were grade-time residue, not graded content."
 }

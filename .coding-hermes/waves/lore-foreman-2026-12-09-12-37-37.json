@@ -1,0 +1,55 @@
+{
+  "tick_id": "lore-foreman-2026-12-09-12-37-37",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "wave",
+  "wave_size": 2,
+  "recovery": {
+    "recovered_manifest": "lore-foreman-2026-12-09-08-51-00",
+    "note": "Both prior worker branches zero-diff at base cc794a1 (gateway dispatch failure); worktrees removed, empty branches deleted, manifest closed with finished_at. DOC-14 dirty-verdict gap discharged: verdict 2080e0d2 is commit-pinned to c90649c, ancestor of origin/main."
+  },
+  "rows": [
+    {
+      "id": "DOC-10-R2-R2",
+      "priority": "P4",
+      "title": "release inventory omits v0.3.1 and misstates development stamp (DOC-10-R2 recurrence)",
+      "worker_model": "z-ai/glm-5.3-flashx",
+      "worker_provider": "commandcode",
+      "mode": "worker",
+      "worktree": "/home/kara/worktrees/lore-DOC-10-R2-R2",
+      "branch": "wt/DOC-10-R2-R2",
+      "base_sha": "0f05451",
+      "seams": ["README.md (Status)", "docs/RELEASE.md", "release-inventory freshness gate or structural removal"]
+    },
+    {
+      "id": "DOC-16",
+      "priority": "P4",
+      "title": "usage skill incorrectly says every match prints unclassified",
+      "worker_model": "z-ai/glm-5.3-flashx",
+      "worker_provider": "commandcode",
+      "mode": "worker",
+      "worktree": "/home/kara/worktrees/lore-DOC-16",
+      "branch": "wt/DOC-16",
+      "base_sha": "0f05451",
+      "seams": ["skills/lore-usage/SKILL.md (right-way patterns)"]
+    }
+  ],
+  "serial_after_wave": [
+    {
+      "id": "DOC-17",
+      "priority": "P5",
+      "reason": "same file as DOC-16 (skills/lore-usage/SKILL.md) - not wave-independent; trivial one-file wording dedup, foreman-direct after DOC-16 merge"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "QA-LORE-9",
+      "reason": "owner-routed: harness fix lives in coding-hermes-tools/bunker-qa.sh (outside this repo); do-not-re-file rule."
+    }
+  ],
+  "independence_note": "DOC-16 and DOC-17 both touch skills/lore-usage/SKILL.md so DOC-17 is held serial. DOC-10-R2-R2 (README/docs/RELEASE + gate) shares no files with DOC-16.",
+  "started_at": "2026-12-09T12:37:37-05:00",
+  "finished_at": null
+}
