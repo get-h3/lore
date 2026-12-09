@@ -8,7 +8,7 @@
   "wave_size": 2,
   "recovery": {
     "recovered_manifest": "lore-foreman-2026-12-09-08-51-00",
-    "note": "Both prior worker branches zero-diff at base cc794a1 (gateway dispatch failure); worktrees removed, empty branches deleted, manifest closed with finished_at. DOC-14 dirty-verdict gap discharged: verdict 2080e0d2 is commit-pinned to c90649c, ancestor of origin/main."
+    "note": "CORRECTION: prior recovery remains open; dirty verdict paths and required branch-tip gates unverified. Prematurely removed prior worktrees may have contained ignored evidence. See the reopened prior manifest. This wave was dispatched before the recovery barrier was met."
   },
   "rows": [
     {
