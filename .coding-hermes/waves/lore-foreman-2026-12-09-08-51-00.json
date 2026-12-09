@@ -1,0 +1,53 @@
+{
+  "tick_id": "lore-foreman-2026-12-09-08-51-00",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "wave",
+  "wave_size": 2,
+  "recovery": {
+    "recovered_manifest": "lore-foreman-2026-11-29-16-44-11",
+    "note": "Recovery manifest already closed (finished_at 2026-11-30T17:20:00Z, recovered by tick lore-foreman-2026-11-30-17-08-30, 0 worker branches existed). Verified from manifest file at tick start; no branches or worktrees left to recover."
+  },
+  "rows": [
+    {
+      "id": "DOC-10-R2-R2",
+      "priority": "P4",
+      "title": "release inventory omits v0.3.1 and misstates development stamp (DOC-10-R2 recurrence)",
+      "worker_model": "z-ai/glm-5.3-flashx",
+      "worker_provider": "commandcode",
+      "mode": "worker",
+      "worktree": "/home/kara/worktrees/lore-DOC-10-R2-R2-20261209",
+      "branch": "wt/DOC-10-R2-R2-20261209",
+      "seams": ["README.md (Status)", "docs/RELEASE.md", "new committed release-inventory check", "scripts/check-test-count.sh (run-only)"]
+    },
+    {
+      "id": "DOC-16",
+      "priority": "P4",
+      "title": "usage skill incorrectly says every match prints unclassified",
+      "worker_model": "z-ai/glm-5.3-flashx",
+      "worker_provider": "commandcode",
+      "mode": "worker",
+      "worktree": "/home/kara/worktrees/lore-DOC-16-20261209",
+      "branch": "wt/DOC-16-20261209",
+      "seams": ["skills/lore-usage/SKILL.md (right-way patterns)", "tests/test_lore046_match_output.py (run-only)"]
+    }
+  ],
+  "serial_after_wave": [
+    {
+      "id": "DOC-17",
+      "priority": "P5",
+      "reason": "same file as DOC-16 (skills/lore-usage/SKILL.md) — not wave-independent; trivial one-file wording dedup, foreman-direct after DOC-16 merge"
+    }
+  ],
+  "not_dispatched": [
+    {
+      "id": "QA-LORE-9",
+      "reason": "owner-routed: foreman_note says the harness fix lives in coding-hermes-tools/bunker-qa.sh (outside this repo); coding-hermes-tools QA owns it. Left alone per do-not-re-file rule."
+    }
+  ],
+  "independence_note": "DOC-16 and DOC-17 both touch skills/lore-usage/SKILL.md so DOC-17 is not wave-independent and is held serial. DOC-10-R2-R2 (README/docs/RELEASE + check script) shares no files with DOC-16.",
+  "started_at": "2026-12-09T08:51:00-05:00",
+  "finished_at": null
+}
