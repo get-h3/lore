@@ -1,0 +1,29 @@
+$ git rev-parse HEAD
+5df1c1647c78957f4d7b545c6c84c44b63c59ae9
+exit=0
+$ grep -n 'unclassified confidence=0.00' skills/lore-usage/SKILL.md
+76:- `lore match` prints an `unclassified confidence=0.00` row ALWAYS last —
+358:  below-threshold answer is `unclassified confidence=0.00` with `evidence: none`, rc=0. That is honest
+exit=0
+$ python3 -m lore match 'drain 503'
+gateway-drain-window	confidence=0.90	evidence: signature:drain 503; keyword:503; keyword:drain
+exit=0
+$ python3 -m lore match 'drain 503' --explain
+gateway-drain-window	confidence=0.90	evidence: signature:drain 503; keyword:503; keyword:drain
+unclassified	confidence=0.00	evidence: none
+near-misses: none
+exit=0
+$ grep -n test_confident_match_has_no_unclassified_line\|test_explain_on_confident_match_keeps_unclassified_row tests/test_lore046_match_output.py
+50:def test_confident_match_has_no_unclassified_line(capsys):
+98:def test_explain_on_confident_match_keeps_unclassified_row(capsys):
+exit=0
+$ grep -n 'now labels\\|six verbs\\|doc page never names it' skills/lore-usage/SKILL.md
+99:  collision error ("would be overwritten by checkout") now labels
+100:  now labels `shared-checkout-collision` at 0.90; earlier it missed AND the near-miss
+105:  the 4-word title "worker worktree checkout collision" (3/8 keywords = 0.375) now labels
+192:Three argument shapes live in the six verbs; every run-9 operator miss was a form
+404:  doc page never names it (LORE-20261013) — yields `duckbrain-row` blocks with
+exit=0
+$ grep -n AugerDecisionTableAdapter(path).read() docs/ABSORB-TRIGGER.md
+22:`AugerDecisionTableAdapter(path).read()` reads Auger's deterministic Markdown
+exit=0
