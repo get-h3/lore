@@ -1,7 +1,7 @@
 {
   "tick": "lore-foreman-2026-12-10-21-45-38",
   "started_at": "2026-12-10T21:52:00Z",
-  "finished_at": null,
+  "finished_at": "2026-12-10T23:47:00Z",
   "project": "lore",
   "workdir": "/home/kara/get-h3/lore",
   "base": "origin/main@10e5dd5",
@@ -9,11 +9,43 @@
   "worker_provider": "openai-codex",
   "wave_budget": 12,
   "workers": [
-    {"task_id": "LORE-20261210", "branch": "wt/LORE-20261210", "worktree": "/home/kara/worktrees/lore-LORE-20261210", "status": "dispatched"},
-    {"task_id": "LORE-20261211", "branch": "wt/LORE-20261211", "worktree": "/home/kara/worktrees/lore-LORE-20261211", "status": "dispatched"},
-    {"task_id": "LORE-20261208", "branch": "wt/LORE-20261208", "worktree": "/home/kara/worktrees/lore-LORE-20261208", "status": "dispatched"},
-    {"task_id": "LORE-057-R2", "branch": "wt/LORE-057-R2", "worktree": "/home/kara/worktrees/lore-LORE-057-R2", "status": "dispatched"},
-    {"task_id": "DOC-16", "branch": "wt/DOC-16-20261210", "worktree": "/home/kara/worktrees/lore-DOC-16-20261210", "status": "dispatched"}
+    {
+      "task_id": "LORE-20261210",
+      "branch": "wt/LORE-20261210",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261210",
+      "status": "merged+closed"
+    },
+    {
+      "task_id": "LORE-20261211",
+      "branch": "wt/LORE-20261211",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261211",
+      "status": "merged+closed"
+    },
+    {
+      "task_id": "LORE-20261208",
+      "branch": "wt/LORE-20261208",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261208",
+      "status": "merged+closed"
+    },
+    {
+      "task_id": "LORE-057-R2",
+      "branch": "wt/LORE-057-R2",
+      "worktree": "/home/kara/worktrees/lore-LORE-057-R2",
+      "status": "merged+closed"
+    },
+    {
+      "task_id": "DOC-16",
+      "branch": "wt/DOC-16-20261210",
+      "worktree": "/home/kara/worktrees/lore-DOC-16-20261210",
+      "status": "merged+closed"
+    },
+    {
+      "task_id": "LORE-20261208",
+      "branch": "wt/LORE-20261208-R2",
+      "worktree": "/home/kara/worktrees/lore-LORE-20261208-R2",
+      "status": "merged+closed",
+      "note": "fixup pass: pass-1 b03f421 red on AC(1) keyword-fallback label; pass-2 25b06e5 judged PASS 6bc9250a"
+    }
   ],
-  "notes": "DOC-17 excluded (same file as DOC-16: skills/lore-usage/SKILL.md). QA-LORE-9/QA-LORE-10 routed to coding-hermes-tools (out-of-repo fix surface). RELEASE-LORE-014 foreman-direct host op outside the wave. Legacy wt/DOC-16 worktree exists at /home/kara/worktrees/lore-DOC-16 — new wave worktree uses a 20261210 slug to avoid collision."
+  "notes": "DOC-17 excluded (same file as DOC-16: skills/lore-usage/SKILL.md). QA-LORE-9/QA-LORE-10 routed to coding-hermes-tools (out-of-repo fix surface). RELEASE-LORE-014 foreman-direct host op outside the wave. Legacy wt/DOC-16 worktree exists at /home/kara/worktrees/lore-DOC-16 \u2014 new wave worktree uses a 20261210 slug to avoid collision."
 }
