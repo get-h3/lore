@@ -403,3 +403,4 @@
 {"id": 563, "event_type": "task_created", "event": null, "actor": "foreman", "task_id": "LORE-20261211", "timestamp": "2026-12-10T03:30:21+00:00", "tick": null, "ch_trace": null, "detail": "{\"id\":\"LORE-20261211\",\"status\":\"pending\"}"}
 {"id": 564, "event_type": "task_created", "event": null, "actor": "foreman", "task_id": "LORE-20261208", "timestamp": "2026-12-10T03:30:21+00:00", "tick": null, "ch_trace": null, "detail": "{\"id\":\"LORE-20261208\",\"status\":\"pending\"}"}
 {"id": 565, "event_type": "task_created", "event": null, "actor": "foreman", "task_id": "LORE-057-R2", "timestamp": "2026-12-10T03:30:21+00:00", "tick": null, "ch_trace": null, "detail": "{\"id\":\"LORE-057-R2\",\"status\":\"pending\"}"}
+{"id": 566, "event_type": "task_created", "event": null, "actor": "foreman", "task_id": "RELEASE-LORE-014", "timestamp": "2026-12-10T08:16:13+00:00", "tick": null, "ch_trace": null, "detail": "{\"id\":\"RELEASE-LORE-014\",\"status\":\"pending\"}"}
