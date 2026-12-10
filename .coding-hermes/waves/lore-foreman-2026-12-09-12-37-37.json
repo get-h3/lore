@@ -21,7 +21,11 @@
       "worktree": "/home/kara/worktrees/lore-DOC-10-R2-R2",
       "branch": "wt/DOC-10-R2-R2",
       "base_sha": "0f05451",
-      "seams": ["README.md (Status)", "docs/RELEASE.md", "release-inventory freshness gate or structural removal"]
+      "seams": [
+        "README.md (Status)",
+        "docs/RELEASE.md",
+        "release-inventory freshness gate or structural removal"
+      ]
     },
     {
       "id": "DOC-16",
@@ -33,7 +37,9 @@
       "worktree": "/home/kara/worktrees/lore-DOC-16",
       "branch": "wt/DOC-16",
       "base_sha": "0f05451",
-      "seams": ["skills/lore-usage/SKILL.md (right-way patterns)"]
+      "seams": [
+        "skills/lore-usage/SKILL.md (right-way patterns)"
+      ]
     }
   ],
   "serial_after_wave": [
@@ -51,5 +57,6 @@
   ],
   "independence_note": "DOC-16 and DOC-17 both touch skills/lore-usage/SKILL.md so DOC-17 is held serial. DOC-10-R2-R2 (README/docs/RELEASE + gate) shares no files with DOC-16.",
   "started_at": "2026-12-09T12:37:37-05:00",
-  "finished_at": null
+  "finished_at": "2026-12-10T21:47:20Z",
+  "recovery_note": "0 workers; no branches/worktrees to recover; closed by recovery tick lore-foreman-2026-12-10-21-45-38"
 }
