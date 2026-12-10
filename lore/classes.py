@@ -182,7 +182,8 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
             r"ENOSPC",
             # LORE-20261019: name round-trip — "Disk-pressure corruption"
             # (hyphenated) never matched the space-only branch below it.
-            r"disk[-\s]pressure.{0,60}corrupt",
+            # Reject negators only between the pressure and corruption spans.
+            r"disk[-\s]pressure(?:(?!\b(?:no|not|without|never)\b).){0,60}corrupt",
             r"(sqlite|database)\s+header\s+(wip|corrupt|truncat)",
             # LORE-20261019: the canonical disk-full error text and the
             # class's own descriptor phrase measured unclassified 0.00
