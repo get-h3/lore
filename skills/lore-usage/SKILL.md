@@ -73,18 +73,16 @@ exist", run `uv tool upgrade lore` before filing a bug.
 
 ## The right-way patterns
 
-- `lore match` does NOT always print an `unclassified confidence=0.00` row
-  (behavior changed in LORE-046, pinned by tests/test_lore046_match_output.py
-  and verified live): a CONFIDENT plain match omits it entirely — e.g.
-  `lore match "drain 503"` prints only
-  `gateway-drain-window confidence=0.90 evidence: signature:drain 503; ...`.
-  A genuine miss still falls back to `unclassified confidence=0.00
-  evidence: none` (rc=0) — that is by design (absence is a first-class
-  answer), not an error. When you get it, rerun with `--explain` and
-  rephrase the symptom with the near-miss class's own vocabulary (LORE-016
-  fix, verified live). Note that `--explain` ALWAYS appends the
-  `unclassified confidence=0.00` row (after the top match, before the
-  `near-misses:` section) even when the match itself was confident.
+- For an unfiltered `lore match`, the `unclassified` row depends on the
+  result and display mode (LORE-046; tests/test_lore046_match_output.py):
+  a confident plain match omits it entirely; a genuine plain miss displays
+  `unclassified confidence=0.00 evidence: none` (rc=0); and `--explain`
+  retains the row even for a confident match, before the `near-misses:`
+  section. For example, `lore match "drain 503"` prints only the confident
+  `gateway-drain-window` row, whereas adding `--explain` also prints the
+  `unclassified` row. A miss is an answer, not an error: rerun with
+  `--explain` and, if there are near-misses, rephrase the symptom using the
+  relevant class's own vocabulary.
 - Multi-line pastes are fine; leading-dash symptoms (`-Q log stuck`) work —
   argparse does not eat them.
 - Close a QA/dogfood run through the same gate as an incident: `lore absorb
