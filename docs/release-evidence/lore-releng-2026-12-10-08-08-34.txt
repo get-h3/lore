@@ -1,0 +1,127 @@
+lore release-engineering satellite — tick lore-releng-2026-12-10-08-08-34
+repo: get-h3/lore      default branch: main      forge: GitHub (gh client)
+lane workdir: /home/kara/.hermes/stand-in/releng-lane/lore — a real work tree, but it sat
+  44 commits behind origin/main at fetch (HEAD f5cd3fd). No evidence in this pass was
+  taken from it.
+measurement worktree: /home/kara/.hermes/cache/scratch/lore-probe-wt
+  (linked worktree, branch scratch/releng-probe-20261210, created at the fetched tip)
+candidate measured: f037a4eb7b40659a54b69307203324cab34a809f
+baseline tag: v0.3.1 — annotated object a963bd3084f205c780bb35f52166bbc1267d2334,
+  peels to 2b4ea7c0422b8b95d61c11cd9979bd75271fedac; the forge ref (git ls-remote) peels
+  to the same commit, so local and remote disagree on nothing.
+
+DECISION: NO CUT OWED.
+  No product behaviour has changed since v0.3.1. The only shipped-tree deltas are the
+  post-cut dev-cycle version stamp (0.3.2) and a test file; the entry-point package
+  lore/ is byte-identical apart from the __version__ literal. A v0.3.2 cut today would
+  ship the same code under a new number, and the repository's own release script refuses
+  it anyway (changelog gate, below). Nothing was tagged, published or mutated this pass.
+
+SEMVER CENSUS  v0.3.1 -> f037a4e (25 non-merge commits; helper
+  conventional-commit-census.py, range 2b4ea7c..f037a4e)
+    chore 8 | docs 1 | fix 1 | other-conventional 13 | non-conventional 2
+    other-conventional detail: board 11, dogfood 2
+    buckets sum 25 = non_merge_total 25
+    breaking subjects 0, BREAKING CHANGE footers 0
+    Recognised prefixes were then judged by changed paths, not subjects:
+      fix ff9a581 "load-tolerant audit budget + red-proof evidence" touches only
+        tests/test_perf2_audit_single_pass.py (+60) and docs/qa/evidence/run-LORE-20261207/*
+        — no lore/ source. The behaviour it documents landed before v0.3.1.
+      docs 854f3a0 edits skills/lore-usage/SKILL.md only.
+      non-conventional 5df1c16 / cc794a1 are doc-audit row filings.
+
+PRODUCT DIFF  v0.3.1 -> f037a4e, shipped surface
+    lore/__init__.py                      1 line   __version__ 0.3.1 -> 0.3.2
+    pyproject.toml                        1 line   version 0.3.1 -> 0.3.2
+    uv.lock                               1 line   the project's own version entry
+    tests/test_perf2_audit_single_pass.py 60 lines test only
+    skills/lore-usage/SKILL.md            68 lines docs, packaged only as repo content
+  Packaging is `[tool.setuptools.packages.find] include = ["lore*"]`, so skills/ and
+  tests/ cannot enter the wheel. Net shipped-behaviour delta: none.
+  Excluded bookkeeping paths (not product): .coding-hermes/, .gitreins/history/,
+  docs/qa/evidence/, docs/dogfood/, docs/release-evidence/.
+
+GATES AT THE CANDIDATE  f037a4eb7b40659a54b69307203324cab34a809f
+  hosted CI        run 48496798607 "CI" completed/success on headSha f037a4e
+                   (check-run 148980969575 success; 1 warning annotation, Node 20
+                   deprecation notice for actions/checkout@v4 + astral-sh/setup-uv@v5)
+                   last 20 CI runs on this repo: all completed/success
+  local suite      uv run pytest -q in the isolated worktree -> 608 passed in 9.11s
+  lint             uv run ruff check . -> All checks passed!
+  count guard      scripts/check-test-count.sh -> PASS canonical=608 live=608,
+                   class-count=13, no stale count literals in living docs
+                   (must run with the project venv on PATH: its `python3 -m pytest`
+                   falls back to the host interpreter otherwise and exits 2 as
+                   "guard misconfigured". That PATH-hardening gap is already owned by
+                   pending LORE-057-R2; the guard was not patched from this lane.)
+  lock integrity   uv lock --check -> 35 packages, no drift
+  GitReins         no verdict is bound to f037a4e (bookkeeping tip). The newest
+                   product-touching commit, ff9a58104bc4b0af4369b6cd2d33e267b15629ad,
+                   carries judged PASS at runs 2a94487e and 62aae584 (pass_class=judged,
+                   tier2 COMPLETE, 3 criteria graded). Verdicts were read from
+                   refs/gitreins/history with each verdict's own .commit field, not
+                   from a SHA grep hit.
+  dogfood          run 23 (docs/dogfood/2026-12-10-run23-integration.md, tree b76193b,
+                   lore 0.3.2) — PROMISING-BUT-ROUGH; its two findings are filed as
+                   pending LORE-20261210 (P2) and LORE-20261211 (P3).
+                   run 24 (103cf8d, tree 80b0e8d) — records-only, re-proved run-23
+                   premises, filed no rows.
+  QA               lore-qa-2026-12-10-04-35-31 annotated QA-LORE-9 (pending; routed to
+                   the coding-hermes-tools harness owner, not a lore worker).
+
+PUBLISHED RELEASE RE-VERIFIED  v0.3.1 (latest)
+  tag               forge ref v0.3.1 -> object a963bd30, peels to 2b4ea7c = local tag
+  release object    tagName v0.3.1, isDraft false, isPrerelease false,
+                    publishedAt 2026-12-07T04:20:38Z, targetCommitish main, assets []  (git
+                    tags + Release object are the whole channel by design; no PyPI)
+  release-check     run 47748601781 "release-check" completed/success on tag push,
+                    headBranch v0.3.1, headSha 2b4ea7c
+  artifact proof    git archive of v0.3.1 built to get_h3_lore-0.3.1-py3-none-any.whl
+                    (98,585 bytes); installed into an empty scratch venv; imports as
+                    0.3.1 and the CLI answers with its 8 subcommands.
+
+RELEASE GATE PROBE (no cut authorized, so the dry-run is the receipt)
+  scripts/release.sh (six in-script gates: clean tree, CI-on-HEAD, tag absence,
+  changelog section, authorization flag, mutation phase) executed in dry-run mode from
+  the isolated worktree at f037a4e:
+    ok: working tree clean
+    ok: CI success on HEAD sha f037a4eb7b40659a54b69307203324cab34a809f
+    ok: version 0.3.2 -> tag v0.3.2
+    ok: tag v0.3.2 does not exist
+    REFUSE: CHANGELOG.md has no '## [0.3.2]' section.   (exit 1)
+  The refusal is the changelog gate and nothing later ran. That is consistent with the
+  decision: CHANGELOG.md [Unreleased] is empty and 0.3.2 is the dev-cycle stamp opened by
+  f3263b5 right after the v0.3.1 cut, not a release candidate.
+
+INSTALL CHANNEL (new finding filed this pass)
+  ~/.local/share/uv/tools/get-h3-lore/uv-receipt.toml pins
+  "git=https://github.com/get-h3/lore?rev=v0.2.0" and the installed dist-info reads
+  Version: 0.2.0, while v0.3.1 is the published latest. That is the RELEASE-LORE-008
+  recurrence (closed 2026-11-17 pinned at v0.2.0, never moved again). Filed as pending
+  RELEASE-LORE-014 (P3). This lane did not upgrade the host install — it verifies.
+
+KNOWN OPEN FINDINGS CARRIED (not re-decided, not dispatched)
+  DOC-10-R2-R2 P4 pending — README.md:382-387 and docs/RELEASE.md:7-10 still list
+    releases only through v0.3.0 and call 0.3.0 the development stamp; worker_status
+    failed, so the row needs a re-dispatch before the next cut's notes are honest.
+  DOC-16 P4 pending — usage-skill claim; the fix itself landed at 854f3a0.
+  DOC-17 P5 pending — duplicated wording in the usage skill.
+  QA-LORE-9 P3 pending — harness-owned, not a lore fix.
+  LORE-20261210 P2, LORE-20261211 P3, LORE-20261208 P3, LORE-057-R2 P3 pending.
+
+NEXT CUT TRIGGER
+  The next patch cut becomes owed when a product-path change lands under lore/ (or a
+  dependency/pyproject change) after the 0.3.2 dev stamp. At that point the cut needs:
+  a promoted [0.3.2] changelog section with a Known issues section, the DOC-10-R2-R2
+  docs correction, and a board RELEASE-cut row naming the version and candidate.
+
+RULE FIRED
+  "No product delta means no release: a carry is a decision, not a silence" — the
+  product-path diff (excluding .coding-hermes, .gitreins, docs evidence trees) is
+  behaviour-empty, so the prior v0.3.1 cut is carried with fresh CI, suite, guard and
+  artifact receipts rather than a new tag.
+
+WRITES THIS PASS (all verified by readback after push)
+  docs/release-evidence/lore-releng-2026-12-10-08-08-34.txt  (this artifact)
+  .coding-hermes/board/tasks.jsonl + events.jsonl            (RELEASE-LORE-014)
+  No tag, no release object, no host install change, no worker dispatched (verify-only).
