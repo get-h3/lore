@@ -1,0 +1,25 @@
+## before: .lore present?
+ls: cannot access '.lore': No such file or directory
+## run ONLY tests/test_lore016_qa_audit.py (documented uv path)
+pytest rc=0
+.....................                                                    [100%]
+21 passed in 0.16s
+## after: .lore content
+total 12
+drwxrwxr-x  2 kara kara 4096 Dec  9 22:21 .
+drwxrwxr-x 19 kara kara 4096 Dec  9 22:21 ..
+-rw-rw-r--  1 kara kara 3910 Dec  9 22:21 validate-history.jsonl
+13 .lore/validate-history.jsonl
+## git status (silent: .lore is gitignored)
+git status rc=0
+## user-visible consequence: compile says a lint ran, though only a FAKE runner did
+# Runbook: Gateway drain window (`gateway-drain-window`)
+
+- **Status:** proposal
+- **Last validated:** no data (never validated)
+- **Last lint-validated:** last lint-validated 2026-12-10T03:21:28+00:00 on this box (local history, not operator attestation); executed 2/7 checks
+- **Provenance:** Compiled by lore.compiler from the curated class registry (lore.classes) and the fleet's incident history. Operator approval required to publish (propose-not-write).
+## and consult surfaces the same fabricated timestamp
+this class has a runbook: gateway-guard-violation (Gateway guard violation) status=proposal last_validated=never checks=2
+  last lint-validated 2026-12-10T03:21:28+00:00 on this box (local history, not operator attestation); executed 0/2 checks
+  check 1: grep -n 'gateway\|guard\|denied' <guard-log-tail> | tail -20

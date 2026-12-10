@@ -1,0 +1,12 @@
+## A/B: negation-blind signature is PRE-EXISTING (not introduced by LORE-20261019)
+### tree 0.3.0 (eb13aa9, PRE-fix)
+disk pressure but no corruption        -> disk-pressure-corruption	confidence=0.90	evidence: signature:disk pressure but no corrupt; keyword:disk pressure; keyword:corrupt
+disk-pressure corruption               -> disk-pressure-corruption	confidence=0.90	evidence: signature:disk-pressure corrupt; keyword:corrupt
+### tree 0.3.2 (b76193b, HEAD, POST-fix)
+disk pressure but no corruption        -> disk-pressure-corruption	confidence=0.90	evidence: signature:disk pressure but no corrupt; keyword:disk pressure; keyword:corrupt
+disk-pressure corruption               -> disk-pressure-corruption	confidence=0.90	evidence: signature:disk-pressure corrupt; keyword:corrupt
+no space left on device                -> disk-pressure-corruption	confidence=0.90	evidence: signature:no space left on device
+truncated JSONL                        -> disk-pressure-corruption	confidence=0.90	evidence: signature:truncated JSONL; keyword:truncated
+
+### the matching signature at HEAD
+185:            r"disk[-\s]pressure.{0,60}corrupt",

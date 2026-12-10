@@ -1,0 +1,15 @@
+## scale probe: 105304 rows (31076008 B) — realistic 1-year growth of the per-box ledger
+Benchmark 1: .venv/bin/python -m lore consult --failure "gitleaks gate rejected a commit: secret detected in diff"
+  Time (mean ± σ):     303.1 ms ±  21.1 ms    [User: 266.0 ms, System: 36.2 ms]
+  Range (min … max):   281.3 ms … 336.4 ms    8 runs
+ 
+Benchmark 2: .venv/bin/python -m lore audit --format json
+  Time (mean ± σ):     338.3 ms ±  84.0 ms    [User: 260.8 ms, System: 39.5 ms]
+  Range (min … max):   287.4 ms … 535.3 ms    8 runs
+ 
+  Warning: Statistical outliers were detected. Consider re-running this benchmark on a quiet system without any interferences from other programs. It might help to use the '--warmup' or '--prepare' options.
+ 
+Summary
+  .venv/bin/python -m lore consult --failure "gitleaks gate rejected a commit: secret detected in diff" ran
+    1.12 ± 0.29 times faster than .venv/bin/python -m lore audit --format json
+# restored 13k ledger: 13163 rows

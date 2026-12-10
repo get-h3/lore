@@ -1,0 +1,16 @@
+class_id                     name                           resolved                     conf  ok
+gateway-drain-window         Gateway drain window           gateway-drain-window         0.90  True
+shared-checkout-collision    Shared checkout collision      shared-checkout-collision    0.90  True
+secret-env-clobber           Secret / .env clobber          secret-env-clobber           0.90  True
+disk-pressure-corruption     Disk-pressure corruption       disk-pressure-corruption     0.90  True
+cooldown-pin-drift           Cooldown / pin drift           cooldown-pin-drift           0.90  True
+key-rotation-expiry          Key rotation / expiry          key-rotation-expiry          0.90  True
+guard-degradation            Guard / gate degradation       guard-degradation            0.90  True
+spawn-hot-loop               Spawn hot loop                 spawn-hot-loop               0.90  True
+ingest-backfill-gap          Ingest backfill gap            ingest-backfill-gap          0.90  True
+gateway-guard-violation      Gateway guard violation        gateway-guard-violation      0.90  True
+docs-count-drift             Docs count drift               docs-count-drift             0.90  True
+worktree-reap-data-loss      Worktree reap data loss        worktree-reap-data-loss      0.90  True
+fast-forward-push-reject     Fast-forward push reject       fast-forward-push-reject     0.90  True
+
+ROUND-TRIP FAILURES: 0

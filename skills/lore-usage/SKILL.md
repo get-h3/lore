@@ -501,3 +501,55 @@ cross-check the producer's own `N rows` trailer or use `--format json`.
 - The 125–140 s you may see around `logsey export` is the producer's stale-index
   scan, not lore; `logsey index rebuild` is the fix for that wait.
 
+
+## Run 23 (2026-12-10, HEAD b76193b, v0.3.2) — three ways this tool can tell you something untrue
+
+The lookup itself is solid at this tree: a pasted symptom resolves at 0.90 to the right class with
+the right runbook, and all 13 curated class names round-trip to their own id. The traps are in the
+evidence *around* the answer.
+
+**1. `Last lint-validated … on this box` can come from the test suite, not from a lint.**
+`tests/test_lore016_qa_audit.py` runs `validate --execute` in the checkout, and that helper does not
+redirect the history file, so running the suite writes records for classes nobody linted. `.lore/`
+is gitignored, so `git status` stays clean and nothing warns you. Before you believe a freshness
+line, check the record's runner:
+
+```bash
+tail -1 .lore/validate-history.jsonl    # who ran it, and with what argv?
+```
+
+A record whose `runner`/`argv` names pytest or a stub is not box evidence. Real lints come from
+`lore validate --execute` that you started. Re-lint the class yourself before trusting "still
+works?": one `validate --execute` costs well under a second.
+
+**2. `coverage_note` says the incident source is unavailable even when audit just counted it.**
+If `summary.incident_count` is non-zero while every row says "incident source unavailable —
+coverage based on registry, not incidents", the note is describing *attribution*, not
+availability: the events file was read, but no event carries a structured `class_id`.
+Check the difference directly:
+
+```bash
+grep -c '"class_id"' .coding-hermes/board/events.jsonl
+```
+
+Zero means the note is technically about attribution; do not conclude that lore cannot see your
+incidents, and do not conclude the opposite either — read `incident_count` for the count.
+
+**3. `gate` exits non-zero on a healthy decision when the metrics directory is not writable.**
+`lore gate --decision absorb …` prints `GATE: ALLOW`, writes the `--record` row, and then returns 1
+with `error: cannot export gate metrics: … Permission denied`. That is documented (`docs/INSTALL.md`,
+"Export failure … exits non-zero … do not treat that failure as a denial"), and on a shared box the
+textfile directory is often owned by whoever last deployed node_exporter. If you script on the exit
+code, point the export somewhere you own:
+
+```bash
+export H3_LORE_TEXTFILE_DIR="$HOME/.lore-metrics"   # create it; gate then exits on the verdict only
+```
+
+If you script on the printed decision instead, ignore rc=1 when the last stderr line is the metrics
+export — but never ignore rc=1 from a `DENY`.
+
+**Cost, measured this run** (13k-row ledger, one box, 16 cores): `consult` ~90 ms warm, `audit`
+~103 ms, `compile` ~64 ms; at 105k rows (≈8× growth) consult ~0.30 s, audit ~0.34 s. Every verb is a
+fresh process that re-reads the ledger, so on a long-lived box expect the ledger to dominate the
+number, not the query; nothing here needs a cache.

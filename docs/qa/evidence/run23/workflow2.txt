@@ -1,0 +1,31 @@
+## gate absorb (ALLOW)
+error: cannot export gate metrics: [Errno 13] Permission denied: '/var/lib/node_exporter/textfile/.h3_lore.dtzu26ma.tmp'
+GATE: ALLOW (absorb -> gateway-drain-window)
+rc=1
+
+## gate no-new-lesson (DENY)
+error: cannot export gate metrics: [Errno 13] Permission denied: '/var/lib/node_exporter/textfile/.h3_lore.hfgq4swc.tmp'
+GATE: ALLOW (no-new-lesson)
+rc=1
+
+## gate --record persist
+error: cannot export gate metrics: [Errno 13] Permission denied: '/var/lib/node_exporter/textfile/.h3_lore.r5ebh81r.tmp'
+GATE: ALLOW (absorb -> gateway-drain-window)
+rc=1 rows=1
+
+## validate plan (no execute)
+[
+  {
+    "class_id": "gateway-drain-window",
+    "mode": "plan",
+    "note": "plan only \u2014 no command was executed; pass --execute to run the gate-approved read-only commands",
+    "would_run": [
+rc=0
+
+## validate --execute (documented lint; time it)
+
+real	0m0.536s
+user	0m0.146s
+sys	0m0.129s
+rc=0
+classes 14 outcomes {'error': 2, 'template': 23, 'ok': 9, 'env-absent': 1}

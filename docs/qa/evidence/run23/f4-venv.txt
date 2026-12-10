@@ -1,0 +1,68 @@
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+.......F................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 71%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+_____________ test_shell_guard_flags_and_clears_stale_class_count ______________
+
+tmp_path = PosixPath('/mnt/ssd/tmp/pytest-of-kara/pytest-15272/test_shell_guard_flags_and_cle0')
+
+    def test_shell_guard_flags_and_clears_stale_class_count(tmp_path: Path) -> None:
+        # End to end, through the real shell guard in a scratch git repo:
+        # stale class-count prose -> rc 1 (drift); restored -> rc 0.
+        import stat
+    
+        root = tmp_path / "scratch"
+        _scratch_registry(root, seed_count=3)
+        _write(
+            root,
+            "tests/test_placeholder.py",
+            "def test_placeholder() -> None:\n    assert True\n",
+        )
+        _write(root, "scripts/test-count.txt", "1\n")
+        _write(
+            root, "scripts/check-test-count.sh", GUARD_SCRIPT.read_text(encoding="utf-8")
+        )
+        _write(root, "scripts/count_sweep.py", SWEEP_SCRIPT.read_text(encoding="utf-8"))
+        _write(
+            root,
+            "README.md",
+            "The registry holds **4 failure classes** plus `unclassified`.\n",
+        )
+        guard_path = root / "scripts" / "check-test-count.sh"
+        guard_path.chmod(guard_path.stat().st_mode | stat.S_IXUSR)
+        subprocess.run(
+            ["git", "init", "-q"], cwd=root, capture_output=True, timeout=60, check=True
+        )
+        subprocess.run(
+            ["git", "add", "-A"], cwd=root, capture_output=True, timeout=60, check=True
+        )
+    
+        stale = subprocess.run(
+            ["sh", str(guard_path)],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+>       assert stale.returncode == 1, (
+            f"expected drift rc=1 on stale class-count prose, got rc={stale.returncode}"
+            f"\nstdout: {stale.stdout}\nstderr: {stale.stderr}"
+        )
+E       AssertionError: expected drift rc=1 on stale class-count prose, got rc=2
+E         stdout: 
+E         stderr: ERROR: could not determine live test count (pytest --collect-only produced no count; guard misconfigured, not drift)
+E         
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['sh', '/mnt/ssd/tmp/pytest-of-kara/pytest-15272/test_shell_guard_flags_and_cle0/scratch/scripts...RROR: could not determine live test count (pytest --collect-only produced no count; guard misconfigured, not drift)\n').returncode
+
+tests/test_count_guard.py:406: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_count_guard.py::test_shell_guard_flags_and_clears_stale_class_count
+1 failed, 607 passed in 5.61s

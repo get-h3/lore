@@ -1,0 +1,24 @@
+## PERF on HEAD b76193b | 13,150-row lint ledger (3,884,501 B) | 16 cores | load avg 8.02 7.49 7.23
+### cold: first process invocation after sync (page cache retains the ledger; no root for drop_caches)
+consult  cold  wall=0.10s  maxrss=23740KB
+audit    cold  wall=0.10s  maxrss=23764KB
+compile  cold  wall=0.06s  maxrss=19176KB
+### warm: hyperfine, 20 runs, 3 warmup
+Benchmark 1: .venv/bin/python -m lore consult --failure "gitleaks gate rejected a commit: secret detected in diff"
+  Time (mean ± σ):      89.4 ms ±   5.4 ms    [User: 75.2 ms, System: 13.4 ms]
+  Range (min … max):    79.1 ms … 100.8 ms    20 runs
+ 
+Benchmark 2: .venv/bin/python -m lore audit --format json
+  Time (mean ± σ):     102.9 ms ±   8.2 ms    [User: 89.0 ms, System: 13.7 ms]
+  Range (min … max):    87.4 ms … 122.0 ms    20 runs
+ 
+Benchmark 3: .venv/bin/python -m lore compile --class gateway-drain-window
+  Time (mean ± σ):      64.3 ms ±   5.9 ms    [User: 53.1 ms, System: 10.4 ms]
+  Range (min … max):    54.3 ms …  76.2 ms    20 runs
+ 
+Summary
+  .venv/bin/python -m lore compile --class gateway-drain-window ran
+    1.39 ± 0.15 times faster than .venv/bin/python -m lore consult --failure "gitleaks gate rejected a commit: secret detected in diff"
+    1.60 ± 0.19 times faster than .venv/bin/python -m lore audit --format json
+### fixed overhead floor: bare interpreter + import
+  Time (mean ± σ):      23.4 ms ±   2.6 ms    [User: 17.0 ms, System: 6.2 ms]

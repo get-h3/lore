@@ -1129,3 +1129,147 @@ ruff clean, pytest 9 s, `act` CI 1 job green, upgrade from v0.2.0 clean, chaos-r
 Board: 175 → 177 rows, 0 duplicate ids, `boardctl validate` OK (122 warnings, +0 vs
 baseline). Memory: `/dogfood/2026-12-05/lore-dogfood-2026-12-05-16-58-37-delivery4`
 (`b029eaba…`), read back from the lore namespace partition.
+
+## Run 23 — tick lore-dogfood-2026-12-10-03-12-09, tree `b76193b` (v0.3.2)
+
+Graded the committed tree only: `git archive HEAD | tar -x` into
+`~/.hermes/cache/scratch/lore-dogfood-20261210/`, plus fresh `git clone`s
+(`lore-clone-20261210`, `-clone2/3/4`). The product checkout was read, never written. Agent
+`1ec75eba` on bunker-mvp carried the install leg, binding `b76193b`, `dirty=0`.
+
+### F1 — the suite manufactures the evidence `compile` then reports
+
+```
+$ git clone -q /home/kara/get-h3/lore lore-clone4 && cd lore-clone4 && uv sync --extra dev
+$ uv run pytest -q tests/test_lore016_qa_audit.py        # rc=0
+$ ls .lore/validate-history.jsonl && wc -l .lore/validate-history.jsonl
+.lore/validate-history.jsonl
+13
+$ git status --porcelain                                  # empty — .lore/ is gitignored
+$ .venv/bin/python -m lore compile --class gateway-drain-window --format md
+… Last lint-validated: 2026-12-10 on this box; executed 2/7 checks
+```
+
+`tests/test_lore016_qa_audit.py:264` invokes `validate --execute` through a helper that does not
+`monkeypatch.chdir` or redirect `HISTORY_FILE` (0 chdir calls in the whole file). The 13 records
+name classes that were never linted and a runner that is the test's own stub, and they are stamped
+with the wall-clock of the test run. `consult` and `audit` then present them as first-party box
+evidence. First record:
+
+```json
+{"timestamp": "2026-12-10T03:17:02+00:00", "class_id": …, "ok": true, "executed": 2, "total": 7}
+```
+
+(Captures: `docs/qa/evidence/run23/f1-*`.)
+
+### F2 — `coverage_note` is keyed on attribution, not availability
+
+```
+$ lore audit --format json | jq '.summary.incident_count, (.classes[]|.incident_seen)'
+388
+false   (×14)
+$ lore audit --format json | jq -r '.classes[].coverage_note' | sort -u
+incident source unavailable — coverage based on registry, not incidents
+$ ls -l .coding-hermes/board/events.jsonl          # 182,115 bytes — present and counted
+$ grep -c '"class_id"' .coding-hermes/board/events.jsonl
+0
+```
+
+`lore/__main__.py:636-638` sets the note with `if not seen_classes`, which is also true when the
+board was found and fully scanned but no event carries a structured `class_id`. The README reserves
+the sentence for the missing-source case, so the operator is told the opposite of the truth: the
+source was read, it just cannot be attributed.
+
+### F3 — negation blindness is pre-existing (A/B, not blamed on the last fix)
+
+```
+0.3.0 eb13aa9:  disk pressure but no corruption -> disk-pressure-corruption 0.90
+HEAD  b76193b:  disk pressure but no corruption -> disk-pressure-corruption 0.90
+```
+
+`lore/classes.py:185` `r"disk[-\s]pressure.{0,60}corrupt"` matches across "no ". Widening it (or
+excluding negations) is a change the class registry should own; the row says explicitly that the
+0.90 predates LORE-20261019 so nobody spends a tick bisecting a fix that is not at fault.
+
+### F4 — LORE-057's fix covered one of the two guard tests
+
+```
+$ uv run pytest -q                              # documented path
+608 passed in 4.94s
+$ .venv/bin/python -m pytest -q                 # pip-only contributor path
+1 failed, 607 passed
+tests/test_count_guard.py::test_shell_guard_flags_and_clears_stale_class_count
+  expected drift rc=1 on stale class-count prose, got rc=2
+  stderr: ERROR: could not determine live test count (pytest --collect-only produced no count; guard misconfigured, not drift)
+```
+
+`tests/test_count_guard.py:398` runs `["sh", str(guard_path)]` with no `env=`; the guard then
+resolves a `python3` that has no pytest. `_venv_env()` (same file, ~line 44) is the LORE-057 fix
+and is used by the collect-only test only. Filed as the recurrence `LORE-057-R2`.
+
+### Install battery — harvested, not collected
+
+`bunker-qa.sh collect` was refused by the gateway lifecycle guard:
+`Blocked: … the scan budget was exhausted (remote reads at depth 1)`. That is a guard limit on the
+471 KB harness script, not a product signal. Documented fallback used:
+
+```
+$ bunker pull 1ec75eba --server bunker-mvp '~/qa-evidence.jsonl' evidence/harvest/
+$ bunker destroy 1ec75eba --server bunker-mvp --force   # bare destroy refused on a live sshd from my own bunker exec; home archived first
+$ bunker list --server bunker-mvp --status all | grep -c 1ec75eba
+0
+```
+
+26 cells → `docs/qa/evidence/run23/bunker-cells.jsonl`: OK 16, N/A 4, SKIPPED 2, PASS 1, INFO 1,
+FAIL 1, UNVERIFIED 1. `fresh-install` OK (`tools/venv/bin/lore` present), `tests` OK
+(608/608, rc=0), `upgrade` OK (v0.3.1 tree → HEAD), `chaos-resource` PASS (3 GiB cap proven in the
+subshell), `chaos-corruption` OK (torn ledger: 2 malformed lines read past, newest record still
+reported; unreadable ledger degrades without a traceback), `chaos-errorpath` OK (rc=2, no
+traceback), `chaos-disconnect` INFO (no network dependency).
+
+`ci-pass` FAIL + `ci-act` UNVERIFIED are **host** failures, not workflow failures:
+
+```
+runc create failed: unable to start container process: unable to apply cgroup configuration:
+unable to start unit "docker-c1eae028….scope"
+```
+
+`act` never started a container on the agent; the native `pytest -x -q` on the same agent passed
+rc=0 and hosted CI is authoritative for the workflow. Recorded, not filed.
+
+`lint` N/A is a **harness** detection gap worth a look: `ci.yml:28` runs `uv run ruff check .`,
+ruff is in `[project.optional-dependencies].dev`, and the repo has no `[tool.ruff]` section — the
+battery looks for a config/declared linter and skips, so a repo that lints with ruff's defaults is
+never linted by the battery. Owned by the QA harness, not lore.
+
+### Performance
+
+13,163-row per-box ledger (`lore-clone3`), 16 cores, loadavg 8.0:
+
+| verb | cold first process | warm (hyperfine n=20) |
+|---|---|---|
+| `consult --failure …` | 0.10 s | 89.4 ± 5.4 ms |
+| `audit --format json` | 0.10 s | 102.9 ± 8.2 ms |
+| `compile --class …` | 0.06 s | 64.3 ± 5.9 ms |
+| `python -c pass` (floor) | — | 23.4 ± 2.6 ms |
+
+105,304 rows / 31 MB: `consult` 303 ms, `audit` 338 ms — linear. Nothing user-noticeable, so no
+PERF row and no profile: the numbers do not justify a flamegraph. `drop_caches` needs root, so
+"cold" means first process after `sync`, not cold page cache — stated as such.
+
+### Host notes (not product findings)
+
+- `/var/lib/node_exporter/textfile` is now `logsey:logsey 755`; run 22's `gate` rc=0 on this box
+  and today's rc=1 differ because of that chown, not a code change. Documented exit contract
+  (`docs/INSTALL.md:441-443`) + `H3_LORE_TEXTFILE_DIR` escape hatch unchanged.
+- The repo's own guard is exposed to the same PATH the F4 test failure comes from:
+  `sh scripts/check-test-count.sh` with this session's ambient PATH (a Hermes venv python without
+  pytest) exits 2 "could not determine live test count"; with `.venv/bin` prepended it prints
+  `PASS: canonical=608 matches live=608; class-count=13`. Same mechanism as F4, one layer out —
+  the test's missing `env=` reproduces exactly what an unactivated shell does.
+- Two foreign bunker agents were live on bunker-mvp throughout (`78d444ae` destroy-refused,
+  `f293bd99` running at 03:25) — not this tick's, left alone.
+- A sibling lane (`lore-sync`, tick `lore-sync-2026-12-10-03-26-56`) committed and pushed `b254072`
+  while this tick was writing: its harvest swept the four `task_created` rows and events into the
+  board commit. Verified from the committed tree, disclosed in the integration report; no sibling
+  work was reverted and none of my prose files were in that commit (they landed separately).

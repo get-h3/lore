@@ -1,0 +1,49 @@
+## F4: count-guard end-to-end test is not PATH-hermetic (recurrence of LORE-057)
+### documented path: uv run pytest -q
+uv run rc=0
+608 passed in 5.13s
+### venv interpreter path (what a pip-only contributor runs): .venv/bin/python -m pytest -q
+.venv/bin/python -m pytest rc=1
+=========================== short test summary info ============================
+FAILED tests/test_count_guard.py::test_shell_guard_flags_and_clears_stale_class_count
+1 failed, 607 passed in 5.61s
+### the failing test invokes the guard with NO env= (inherits ambient PATH)
+    )
+
+    stale = subprocess.run(
+        ["sh", str(guard_path)],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=180,
+        check=False,
+### sibling test in the same file HAS the venv-PATH helper (fix scope gap)
+
+
+def _hermetic_child_env(base_env: dict[str, str] | None = None) -> dict[str, str]:
+    """Copy an environment and put the active venv ahead of its PATH.
+
+    The shell guard invokes bare ``python3``.  Its child must therefore resolve
+    the interpreter that is running this test, rather than a system Python
+    selected by a fresh box whose venv bin is not on PATH.
+    """
+    env = dict(os.environ if base_env is None else base_env)
+    interpreter_bin = Path(sys.executable).parent
+    parts = [
+        path
+        for path in env.get("PATH", "").split(os.pathsep)
+        if path and Path(path) != interpreter_bin
+    ]
+    env["PATH"] = os.pathsep.join([str(interpreter_bin), *parts])
+    return env
+
+### ambient pytest on this box: /usr/bin/pytest (pytest 9.0.2)
+
+### same mechanism one layer out: the guard run from an unactivated shell
+$ sh scripts/check-test-count.sh
+ERROR: could not determine live test count (pytest --collect-only produced no count; guard misconfigured, not drift)
+rc=2
+$ PATH="$PWD/.venv/bin:$PATH" sh scripts/check-test-count.sh
+PASS: test-count guard: canonical=608 matches live=608; class-count=13; no stale count literals in living docs
+rc=0
+### ambient python3 on this box is /home/kara/.hermes/installs/.../venv/bin/python3 (no pytest)

@@ -1,0 +1,15 @@
+## uv build
+adding 'get_h3_lore-0.3.2.dist-info/top_level.txt'
+adding 'get_h3_lore-0.3.2.dist-info/RECORD'
+removing build/bdist.linux-x86_64/wheel
+Successfully built dist/get_h3_lore-0.3.2.tar.gz
+Successfully built dist/get_h3_lore-0.3.2-py3-none-any.whl
+
+## wheel METADATA license lines
+wheel: dist/get_h3_lore-0.3.2-py3-none-any.whl
+  Metadata-Version: 2.4
+  Name: get-h3-lore
+  Version: 0.3.2
+  License-Expression: MIT
+  License-File: LICENSE
+ files: ['get_h3_lore-0.3.2.dist-info/licenses/LICENSE']

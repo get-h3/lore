@@ -1,0 +1,31 @@
+## F2: coverage_note contradiction on lore's OWN board (HEAD b76193b)
+summary.incident_count      = 388
+summary.uncovered_classes   = []
+distinct incident_seen      = {False}
+distinct coverage_note      = {'incident source unavailable — coverage based on registry, not incidents'}
+events file exists          = True
+
+### the condition that sets the note (not source-availability):
+            "last_validated": rb.last_validated or NO_VALID_EVIDENCE,
+            "status": rb.status,
+        }
+        # LORE-067: surface incident data path independently of compilation.
+        row["incident_seen"] = is_seen
+        if not seen_classes:
+            row["coverage_note"] = (
+                "incident source unavailable — coverage based on registry, not incidents"
+            )
+        else:
+            row["coverage_note"] = ""
+
+### the docs reserve that note for a MISSING board (README:496-502):
+  **current working directory** — `.coding-hermes/board/events.jsonl` (plus
+  `tasks.jsonl`) — over a 90-day window. A class seen there gets
+  `incident_seen: true`; a class named by an in-window event but absent from
+  the registry is reported in `summary.uncovered_classes` (a gap you can see
+  before its runbook exists), and `summary.incident_count` carries the number
+  of in-window events. No board → the incident facts degrade to empty with
+  exit 0, and `coverage_note` says the source was unavailable.
+
+### a real board really does carry in-window events, but no structured class_id:
+0

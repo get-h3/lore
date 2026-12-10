@@ -1,0 +1,21 @@
+## natural incident phrasings (must keep their classes)
+drain 503                                                                -> gateway-drain-window	confidence=0.90	evidence: signature:drain 503; keyword:503; keyword:drain
+secret .env clobber                                                      -> secret-env-clobber	confidence=0.90	evidence: signature:.env clobber; keyword:.env; keyword:clobber
+index.lock exists, a sibling worker swept my staged files                -> shared-checkout-collision	confidence=0.90	evidence: signature:index.lock; keyword:index.lock; keyword:sibling
+reaped a zero-commit worktree, the branch vanished                       -> worktree-reap-data-loss	confidence=0.28	evidence: keyword:reap; keyword:worktree; keyword:zero-commit
+ENOSPC on /var, sqlite header corrupt                                    -> disk-pressure-corruption	confidence=0.90	evidence: signature:ENOSPC; keyword:ENOSPC; keyword:corrupt
+401 Unauthorized after key rotation                                      -> key-rotation-expiry	confidence=0.90	evidence: signature:401 Unauthorized after key rotat; keyword:401; keyword:rotation; keyword:unauthorized
+guard passed but the lint gate failed                                    -> guard-degradation	confidence=0.27	evidence: keyword:guard; keyword:gate
+docs say 595 tests but the tree runs 608                                 -> unclassified	confidence=0.00	evidence: none
+push rejected: remote advanced                                           -> fast-forward-push-reject	confidence=0.90	evidence: signature:push rejected: remote advanced; keyword:push rejected
+cooldown pin drift between fleet.toml and DB                             -> cooldown-pin-drift	confidence=0.90	evidence: signature:cooldown pin drift; keyword:cooldown; keyword:fleet.toml; keyword:pin; keyword:drift
+
+## new-signature boundaries (the LORE-20261019 steal risk)
+worktree reap                                                            -> unclassified	confidence=0.00	evidence: none
+worktree reap of a merged branch went fine                               -> unclassified	confidence=0.00	evidence: none
+reap worktree                                                            -> unclassified	confidence=0.00	evidence: none
+we saw a shared checkout and a collision of names                        -> unclassified	confidence=0.00	evidence: none
+disk pressure but no corruption                                          -> disk-pressure-corruption	confidence=0.90	evidence: signature:disk pressure but no corrupt; keyword:disk pressure; keyword:corrupt
+
+## documented asymmetry (LORE-070) should still be unclassified
+spawn 503                                                                -> unclassified	confidence=0.00	evidence: none

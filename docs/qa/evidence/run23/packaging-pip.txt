@@ -1,0 +1,27 @@
+## pip-only venv install from sdist (INSTALL line 60 shape)
+pip 26.2.2 from /tmp/lore-pipvenv/lib/python3.14/site-packages/pip (python 3.14)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /tmp/lore-pipvenv/bin/python3.14 -m pip install --upgrade pip
+
+real	0m1.771s
+user	0m1.381s
+sys	0m0.303s
+pip install rc=0
+import ok 0.3.2 /home/kara/.hermes/cache/scratch/lore-clone3/lore/__init__.py
+gateway-drain-window	confidence=0.90	evidence: signature:drain 503; keyword:503; keyword:drain
+match rc=0
+Name: get-h3-lore
+Version: 0.3.2
+Summary: Runbook compiler: compiles fleet incident history into living, re-validated runbooks per failure class
+Home-page: 
+Author: get-h3 agent-ops
+Author-email: 
+License-Expression: MIT
+Location: /tmp/lore-pipvenv/lib/python3.14/site-packages
+
+## offline build isolation check (does the build need network?)
+    ...<4 lines>...
+    )
+pip._vendor.pyproject_hooks._impl.BackendUnavailable: Cannot import 'setuptools.build_meta'
+no-index rc=0
