@@ -240,7 +240,7 @@ def test_cli_validate_plan_absent_check_is_honest_no_data(capsys):
 
 
 def test_cli_validate_execute_uses_injected_runner_gate_approved_only(
-    capsys, monkeypatch
+    capsys, monkeypatch, tmp_path
 ):
     """--execute runs ONLY gate-approved commands through the runner.
 
@@ -260,6 +260,7 @@ def test_cli_validate_execute_uses_injected_runner_gate_approved_only(
 
         return _R()
 
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("lore.validate._default_runner", fake_runner)
     code, out, _err = _run(["validate", "--execute"], capsys)
     assert code == 0
