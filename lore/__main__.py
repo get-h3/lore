@@ -598,17 +598,24 @@ def _audit_rows(
     history = last_local_validation_batch(path=history_path)
     # LORE-067: wire incident data path into coverage matrix
     try:
-        from lore.incidents import incident_classes, incident_count
+        from lore.incidents import _find_events_path, incident_classes
+
+        source_path = events_path if events_path is not None else _find_events_path()
+        source_read = False
+        if source_path is not None:
+            try:
+                with source_path.open(encoding="utf-8") as source:
+                    for _ in source:
+                        pass
+                source_read = True
+            except (OSError, UnicodeError):
+                pass
+        seen_classes = (
+            incident_classes(_events_path=source_path) if source_read else set()
+        )
     except ImportError:
-
-        def incident_classes(**_kw):  # type: ignore
-            return set()
-
-        def incident_count(**_kw):  # type: ignore
-            return 0
-
-    seen_classes = incident_classes(_events_path=events_path)
-    incident_count(events_path=events_path)
+        source_read = False
+        seen_classes = set()
     rows: list[dict] = []
     for rb in compile_all():
         real_commands = [
@@ -632,9 +639,13 @@ def _audit_rows(
         }
         # LORE-067: surface incident data path independently of compilation.
         row["incident_seen"] = is_seen
-        if not seen_classes:
+        if not source_read:
             row["coverage_note"] = (
                 "incident source unavailable — coverage based on registry, not incidents"
+            )
+        elif not seen_classes:
+            row["coverage_note"] = (
+                "incident source was read — zero class attributions in the audit window"
             )
         else:
             row["coverage_note"] = ""

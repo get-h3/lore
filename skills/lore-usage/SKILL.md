@@ -528,18 +528,17 @@ A record whose `runner`/`argv` names pytest or a stub is not box evidence. Real 
 `lore validate --execute` that you started. Re-lint the class yourself before trusting "still
 works?": one `validate --execute` costs well under a second.
 
-**2. `coverage_note` says the incident source is unavailable even when audit just counted it.**
-If `summary.incident_count` is non-zero while every row says "incident source unavailable —
-coverage based on registry, not incidents", the note is describing *attribution*, not
-availability: the events file was read, but no event carries a structured `class_id`.
-Check the difference directly:
+**2. Incident availability and class attribution are separate.**
+In this historical run, `coverage_note` incorrectly reported the source unavailable even though
+`summary.incident_count` was non-zero. Current audit output distinguishes a missing source from
+a source read with zero in-window class attributions. To inspect structured class IDs directly:
 
 ```bash
 grep -c '"class_id"' .coding-hermes/board/events.jsonl
 ```
 
-Zero means the note is technically about attribution; do not conclude that lore cannot see your
-incidents, and do not conclude the opposite either — read `incident_count` for the count.
+A zero grep count does not establish the in-window attribution count: inspect the records and
+use `incident_count` for the number of in-window events.
 
 **3. `gate` exits non-zero on a healthy decision when the metrics directory is not writable.**
 `lore gate --decision absorb …` prints `GATE: ALLOW`, writes the `--record` row, and then returns 1

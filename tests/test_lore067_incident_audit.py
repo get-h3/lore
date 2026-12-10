@@ -74,3 +74,46 @@ def test_audit_ignores_old_prose_only_tasks(tmp_path: Path) -> None:
     assert payload["summary"]["incident_count"] == 1
     assert not [row for row in payload["classes"] if row["incident_seen"]]
     assert payload["summary"]["uncovered_classes"] == []
+
+
+def test_audit_coverage_note_distinguishes_source_states(tmp_path: Path) -> None:
+    payload = _run_audit(tmp_path)
+    assert payload["summary"]["incident_count"] == 0
+    assert all(
+        "source unavailable" in row["coverage_note"] for row in payload["classes"]
+    )
+
+    events = tmp_path / ".coding-hermes/board/events.jsonl"
+    records = [
+        {"timestamp": datetime.now(UTC).isoformat(), "detail": {"action": "update"}}
+        for _ in range(3)
+    ]
+    _write_jsonl(events, records)
+    payload = _run_audit(tmp_path)
+    assert payload["summary"]["incident_count"] == len(records)
+    notes = {row["coverage_note"] for row in payload["classes"]}
+    assert len(notes) == 1
+    note = notes.pop()
+    assert "source was read" in note and "zero class attributions" in note
+    assert "unavailable" not in note
+
+    records.append(
+        {
+            "timestamp": datetime.now(UTC).isoformat(),
+            "detail": {"class_id": "gateway-drain-window"},
+        }
+    )
+    _write_jsonl(events, records)
+    payload = _run_audit(tmp_path)
+    assert payload["summary"]["incident_count"] == len(records)
+    row = next(r for r in payload["classes"] if r["class_id"] == "gateway-drain-window")
+    assert row["incident_seen"] is True
+    assert row["coverage_note"] == ""
+
+    events.unlink()
+    events.mkdir()
+    payload = _run_audit(tmp_path)
+    assert payload["summary"]["incident_count"] == 0
+    assert all(
+        "source unavailable" in row["coverage_note"] for row in payload["classes"]
+    )
