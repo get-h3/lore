@@ -398,6 +398,7 @@ def test_shell_guard_flags_and_clears_stale_class_count(tmp_path: Path) -> None:
     stale = subprocess.run(
         ["sh", str(guard_path)],
         cwd=root,
+        env=_hermetic_child_env(),
         capture_output=True,
         text=True,
         timeout=180,
@@ -420,6 +421,7 @@ def test_shell_guard_flags_and_clears_stale_class_count(tmp_path: Path) -> None:
     restored = subprocess.run(
         ["sh", str(guard_path)],
         cwd=root,
+        env=_hermetic_child_env(),
         capture_output=True,
         text=True,
         timeout=180,
