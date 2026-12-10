@@ -15,6 +15,11 @@ from dataclasses import dataclass
 
 UNCLASSIFIED_ID = "unclassified"
 
+# Shared by the signature and keyword fallback so the same denial cannot
+# become a weaker affirmative classification.
+DISK_PRESSURE_NEGATOR = r"\b(?:no|not|without|never)\b"
+DISK_PRESSURE_PREFIX = r"disk[-\s]pressure"
+
 SEED_PROVENANCE = (
     "Seeded from fleet incident history 2026-09 (gateway/scheduler/ops post-mortems)."
 )
@@ -182,7 +187,7 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
             r"ENOSPC",
             # LORE-20261019: name round-trip — "Disk-pressure corruption"
             # (hyphenated) never matched the space-only branch below it.
-            r"disk[-\s]pressure.{0,60}corrupt",
+            rf"{DISK_PRESSURE_PREFIX}(?:(?!{DISK_PRESSURE_NEGATOR}).){{0,60}}corrupt",
             r"(sqlite|database)\s+header\s+(wip|corrupt|truncat)",
             # LORE-20261019: the canonical disk-full error text and the
             # class's own descriptor phrase measured unclassified 0.00

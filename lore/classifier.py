@@ -26,7 +26,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from lore.classes import UNCLASSIFIED_ID, FailureClass, get_registry
+from lore.classes import (
+    DISK_PRESSURE_NEGATOR,
+    DISK_PRESSURE_PREFIX,
+    UNCLASSIFIED_ID,
+    FailureClass,
+    get_registry,
+)
 
 # Confidence levels.
 SIGNATURE_CONFIDENCE = 0.9
@@ -144,6 +150,21 @@ def _keyword_hits(cls: FailureClass, lower_text: str) -> tuple[str, ...]:
     return tuple(hits)
 
 
+# Mirror the signature's bounded gap: reject only a negator between disk
+# pressure and corruption, not one elsewhere in the incident text.
+_DENIED_DISK_PRESSURE = re.compile(
+    rf"{DISK_PRESSURE_PREFIX}(?=.{{0,60}}corrupt).{{0,60}}?"
+    rf"{DISK_PRESSURE_NEGATOR}.{{0,60}}?corrupt",
+    re.IGNORECASE,
+)
+
+
+def _keyword_denied(cls: FailureClass, text: str) -> bool:
+    return cls.id == "disk-pressure-corruption" and bool(
+        _DENIED_DISK_PRESSURE.search(text)
+    )
+
+
 def _keyword_gate(lower_text: str) -> float:
     """Acceptance gate for keyword evidence, scoped by the text's length.
 
@@ -222,6 +243,8 @@ def classify(text: str) -> Classification:
     for compiled in _compiled().values():
         if compiled.cls.id == UNCLASSIFIED_ID:
             continue
+        if _keyword_denied(compiled.cls, text):
+            continue
         hits = _keyword_hits(compiled.cls, lower_text)
         conf = _keyword_confidence(len(compiled.cls.keywords), len(hits), gate)
         if conf > best_conf:
@@ -278,6 +301,8 @@ def classify_all(text: str) -> list[Classification]:
                 )
                 break
         else:
+            if _keyword_denied(compiled.cls, text):
+                continue
             hits = _keyword_hits(compiled.cls, lower_text)
             conf = _keyword_confidence(
                 len(compiled.cls.keywords),

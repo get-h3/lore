@@ -82,14 +82,14 @@ Real output on the current tree:
 ........................................................................ [ 55%]
 ........................................................................ [ 83%]
 ........................................................................ [100%]
-610 passed
+614 passed
 ```
 
 ```
 All checks passed!
 ```
 
-The count to expect is **610 tests** (56 test files: taxonomy, classifier,
+The count to expect is **614 tests** (57 test files: taxonomy, classifier,
 compiler, evidence, validate, and the CLI/QA-coverage suites added since). If
 your run says something else, you are on a different revision — check
 `git log` before trusting this document.
