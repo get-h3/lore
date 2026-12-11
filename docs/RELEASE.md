@@ -5,9 +5,17 @@ How to cut a release. **Nobody cuts without a board-authorized RELEASE-cut row.*
 ## Tag namespace
 
 Releases are annotated git tags named `vX.Y.Z` (e.g. `v0.3.0`). The tag is always
-derived from the version stamp — never invented by hand. Existing tags:
-`v0.1.0` (2026-09-24, commit `c655666`), `v0.2.0` (2026-11-16, commit
-`165cc8f`), and `v0.3.0` (2026-11-21, commit `c769be4`).
+derived from the version stamp — never invented by hand. Current release tag
+inventory (dates are tagger dates in UTC):
+
+- `v0.1.0` (2026-09-24, commit `c655666`)
+- `v0.2.0` (2026-11-16, commit `165cc8f`)
+- `v0.3.0` (2026-11-21, commit `c769be4`)
+- `v0.3.1` (2026-12-07, commit `2b4ea7c`)
+
+Fetch tags and run `git tag -l 'v*'` to inspect the inventory; use
+`gh release list` to inspect GitHub Releases. Run `python scripts/check_release_docs.py`
+to check the README and inventory against local version stamps and git tags.
 Release artifacts are git tags only. The PyPI distribution name for this project
 is `get-h3-lore`, and PyPI publishing is NOT enabled: releases never go to PyPI.
 The bare name `lore` on PyPI is a foreign, unrelated package (instacart/lore)

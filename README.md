@@ -379,13 +379,11 @@ until they are.)
 
 ## Status
 
-Development version stamp **0.3.0**, released **2026-11-21** as tag **v0.3.0**
-(commit `c769be4`) — see the
-[CHANGELOG 0.3.0 section](CHANGELOG.md#030--2026-11-21) for what shipped.
-Tags with GitHub Release objects: **v0.1.0** (2026-09-24, commit `c655666`),
-**v0.2.0** (2026-11-16, commit `165cc8f`), and **v0.3.0** (2026-11-21,
-commit `c769be4`). Run `git rev-list --count v0.3.0..HEAD` for the current
-checkout's commits since v0.3.0. Kicked off 2026-09-23. **Nothing is published to PyPI under any name**
+Development version stamp **0.3.2** is unreleased. Latest release tag: **v0.3.1**
+(GitHub Release published 2026-12-07); see the [changelog](CHANGELOG.md) for what shipped. List tags with
+`git tag -l 'v*'` after fetching tags, and published GitHub Releases with
+`gh release list`. Run `python scripts/check_release_docs.py` to check these
+version claims against the local stamps and tags. Kicked off 2026-09-23. **Nothing is published to PyPI under any name**
 — install channels are git only (`uv sync`, `uv tool install git+...`); see the
 `pip install lore` warning above. Split honestly into what runs today and what
 does not:
