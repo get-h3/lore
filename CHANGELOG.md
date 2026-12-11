@@ -7,6 +7,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-12-11
+
+### Fixed
+
+- **A negated disk-pressure report no longer classifies as corruption**
+  (LORE-20261208). Text such as "disk pressure but no corruption" matched the
+  `disk-pressure-corruption` class, because the signature matched
+  `disk[-\s]pressure.{0,60}corrupt` and the keyword fallback re-affirmed it.
+  The signature now carries a bounded negator lookahead and the keyword
+  fallback shares the same `no|not|without|never` check, so a denial sitting
+  between the phrase and the word "corrupt" can no longer become a weaker
+  affirmative classification. Pinned by
+  `tests/test_lore20261208_disk_pressure_negation.py`.
+- **`audit` tells an unreadable incident source apart from an empty one**
+  (LORE-20261211). The coverage note used to read "incident source
+  unavailable" whenever zero class attributions were found, even when the
+  source had been read successfully — which is the healthy empty case. The
+  note now reports "incident source was read — zero class attributions in the
+  audit window" when the source opens and parses, and reserves the
+  unavailable wording for a source that is missing, unreadable
+  (`OSError`/`UnicodeError`) or absent as a module (`ImportError`). Pinned by
+  `tests/test_lore067_incident_audit.py`.
+
+### Added
+
+- **Release documentation now has a drift gate** (DOC-10-R2-R2).
+  `scripts/check_release_docs.py` asserts the README development-stamp and
+  release-state claim, its "latest release tag" line, and the tag inventory in
+  `docs/RELEASE.md` against the real annotated tags, tagger dates and peeled
+  commits. `--self-test` proves five negative controls (stale README, wrong
+  state, stale latest tag, missing inventory entry, wrong tag commit) still
+  fail, and CI runs both forms on every push.
+
+### Changed
+
+- Documentation corrections that bring the usage skill, README and
+  `docs/INSTALL.md` back in line with what the CLI actually prints (DOC-16,
+  DOC-17): the `match` fallback output description, the unclassified-row
+  claim, and duplicated wording.
+- Test-only hardening: the count guard is subprocess PATH-hermetic
+  (LORE-057-R2) and QA lint history is isolated per run (LORE-20261210). No
+  runtime dependency changed.
+
+### Known issues
+
+- The QA harness rows open at this cut, `QA-LORE-9` (a chaos-errorpath cell
+  grades OK while its own per-cell log shows an argparse mismatch) and
+  `QA-LORE-10` (the ci-act replay is unauthenticated against the GitHub API and
+  dies on rate limits), are owned by the tools harness, not by lore runtime.
+- The host-level `uv tool install` of `get-h3-lore` is pinned to a tag and does
+  not follow the newest published release on its own (the RELEASE-LORE-008 /
+  RELEASE-LORE-014 recurrence). Consumers who pinned a tag keep that tag until
+  it is re-pinned deliberately.
+
 ## [0.3.1] — 2026-12-07
 
 ### Added
