@@ -1,0 +1,28 @@
+{
+  "tick_id": "lore-foreman-2026-12-11-00-38-43",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "wave-recovery + serial closeout (no new wave: <2 dispatchable rows)",
+  "recovery": "prior unfinished wave lore-foreman-2026-11-29-16-44-11 already closed (finished_at set 2026-11-30, 0 workers, recovered at lore-foreman-2026-11-30-17-08-30); nothing to recover",
+  "rows": [
+    {
+      "id": "DOC-10-R2-R2",
+      "priority": "P4",
+      "action": "finish consent-blocked closeout from tick lore-foreman-2026-12-10-23-57-08 + land stranded worker delta",
+      "implementation_commits": ["8f32ecf (prior tick merge, PASS verdict 6e07fb40)", "d1c7d09 (cherry-pick of stranded 230145b: +2 negative-control fixtures in check_release_docs.py self-test)"],
+      "evidence_run_id": "4f09d649",
+      "verdict": "PASS at d1c7d09; tier1 + fix_verification green; tier-2 coverage item ungraded — zai glm-5.3-flash 429 on 3 attempts (judge re-run 2x + task complete), disclosed; criteria previously graded in run 6e07fb40"
+    }
+  ],
+  "deferred_not_dispatched": [
+    {"id": "QA-LORE-9", "why": "owner-routed to coding-hermes-tools QA (bunker-qa.sh ep_banner_only), defer_review_by 2026-12-22"},
+    {"id": "QA-LORE-10", "why": "owner-routed to coding-hermes-tools QA (bunker-qa.sh ci-act auth/quota grading), routed 2026-12-10"}
+  ],
+  "gates": "614 pytest passed, ruff check clean, ruff format clean, count guard PASS (614/614, class-count 13), check_release_docs.py live PASS + --self-test rejects 5 stale fixtures",
+  "push": "origin/main parity 0 at ed1e749; CI success on closeout push",
+  "cleanup": "worktree /home/kara/worktrees/lore-DOC-10-R2-R2 removed; local branch wt/DOC-10-R2-R2 deleted (content fully landed via 8f32ecf + d1c7d09); remote branch origin/wt/DOC-10-R2-R2 kept as evidence of the pre-cherry-pick shas",
+  "started_at": "2026-12-11T00:38:43-05:00",
+  "finished_at": "2026-12-11T01:10:00-05:00"
+}
