@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # The release-doc check needs the complete tag inventory.
 
       # Install uv (Python + dependency manager).
       - uses: astral-sh/setup-uv@v5
@@ -22,6 +24,11 @@ jobs:
       - name: Install project + dev deps
         if: hashFiles('pyproject.toml') != ''
         run: uv sync --extra dev
+
+      - name: Check release documentation
+        run: |
+          uv run python scripts/check_release_docs.py --self-test
+          uv run python scripts/check_release_docs.py
 
       - name: Lint
         if: hashFiles('pyproject.toml') != ''
