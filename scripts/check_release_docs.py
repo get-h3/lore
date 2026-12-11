@@ -118,6 +118,13 @@ def main() -> int:
                 f"Development version stamp **{project}**",
                 "Development version stamp **0.0.0**",
             )
+            wrong_state = readme.replace(
+                f"Development version stamp **{project}** is {'released' if f'v{project}' in tags else 'unreleased'}.",
+                f"Development version stamp **{project}** is {'unreleased' if f'v{project}' in tags else 'released'}.",
+            )
+            stale_latest = readme.replace(
+                f"Latest release tag: **{latest}**", "Latest release tag: **v0.0.0**"
+            )
             stale_release = re.sub(
                 rf"^- `{re.escape(latest)}`.*\n", "", release, flags=re.MULTILINE
             )
@@ -129,6 +136,8 @@ def main() -> int:
             )
             for label, fixture_readme, fixture_release in (
                 ("stale README", stale_readme, release),
+                ("incorrect release state", wrong_state, release),
+                ("stale latest release", stale_latest, release),
                 ("missing latest tag", readme, stale_release),
                 ("wrong tag commit", readme, wrong_commit),
             ):
