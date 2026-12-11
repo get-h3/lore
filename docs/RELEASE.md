@@ -12,6 +12,7 @@ inventory (dates are tagger dates in UTC):
 - `v0.2.0` (2026-11-16, commit `165cc8f`)
 - `v0.3.0` (2026-11-21, commit `c769be4`)
 - `v0.3.1` (2026-12-07, commit `2b4ea7c`)
+- `v0.3.2` (2026-12-11, commit `988ea4b`)
 
 Fetch tags and run `git tag -l 'v*'` to inspect the inventory; use
 `gh release list` to inspect GitHub Releases. Run `python scripts/check_release_docs.py`

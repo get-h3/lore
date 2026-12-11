@@ -379,8 +379,8 @@ until they are.)
 
 ## Status
 
-Development version stamp **0.3.2** is unreleased. Latest release tag: **v0.3.1**
-(GitHub Release published 2026-12-07); see the [changelog](CHANGELOG.md) for what shipped. List tags with
+Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**
+(GitHub Release published 2026-12-11); see the [changelog](CHANGELOG.md) for what shipped. List tags with
 `git tag -l 'v*'` after fetching tags, and published GitHub Releases with
 `gh release list`. Run `python scripts/check_release_docs.py` to check these
 version claims against the local stamps and tags. Kicked off 2026-09-23. **Nothing is published to PyPI under any name**
