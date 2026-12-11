@@ -1,0 +1,19 @@
+{
+  "tick_id": "lore-foreman-2026-12-11-03-22-33",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "no-dispatch-closeout",
+  "recovery": "injected recovery target lore-foreman-2026-11-29-16-44-11 re-verified CLOSED this tick: manifest on disk carries finished_at 2026-11-30T17:20:00Z + recovery_note (recovered at lore-foreman-2026-11-30-17-08-30; its rows[] roster names DOC-14 foreman-direct, implementation_commit c90649c, despite the injected summary's 0-worker count); DOC-14 graded commit c90649c proven ancestor of main by this tick's own git merge-base --is-ancestor (rc=0). Mtime-gated sweep of all 17 Dec-2026 manifests + the 11-29 target: grep -L finished_at returned none — no unstamped successor manifests. Recovery barrier cleared; nothing to merge, gate, or preserve.",
+  "base_sha": "2ff4fa5",
+  "selection_evidence": "board census (authoritative committed tree HEAD:tasks.jsonl): exactly 2 pending rows (QA-LORE-9 deferred=true, QA-LORE-10 owner-routed), both fix surfaces live OUTSIDE this repository (/home/kara/coding-hermes-tools/bunker-qa.sh + ~/.hermes/scripts mirror; owning coding-hermes-tools lanes enabled=0 per owner directive since 2026-11-16). 0 dispatchable rows; WAVE_BUDGET 12 unused; wave dispatch not applicable (0 independent ready rows).",
+  "rechecked_this_tick": [
+    {"id": "QA-LORE-9", "probe": "tools-board origin/master re-read: owning coverage row QA-CODING-HERMES-TOOLS-12 still status=pending (updated_at 2026-11-16T02:59:35+00:00, untouched since filing)", "outcome": "deferred stands; no re-stamp (probe result identical to the 03-03-39 tick's fresh stamps; duplicate identical notes are board churn)"},
+    {"id": "QA-LORE-10", "probe": "grep -nE 'setup-uv|rate limit|GITHUB_TOKEN|UV_CACHE|astral' over BOTH bunker-qa.sh copies: no quota/auth handling for astral-sh/setup-uv in either copy (only GITHUB_TOKEN hits are the unrelated QA-H3-15 act-checkout-context note; the lone setup-uv hit is the ~/.hermes/scripts uv tarball download URL). Tools-board mirror row QA-LORE-10 re-read from origin/master: status=pending, updated_at 2026-12-11T01:01:08Z (untouched since eb71699)", "outcome": "deferred stands; premise live"}
+  ],
+  "gates": "read-only product tick: no code changed, no worker dispatched, no GitReins task created (no row picked). Push parity: HEAD...origin/main = 0/0 at tick start (fetched). CI health: gh run list get-h3/lore --limit 3 -> 3/3 conclusion=success (newest 2026-12-11T03:07:12Z on the 03-03-39 board commit); no failures to flag.",
+  "disclosures": "memory-fabric: unscoped (fabric_status scoped=false, identity grade undeclared; fail-closed quarantine; built-in memory used, no fabric retries). Off-by-one: no non-trivial debug performed this tick, nothing submitted to the pre-solve lab. Ownership: canonical-owner-census clean (0 foreign owners, ORIG_HEAD historical residue only), worktree-owner-probe 0 owners, before any downstream read.",
+  "started_at": "2026-12-11T03:22:33-05:00",
+  "finished_at": "2026-12-11T03:25:00-05:00"
+}
