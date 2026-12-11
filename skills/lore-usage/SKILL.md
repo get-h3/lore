@@ -103,12 +103,14 @@ exist", run `uv tool upgrade lore` before filing a bug.
   (0.90 in ~50-65 ms); phrasing the symptom in your own words risks the
   registry's vocabulary blind spots. Fixed in LORE-041: git's canonical
   collision error ("would be overwritten by checkout") now labels
-  now labels `shared-checkout-collision` at 0.90; earlier it missed AND the near-miss
+  `shared-checkout-collision` at 0.90; earlier it missed AND the near-miss
   echo ranked `secret-env-clobber` first on "overwritten". Fixed in
   LORE-043: the title-only consult path no longer goes silent on short
   titles — a text of ≤8 words (board-title 25th percentile; measured)
   accepts keyword evidence at a ≥0.3 gate instead of the long-text 0.6, so
-  the 4-word title "worker worktree checkout collision" (3/8 keywords = 0.375) now labels
+  the 4-word title "worker worktree checkout collision" (keyword strength,
+  confidence=0.28; evidence: keyword:worktree; keyword:collision;
+  keyword:checkout) now labels
   `shared-checkout-collision` at keyword strength.
   Long-text behavior is unchanged: a 10-word paraphrase that scored 0.5
   still refuses and only echoes as a near-miss.

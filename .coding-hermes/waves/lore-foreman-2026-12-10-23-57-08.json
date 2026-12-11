@@ -1,0 +1,34 @@
+{
+  "tick_id": "lore-foreman-2026-12-10-23-57-08",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "wave-2 (1 worker + 1 foreman-direct)",
+  "recovery": "prior unfinished wave lore-foreman-2026-11-29-16-44-11 already closed (finished_at set, 0 workers, recovered 2026-11-30); nothing to recover",
+  "rows": [
+    {
+      "id": "DOC-10-R2-R2",
+      "priority": "P4",
+      "action": "worker-dispatch (adopt preserved worktree)",
+      "worktree": "/home/kara/worktrees/lore-DOC-10-R2-R2",
+      "branch": "wt/DOC-10-R2-R2",
+      "model": "gpt-6.2-astra",
+      "provider": "openai-codex"
+    },
+    {
+      "id": "DOC-17",
+      "priority": "P5",
+      "action": "foreman-direct (trivial one-file wording fix, complexity 1)",
+      "worktree": null,
+      "branch": "main",
+      "model": "foreman (gpt-6.2-astra session)"
+    }
+  ],
+  "deferred_not_dispatched": [
+    {"id": "QA-LORE-9", "why": "owner-routed to coding-hermes-tools QA (bunker-qa.sh), defer_review_by 2026-12-22"},
+    {"id": "QA-LORE-10", "why": "owner-routed to coding-hermes-tools QA (bunker-qa.sh), routed 2026-12-10"}
+  ],
+  "started_at": "2026-12-10T23:57:08-05:00",
+  "finished_at": null
+}
