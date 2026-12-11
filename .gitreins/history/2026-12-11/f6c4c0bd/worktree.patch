@@ -1,0 +1,52 @@
+diff --git a/.gitreins/tasks.yaml b/.gitreins/tasks.yaml
+index 13b560d..13d6b4e 100644
+--- a/.gitreins/tasks.yaml
++++ b/.gitreins/tasks.yaml
+@@ -2793,3 +2793,47 @@ tasks:
+   status: complete
+   created_at: '2026-12-11T04:54:32.869230+00:00'
+   completed_at: '2026-12-11T05:39:49.691912+00:00'
++- id: QA-LORE-9
++  title: 'chaos-errorpath false green: argparse missing-subcommand output graded as
++    missing-config OK'
++  criteria:
++  - 'PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded
++    tree) exits 0 and proves, against the graded tree''s bunker-qa.sh: (a) the exact
++    argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z ("usage: lore
++    [-h] {match,consult,compile,validate,gate,absorb,show,audit} ..." + "lore: error:
++    the following arguments are required: command", rc=2, probe_started=yes) grade
++    INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming
++    the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades
++    FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction
++    yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades
++    OK, any listed grade regresses, or the battery is edited to mute expectations.
++    PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath
++    harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath.
++    FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is
++    renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that
++    emitted OK "clean error on missing config (rc=2)" for usage-arm output is reachable
++    only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded
++    ep_grade shows the OK branch can still fire when cli_usage_arm matches.'
++  status: in_progress
++  created_at: '2026-12-11T07:38:55.079239+00:00'
++- id: QA-LOGSEY-14
++  title: chaos-resource cap must bound RSS or cgroup memory, not RLIMIT_AS (Go+cgo
++    suites OOM on address-space reservation alone)
++  criteria:
++  - 'PROOF: the bunker-qa.sh chaos-resource leg applies its memory cap to the shell-native
++    (Go/cgo) suite by bounding resident memory or a cgroup memory limit instead of
++    ulimit -v; the cell''s cap_note and machine-readable cap_mechanism field report
++    mechanism rss or cgroup with CAP_REQUESTED and the observed peak. FAILIF: the
++    Go/cgo native suite path still applies ulimit -v as the cap mechanism, or a Go
++    suite can still die in runtime.mcache.refill from address-space reservation with
++    the cell reporting mechanism ulimit.'
++  - 'PROOF: when the capped suite dies from a runtime OOM or an unattributed kill,
++    the chaos-resource cell grades UNVERIFIED with an explicit statement that no product
++    coverage was obtained, and never grades FAIL on rc!=0 without kill attribution.
++    FAILIF: chaos-resource grades FAIL on a runtime OOM that carries no kill attribution,
++    or omits the explicit no-coverage statement.'
++  - 'PROOF: bash -n bunker-qa.sh exits 0 and the tools repo test suite subset covering
++    the changed leg passes. FAILIF: bash -n fails or a previously passing harness
++    test now fails.'
++  status: in_progress
++  created_at: '2026-12-11T08:18:25.361940+00:00'

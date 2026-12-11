@@ -1,0 +1,203 @@
+{
+  "task_id": "QA-LORE-9",
+  "task_title": "chaos-errorpath false green: argparse missing-subcommand output graded as missing-config OK",
+  "task_criteria": [
+    "PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/worktrees/coding-hermes-tools-QA-LORE-9",
+  "branch": "wt/QA-LORE-9",
+  "commit": "85a70c70ed1a60c729cd2088f189d844bcc65a0e",
+  "pass_class": "degraded",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "4dbe10d92f118650213d758409925dcac9102d265684b9d1a3b36814cb0e219f",
+  "working_tree_dirty_path_count": 1,
+  "items": [],
+  "merge_recommendation": "needs_review",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/worktrees/coding-hermes-tools-QA-LORE-9\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n3:29AM INF scanned ~7107544 bytes (7.11 MB) in 2.33s\n3:29AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 593 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n?   \tgithub.com/coding-hermes/coding-hermes-tools/clients/go/toolsdclient\t[no test files]\n?   \tgithub.com/coding-hermes/coding-hermes-tools/cmd/gendocs\t[no test files]\n?   \tgithub.com/coding-hermes/coding-hermes-tools/cmd/genwire\t[no test files]\nok  \tgithub.com/coding-hermes/coding-hermes-tools/cmd/toolsd\t72.088s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/config\t0.011s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/describe\t0.230s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/diff3\t0.011s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/diffgen\t0.010s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/docsguard\t9.664s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/fsops\t2.488s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/gendocs\t0.461s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/hermeticity\t0.017s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/lease\t4.019s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/lsp\t6.610s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/metrics\t0.056s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/modguard\t0.040s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/multifile\t3.621s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/narrate\t0.017s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/patch\t0.004s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/probe\t0.394s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/rederrfixture\t0.004s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/redfixture\t0.003s\n?   \tgithub.com/coding-hermes/coding-hermes-tools/internal/scratch\t[no test files]\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/session\t5.226s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/structure\t0.433s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/textedit\t0.005s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/usage\t0.020s\nok  \tgithub.com/coding-hermes/coding-hermes-tools/internal/wiregen\t0.433s\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        }
+      ],
+      "coverage": "secrets+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "INCOMPLETE\n  \u2717 Coverage FAILED \u2014 ungraded: PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches.\nEvaluator error: LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "INCOMPLETE\n  \u2717 Coverage FAILED \u2014 ungraded: PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches.\nEvaluator error: LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions",
+          "error": "",
+          "data": {
+            "verdict": "INCOMPLETE",
+            "items": [],
+            "summary": "Evaluator error: LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions",
+            "ungraded_criteria": [
+              "PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches."
+            ],
+            "coverage_arms": [
+              {
+                "criterion": "PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches.",
+                "status": "ungraded",
+                "cause": "provider_fault"
+              }
+            ],
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 3349,
+              "total_context_bytes": 14427,
+              "prompt_bytes": 19544
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "ungraded_criteria": [
+        "PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches."
+      ],
+      "coverage_arms": [
+        {
+          "criterion": "PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches.",
+          "status": "ungraded",
+          "cause": "provider_fault"
+        }
+      ],
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 3349,
+        "total_context_bytes": 14427,
+        "prompt_bytes": 19544
+      }
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "ungraded_criteria": [
+    "PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches."
+  ],
+  "coverage_arms": [
+    {
+      "criterion": "PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches.",
+      "status": "ungraded",
+      "cause": "provider_fault"
+    }
+  ],
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 3349,
+    "total_context_bytes": 14427,
+    "prompt_bytes": 19544
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "",
+    "error": "LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions",
+    "review_state": {
+      "emitted": [],
+      "carried": [],
+      "summary": {
+        "new": 0,
+        "carried": 0,
+        "resolved": 0
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task",
+  "summary": "Stage tier1: PASS\n    \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  INCOMPLETE\n  \u2717 Coverage FAILED \u2014 ungraded: PROOF: bash tests/test_bunker_qa_errorpath.sh (new fixture battery in the graded tree) exits 0 and proves, against the graded tree's bunker-qa.sh: (a) the exact argparse ep.log bytes from QA-LORE-9 evidence qa-20261126T183124Z (\"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\" + \"lore: error: the following arguments are required: command\", rc=2, probe_started=yes) grade INFO as a CLI-usage arm, never OK; (b) a genuine missing-config stderr naming the artifact (rc=1, no usage line) still grades OK; (c) panic/traceback grades FAIL; (d) toolchain refusal grades INFO; (e) usage-line {a,b,c} choice extraction yields the first choice for the stage-2 probe. FAILIF: the argparse fixture grades OK, any listed grade regresses, or the battery is edited to mute expectations. PROOF: bash -n bunker-qa.sh exits 0 on the graded tree and the chaos-errorpath harvest mapping includes ep2.log while the cell token stays exactly chaos-errorpath. FAILIF: bash -n fails, ep2.log is absent from the mapping, or the cell token is renamed (owed-cell accounting breaks). PROOF: the bare-BIN stage-1 grade arm that emitted OK \"clean error on missing config (rc=2)\" for usage-arm output is reachable only for logs that are NOT usage arms (fixture 1b). FAILIF: grep of the graded ep_grade shows the OK branch can still fire when cli_usage_arm matches.\nEvaluator error: LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-11T08:31:23.963990",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-11T08:31:23.992258+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Stamped commit patch (stamped commit only \u2014 not necessarily the full task fix)",
+        "file": "commit.patch",
+        "bytes": 9365,
+        "truncated": false,
+        "source": "git show 85a70c70ed1a"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 3350,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "QA-LORE-9"
+  }
+}

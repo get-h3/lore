@@ -419,3 +419,4 @@
 {"id":579,"event_type":"task_created","event":null,"actor":"foreman","task_id":"RELEASE-LORE-016","timestamp":"2026-12-11T06:38:54Z","tick":null,"ch_trace":null,"detail":"{\"id\":\"RELEASE-LORE-016\",\"status\":\"pending\"}"}
 {"id":580,"event_type":"task_completed","event":null,"actor":"foreman","task_id":"RELEASE-LORE-015","timestamp":"2026-12-11T06:43:03Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"c6f42723\"}"}
 {"id":581,"event_type":"task_completed","event":null,"actor":"foreman","task_id":"RELEASE-LORE-016","timestamp":"2026-12-11T07:28:41Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"63e9494e\"}"}
+{"id":582,"event_type":"task_completed","event":null,"actor":"foreman","task_id":"QA-LORE-9","timestamp":"2026-12-11T08:42:08Z","tick":null,"ch_trace":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"f6c4c0bd\"}"}

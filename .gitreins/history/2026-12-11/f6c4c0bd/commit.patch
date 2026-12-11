@@ -1,0 +1,153 @@
+commit 85a70c70ed1a60c729cd2088f189d844bcc65a0e
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Fri Dec 11 03:22:21 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Fri Dec 11 03:22:21 2026 -0500
+
+    fix(qa): QA-LORE-9 chaos-errorpath no longer grades argparse missing-subcommand as missing-config OK
+    
+    Recognize argparse usage errors before treating nonzero exits as missing-config results. When usage lists subcommands, probe the first choice in the same no-config directory and grade its output, retaining both logs.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ bunker-qa.sh                      | 29 ++++++++++++++-
+ tests/test_bunker_qa_errorpath.sh | 77 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 104 insertions(+), 2 deletions(-)
+
+diff --git a/bunker-qa.sh b/bunker-qa.sh
+index 1cdcb64..82e1fb9 100755
+--- a/bunker-qa.sh
++++ b/bunker-qa.sh
+@@ -2236,7 +2236,7 @@ qa_cell_enospc() {
+     docker-deploy) logs="dc.log compose.log" ;; ui-probe) logs="ui.log ui-probe.log" ;;
+     upgrade) logs="up1.log up2.log" ;; chaos-disconnect) logs="disc.log" ;;
+     chaos-shutdown) logs="sd.log" ;; chaos-corruption) logs="corr.log corr-build.log corr-torn.log corr-torn-build.log corr-mal.log corr-mal-build.log" ;;
+-    chaos-resource) logs="res.log cap-exempt.log" ;; chaos-errorpath) logs="ep.log" ;;
++    chaos-resource) logs="res.log cap-exempt.log" ;; chaos-errorpath) logs="ep.log ep2.log" ;;
+     toolchain-bootstrap) logs="toolchain.log node.log venv.log venv-pytest.log rustup.log zig.log make.log golangci.log jq.log pnpm.log native-sysdeps.log" ;;
+   esac
+   for f in \$logs; do
+@@ -2945,7 +2945,19 @@ vacuous_native_suite() { # <logfile> -> 0 when the log proves no suite ran
+ cli_usage_arm() { # <rc> <logfile>
+   [ "\$1" = 2 ] || return 1
+   grep -qiE '^usage(:|[[:space:]]|\$)' "\$2" 2>/dev/null || return 1
+-  grep -qiE '(^|[^[:alnum:]_])(no (sub)?command([[:space:]]+(given|provided|specified))?|missing (a |the )?(sub)?command)([^[:alnum:]_]|\$)' "\$2" 2>/dev/null
++  grep -qiE '(^|[^[:alnum:]_])(no (sub)?command([[:space:]]+(given|provided|specified))?|missing (a |the )?(sub)?command|the following arguments are required|invalid choice|unrecognized arguments)([^[:alnum:]_]|\$)' "\$2" 2>/dev/null
++}
++# Extract a safe first subcommand from an argparse-style usage choice list.
++ep_usage_choices() { # <logfile> -> first choice, or empty
++  awk 'BEGIN { IGNORECASE=1 } /^[Uu][Ss][Aa][Gg][Ee]([:[:space:]]|\$)/ {
++    if (match(\$0, /\{[^{}]*,[^{}]*\}/)) {
++      choice=substr(\$0, RSTART+1, RLENGTH-2)
++      sub(/,.*/, "", choice)
++      gsub(/^[[:space:]]+|[[:space:]]+\$/, "", choice)
++      if (choice ~ /^[[:alnum:]_.-]+\$/) print choice
++      exit
++    }
++  }' "\$1" 2>/dev/null
+ }
+ # ep_banner_only — true only when every non-blank line is CLI help text.
+ ep_banner_only() { # <logfile>
+@@ -5708,6 +5720,19 @@ elif [ -n "\$BIN" ]; then
+   EP_STARTED=\$(printf '%s' "\$ep_out" | cut -f1)
+   ep_rc=\$(printf '%s' "\$ep_out" | cut -f2)
+   ep_result=\$(ep_grade "\$ep_rc" "\$LOGD/ep.log" "\$EP_STARTED")
++  # Only retry an actual usage arm with a safely extracted subcommand. A Go
++  # probe already built its binary in EP_DIR; reuse it rather than rebuilding.
++  if [ "\$EP_STARTED" = yes ] && cli_usage_arm "\$ep_rc" "\$LOGD/ep.log" && [ "\$(printf '%s' "\$ep_result" | cut -f1)" = INFO ]; then
++    ep_choice=\$(ep_usage_choices "\$LOGD/ep.log")
++    if [ -n "\$ep_choice" ]; then
++      ep_bin="\$BIN"
++      case "\$BIN" in "go run "*) ep_bin="\$EP_DIR/app" ;; esac
++      ep_out=\$(qa_start_in_dir "\$ep_bin \$ep_choice" "\$EP_DIR" "\$LOGD/ep2.log" "\$LOGD/ep2-build.log" 15)
++      EP_STARTED=\$(printf '%s' "\$ep_out" | cut -f1)
++      ep_rc=\$(printf '%s' "\$ep_out" | cut -f2)
++      ep_result=\$(ep_grade "\$ep_rc" "\$LOGD/ep2.log" "\$EP_STARTED")
++    fi
++  fi
+   ep_status=\$(printf '%s' "\$ep_result" | cut -f1)
+   ep_detail=\$(printf '%s' "\$ep_result" | cut -f2-)
+   cell chaos-errorpath "\$ep_status" "\$ep_detail"
+diff --git a/tests/test_bunker_qa_errorpath.sh b/tests/test_bunker_qa_errorpath.sh
+new file mode 100644
+index 0000000..14f09f0
+--- /dev/null
++++ b/tests/test_bunker_qa_errorpath.sh
+@@ -0,0 +1,77 @@
++#!/usr/bin/env bash
++set -euo pipefail
++ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
++HARNESS=${BUNKER_QA_SH:-$ROOT/bunker-qa.sh}
++work=$(mktemp -d "${TMPDIR:-$ROOT}/qa-lore9.XXXXXX")
++trap 'rm -rf "$work"' EXIT
++fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
++mkdir -p "$work/repo" "$work/log" "$work/home"
++printf 'module example\n\ngo 1.21\n' > "$work/repo/go.mod"
++bash "$HARNESS" __gen-remote-detected "$work/repo" > "$work/rendered" || fail 'render'
++bash -n "$work/rendered" || fail 'rendered syntax'
++# Extract the actual rendered functions, including the dependencies of ep_grade.
++for fn in cli_usage_arm ep_usage_choices ep_banner_only ep_grade qa_start_in_dir ep_probe; do
++  sed -n "/^${fn}() {/,/^}/p" "$work/rendered" > "$work/$fn"
++  [ -s "$work/$fn" ] || fail "missing function $fn"
++  source "$work/$fn"
++done
++printf '%s\n' 'usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...' 'lore: error: the following arguments are required: command' > "$work/lore.log"
++cli_usage_arm 2 "$work/lore.log" || fail 'argparse usage not recognized'
++result=$(ep_grade 2 "$work/lore.log" yes)
++[[ $result == INFO$'\t'* && $result == *CLI-help* ]] || fail "argparse grade: $result"
++printf 'PASS argparse rc=2: CLI usage arm grades INFO, never OK\n'
++for phrase in 'invalid choice' 'unrecognized arguments' 'no command' 'missing command'; do
++  printf 'usage: tool {first,second}\nerror: %s\n' "$phrase" > "$work/usage.log"
++  cli_usage_arm 2 "$work/usage.log" || fail "missing phrase: $phrase"
++  ! cli_usage_arm 1 "$work/usage.log" || fail "rc gate: $phrase"
++  [[ $(ep_grade 2 "$work/usage.log" yes) == INFO$'\t'* ]] || fail "usage grade: $phrase"
++done
++printf 'error: invalid choice\n' > "$work/no-usage.log"
++! cli_usage_arm 2 "$work/no-usage.log" || fail 'usage line gate'
++printf 'PASS usage variants and rc/usage gates\n'
++printf 'error: config file not found: /etc/svc/app.yaml\n' > "$work/config.log"
++[[ $(ep_grade 1 "$work/config.log" yes) == OK$'\t'* ]] || fail 'missing config grade'
++printf 'PASS missing config rc=1: OK\n'
++printf 'Traceback (most recent call last)\n' > "$work/crash.log"
++[[ $(ep_grade 1 "$work/crash.log" yes) == FAIL$'\t'* ]] || fail 'traceback grade'
++printf 'PASS traceback rc=1: FAIL\n'
++printf 'go.mod file not found\n' > "$work/toolchain.log"
++[[ $(ep_grade 1 "$work/toolchain.log" yes) == INFO$'\t'* ]] || fail 'toolchain grade'
++printf 'PASS toolchain refusal: INFO\n'
++[[ $(ep_usage_choices "$work/lore.log") == match ]] || fail 'first choice extraction'
++printf 'usage: lore [-h] { match , consult } ...\n' > "$work/spaces.log"
++[[ $(ep_usage_choices "$work/spaces.log") == match ]] || fail 'spaced choice extraction'
++printf 'usage: lore [-h] FILE\n' > "$work/nochoices.log"
++[[ -z $(ep_usage_choices "$work/nochoices.log") ]] || fail 'no choices'
++printf 'PASS choice extraction: first choice and absent list\n'
++grep -Eq 'chaos-errorpath\) logs="[^"]*ep\.log[^\"]*ep2\.log' "$HARNESS" || fail 'ep2.log mapping'
++printf 'PASS chaos-errorpath log mapping includes ep2.log\n'
++bash -n "$HARNESS" || fail 'harness syntax'
++printf 'PASS bash -n bunker-qa.sh\n'
++# Exercise the real generic cell, not a reimplementation of its branch.
++sed -n '/^if \[ -x .qa\/chaos-probes\/errorpath.sh \]; then/,/^fi$/p' "$work/rendered" > "$work/cell"
++[ -s "$work/cell" ] || fail 'generic cell extraction'
++printf '#!/usr/bin/env bash\nif [ "$#" = 0 ]; then\n  printf "usage: lore [-h] {match,consult} ...\\nlore: error: the following arguments are required: command\\n" >&2\n  exit 2\nfi\nprintf "error: config file not found: /etc/svc/app.yaml\\n" >&2\nexit 1\n' > "$work/lore"
++chmod +x "$work/lore"
++cell() { printf '%s\t%s\t%s\n' "$@"; }
++export HOME="$work/home"
++BIN="$work/lore" LOGD="$work/log"
++result=$(cd "$work/repo" && source "$work/cell")
++[[ $result == chaos-errorpath$'\t'OK$'\t'* ]] || fail "stage-2 cell grade: $result"
++grep -q 'config file not found' "$LOGD/ep2.log" || fail 'stage-2 log'
++printf 'PASS stage-2 real cell: first subcommand executed and graded OK\n'
++# No braces: do not retry and keep the original INFO verdict.
++printf '#!/usr/bin/env bash\nprintf "usage: lore [-h] COMMAND\\nlore: error: the following arguments are required: command\\n" >&2\nexit 2\n' > "$work/nochoices"
++chmod +x "$work/nochoices"
++rm "$LOGD/ep2.log"
++BIN="$work/nochoices"
++result=$(cd "$work/repo" && source "$work/cell")
++[[ $result == chaos-errorpath$'\t'INFO$'\t'* && ! -e $LOGD/ep2.log ]] || fail "no-choice cell: $result"
++printf 'PASS no choices: stage-1 INFO retained without retry\n'
++# A crash with a usage line must not be replaced by a second probe.
++printf '#!/usr/bin/env bash\nprintf "usage: lore {match,consult}\\nlore: error: invalid choice\\nTraceback (most recent call last)\\n" >&2\nexit 2\n' > "$work/crashing"
++chmod +x "$work/crashing"
++BIN="$work/crashing"
++result=$(cd "$work/repo" && source "$work/cell")
++[[ $result == chaos-errorpath$'\t'FAIL$'\t'* && ! -e $LOGD/ep2.log ]] || fail "crash cell: $result"
++printf 'PASS stage-1 crash: FAIL retained without retry\n'
