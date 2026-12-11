@@ -1273,3 +1273,7 @@ PERF row and no profile: the numbers do not justify a flamegraph. `drop_caches` 
   while this tick was writing: its harvest swept the four `task_created` rows and events into the
   board commit. Verified from the committed tree, disclosed in the integration report; no sibling
   work was reverted and none of my prose files were in that commit (they landed separately).
+
+## 2026-12-11 04:39:18 bounded CLI re-walk
+
+At `145fb09a3de90024d13b34da3ff8e22f444e1a5e`, match → consult → compile → validate-plan returned a proposed seven-check runbook; no checks were executed. An isolated local clone's first and repeat compile both took 0.07 s; caches were uncontrolled. On fresh bunker agent `7fe2a1d7`, an editable pip install and installed match/consult succeeded. CI simulation was unverified because Docker preflight returned 125, and the documented uv quickstart was not exercised. The agent was removed after force was needed for a lingering sshd. Full evidence and scope: `docs/dogfood/2026-12-11-043918-integration.md`.

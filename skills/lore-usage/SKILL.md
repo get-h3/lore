@@ -560,3 +560,5 @@ export — but never ignore rc=1 from a `DENY`.
 ~103 ms, `compile` ~64 ms; at 105k rows (≈8× growth) consult ~0.30 s, audit ~0.34 s. Every verb is a
 fresh process that re-reads the ledger, so on a long-lived box expect the ledger to dominate the
 number, not the query; nothing here needs a cache.
+
+2026-12-11 bounded re-walk at `145fb09`: `match 'drain 503'`, `consult 'drain 503'`, and `compile --class gateway-drain-window --format md` return a proposal with seven checks. `validate --class gateway-drain-window --format md` is a plan only; it does not execute or prove recovery. On a fresh agent the pip-editable installed CLI ran match and consult; the documented uv quickstart was not verified in that run.
