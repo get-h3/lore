@@ -1,0 +1,28 @@
+{
+  "tick_id": "lore-foreman-2026-12-11-01-05-55",
+  "lane": "lore-foreman",
+  "project": "lore",
+  "workdir": "/home/kara/get-h3/lore",
+  "wave_budget": 12,
+  "mode": "no-dispatch-closeout",
+  "refire_of": "lore-foreman-2026-12-11-00-38-43",
+  "recovery": "injected recovery target lore-foreman-2026-11-29-16-44-11 re-verified CLOSED: manifest finished_at set, recovery_note cites lore-foreman-2026-11-30-17-08-30, DOC-14 graded commit c90649c is an ancestor of main (git merge-base --is-ancestor rc=0), 0 worker branches existed. No unstamped successor manifests (grep -L finished_at hits are all pre-contract Sep-Nov manifests). Recovery barrier cleared.",
+  "base_sha": "9ae49f7",
+  "selection_evidence": "boardctl/jq pending census: 2 pending rows, both owner-routed outside this repository — 0 dispatchable rows for the lore foreman. WAVE_BUDGET 12 unused (no eligible rows; serial single-row dispatch also not applicable).",
+  "row_classifications": {
+    "carried_static": [
+      {"id": "QA-LORE-9", "why": "deferred=true OWNER-ROUTED: fix surface /home/kara/coding-hermes-tools/bunker-qa.sh ep_banner_only; owning coding-hermes-tools lanes enabled=0 since 2026-11-16 (owner directive family pause); defer_review_by 2026-12-22"},
+      {"id": "QA-LORE-10", "why": "owner-routed to coding-hermes-tools QA (bunker-qa.sh ci-act auth/quota grading); mirror row QA-LORE-10 filed on tools board eb71699; owning lanes enabled=0"}
+    ],
+    "rechecked_this_tick": [
+      {"id": "QA-LORE-9", "probe": "grep 'following arguments are required' over repo + mirror bunker-qa.sh -> rc=1 both; tools commit 128663a (12-08) added only a guard_error|fail-closed INFO arm which lore's bare argparse ep.log never matches -> false green still live", "outcome": "premise live, dated note stamped on row (boardctl --note)"},
+      {"id": "QA-LORE-10", "probe": "no setup-uv/rate-limit/token handling in either bunker-qa.sh copy (grep rc=1); tools-board mirror row still pending with no owner note", "outcome": "premise live, dated note stamped on row (boardctl --note)"}
+    ]
+  },
+  "gates": "read-only product tick: no code changed, no worker dispatched, no GitReins task created (no row picked); CI green — gh run list get-h3/lore: 3/3 recent runs success, newest 2026-12-11T01:03:03Z on main",
+  "residue": "untracked .gitreins/history/2026-12-10 and 2026-12-11 verdict dirs from prior ticks committed as residue bookkeeping evidence in this tick",
+  "disclosures": "memory-fabric: unscoped (fabric_status scoped=false, identity grade undeclared — fail-closed quarantine; built-in memory used). Off-by-one: no non-trivial debug performed, nothing submitted."
+  ,
+  "started_at": "2026-12-11T01:05:55-05:00",
+  "finished_at": "2026-12-11T01:35:00-05:00"
+}
