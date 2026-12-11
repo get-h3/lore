@@ -1,0 +1,205 @@
+commit 65f695a10a585f685ce2e77e54c563da77f59b7a
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Fri Dec 11 01:33:37 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Fri Dec 11 01:33:37 2026 -0500
+
+    chore(release): post-cut truthkeeping for v0.3.2 — stamp 0.3.3, release inventory, notes artifact
+    
+    The v0.3.2 cut landed at 988ea4b (annotated tag v0.3.2, GitHub Release published
+    2026-12-11T06:32:36Z, body replaced with the curated notes). This commit is the
+    post-cut bookkeeping the release-doc gate requires, not part of the tagged tree:
+    
+    - development stamp bumped 0.3.2 -> 0.3.3 in pyproject.toml, lore/__init__.py
+      and uv.lock, so the next range has a fresh unreleased number (the v0.3.1 cut
+      established that the dev stamp opens right after a cut);
+    - README Status now reads "development stamp 0.3.3 is unreleased, latest
+      release tag v0.3.2", and docs/RELEASE.md carries the v0.3.2 inventory entry
+      with its tagger date and peeled commit — scripts/check_release_docs.py
+      compares both against the real tag set, so without this the next push to main
+      would red the CI release-doc step;
+    - docs/release-evidence/v0.3.2-notes.md is the committed source of the published
+      release body, so a later pass can re-hash the release against it.
+    
+    Gates on this tree: 614 passed, ruff clean, uv lock no drift, release-docs check
+    PASS against the five-tag inventory.
+    
+    Addresses RELEASE-LORE-015 (bookkeeping half). Releng tick
+    lore-releng-2026-12-11-06-27-05.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ README.md                             |  4 +-
+ docs/RELEASE.md                       |  1 +
+ docs/release-evidence/v0.3.2-notes.md | 95 +++++++++++++++++++++++++++++++++++
+ lore/__init__.py                      |  2 +-
+ pyproject.toml                        |  2 +-
+ uv.lock                               |  2 +-
+ 6 files changed, 101 insertions(+), 5 deletions(-)
+
+diff --git a/README.md b/README.md
+index 0408492..f013ae1 100644
+--- a/README.md
++++ b/README.md
+@@ -379,8 +379,8 @@ until they are.)
+ 
+ ## Status
+ 
+-Development version stamp **0.3.2** is unreleased. Latest release tag: **v0.3.1**
+-(GitHub Release published 2026-12-07); see the [changelog](CHANGELOG.md) for what shipped. List tags with
++Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**
++(GitHub Release published 2026-12-11); see the [changelog](CHANGELOG.md) for what shipped. List tags with
+ `git tag -l 'v*'` after fetching tags, and published GitHub Releases with
+ `gh release list`. Run `python scripts/check_release_docs.py` to check these
+ version claims against the local stamps and tags. Kicked off 2026-09-23. **Nothing is published to PyPI under any name**
+diff --git a/docs/RELEASE.md b/docs/RELEASE.md
+index 74ac2e2..fd11c31 100644
+--- a/docs/RELEASE.md
++++ b/docs/RELEASE.md
+@@ -12,6 +12,7 @@ inventory (dates are tagger dates in UTC):
+ - `v0.2.0` (2026-11-16, commit `165cc8f`)
+ - `v0.3.0` (2026-11-21, commit `c769be4`)
+ - `v0.3.1` (2026-12-07, commit `2b4ea7c`)
++- `v0.3.2` (2026-12-11, commit `988ea4b`)
+ 
+ Fetch tags and run `git tag -l 'v*'` to inspect the inventory; use
+ `gh release list` to inspect GitHub Releases. Run `python scripts/check_release_docs.py`
+diff --git a/docs/release-evidence/v0.3.2-notes.md b/docs/release-evidence/v0.3.2-notes.md
+new file mode 100644
+index 0000000..114169f
+--- /dev/null
++++ b/docs/release-evidence/v0.3.2-notes.md
+@@ -0,0 +1,95 @@
++# lore v0.3.2
++
++Patch release. Two runtime fixes: a negated disk-pressure report no longer
++classifies as corruption, and `lore audit` can tell an unreadable incident
++source apart from an empty one. Everything else in the range is the release
++documentation drift gate and documentation/test hardening.
++
++Tag: `v0.3.2` (annotated) → commit `988ea4b`.
++
++## Install
++
++Releases are annotated git tags plus GitHub Releases; **nothing is published to
++PyPI** under any name, and `pip install lore` installs an unrelated project by
++that name.
++
++```sh
++uv tool install "git+https://github.com/get-h3/lore@v0.3.2"
++```
++
++From a checkout:
++
++```sh
++git clone https://github.com/get-h3/lore
++cd lore && git checkout v0.3.2
++uv sync --extra dev
++```
++
++## Fixed
++
++- **A negated disk-pressure report no longer classifies as corruption**
++  (LORE-20261208). An incident reading "disk pressure but no corruption" used
++  to match the `disk-pressure-corruption` class: the signature matched
++  `disk[-\s]pressure.{0,60}corrupt` regardless of the denial in between, and the
++  keyword fallback then re-affirmed the class on the same text. The signature
++  now carries a bounded negator lookahead and the keyword fallback shares the
++  same `no|not|without|never` check, so a denial sitting between the phrase and
++  the word "corrupt" is unclassified instead of a weaker affirmative match.
++  Pinned by `tests/test_lore20261208_disk_pressure_negation.py`.
++- **`audit` distinguishes an unreadable incident source from an empty one**
++  (LORE-20261211). The coverage note used to say "incident source unavailable"
++  whenever zero class attributions were found — including the healthy case where
++  the source was read fine and simply attributed nothing. The note now reports
++  "incident source was read — zero class attributions in the audit window" when
++  the file opens and parses, and reserves the unavailable wording for a missing
++  or unreadable source (`OSError`/`UnicodeError`, or an absent incidents module).
++  Pinned by `tests/test_lore067_incident_audit.py`.
++
++## Added
++
++- **Release documentation drift gate** (DOC-10-R2-R2):
++  `scripts/check_release_docs.py` checks the README development stamp and
++  release state, its "latest release tag" line, and the tag inventory in
++  `docs/RELEASE.md` against the real annotated tags, tagger dates and peeled
++  commits. `--self-test` proves five negative controls still fail (stale README,
++  wrong release state, stale latest tag, missing inventory entry, wrong tag
++  commit). CI runs both forms on every push.
++
++## Changed
++
++- Documentation corrections across the usage skill, README and `docs/INSTALL.md`
++  so the documented `match` fallback output, the unclassified-row behaviour and
++  the surrounding wording match what the CLI prints (DOC-16, DOC-17).
++- Test-only hardening: the count guard is subprocess PATH-hermetic
++  (LORE-057-R2), and QA lint history is isolated per run (LORE-20261210). No
++  runtime dependency changed; `uv.lock` resolves the same 35 packages.
++
++## Upgrade notes
++
++- No configuration, schema, CLI-flag or dependency change. Upgrading is
++  re-installing at the new tag.
++- A tag-pinned install (the documented `uv tool install ...@vX.Y.Z` form) does
++  not follow this release by itself. Re-pin deliberately if you want it.
++
++## Known issues
++
++- Two QA-harness rows remain open and are owned by the tools harness, not by
++  lore runtime: `QA-LORE-9` (a chaos-errorpath cell grades OK while its own
++  per-cell log shows an argparse mismatch) and `QA-LORE-10` (the ci-act replay
++  is unauthenticated against the GitHub API and dies on rate limits).
++- The newest dogfood pass (tick `lore-dogfood-2026-12-11-04-39-18`, commit
++  `145fb09`) is *promising with bounded evidence*: `match`/`consult`/`compile`/
++  `validate` behaved as documented on a fresh clone and a bunker install, while
++  `absorb` against a genuine upstream export and the public uv quickstart were
++  not exercised in that run.
++
++## Verification
++
++- Hosted CI green on the tagged commit `988ea4b`
++  (run 48728996821, workflow `CI`), and the tag-triggered `release-check`
++  workflow asserts pyproject version == `lore.__version__` == newest changelog
++  heading == tag.
++- Local suite at the tagged commit: 614 passed; `ruff check .` clean;
++  `uv lock --check` no drift; `scripts/check_release_docs.py --self-test` PASS.
++- The cut ran through the repository's own driver (`scripts/release.sh`), whose
++  dry-run authorized pass exited 0 immediately before the mutation.
+diff --git a/lore/__init__.py b/lore/__init__.py
+index cdb7904..9e8f868 100644
+--- a/lore/__init__.py
++++ b/lore/__init__.py
+@@ -1,6 +1,6 @@
+ """lore: compile the fleet's incident history into living runbooks per failure class."""
+ 
+-__version__ = "0.3.2"
++__version__ = "0.3.3"
+ 
+ from lore.classes import UNCLASSIFIED_ID, ClassRegistry, FailureClass, get_registry
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index 370acf5..c1d05ad 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
+ 
+ [project]
+ name = "get-h3-lore"
+-version = "0.3.2"
++version = "0.3.3"
+ description = "Runbook compiler: compiles fleet incident history into living, re-validated runbooks per failure class"
+ readme = "README.md"
+ requires-python = ">=3.11"
+diff --git a/uv.lock b/uv.lock
+index 062db8f..7add529 100644
+--- a/uv.lock
++++ b/uv.lock
+@@ -230,7 +230,7 @@ wheels = [
+ 
+ [[package]]
+ name = "get-h3-lore"
+-version = "0.3.2"
++version = "0.3.3"
+ source = { editable = "." }
+ 
+ [package.optional-dependencies]

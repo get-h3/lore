@@ -1,0 +1,672 @@
+{
+  "task_id": "RELEASE-LORE-015",
+  "task_title": "lore v0.3.2 cut: release documentation and version surfaces",
+  "task_criteria": [
+    "CHANGELOG.md carries a promoted 0.3.2 section, docs/RELEASE.md lists v0.3.2 in its tag inventory, and README Status names v0.3.2 as the latest release tag. PROOF: scripts/check_release_docs.py exits 0 and its self-test rejects all five stale fixtures. FAILIF: that check exits non-zero, or any of the three release-doc claims is missing.",
+    "The tagged tree carries 0.3.2 on every version surface while the current tree carries 0.3.3, and the lock file has no drift. PROOF: compare pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock at tag v0.3.2 against the working tree, and run uv lock --check. FAILIF: any version surface disagrees between the tag and the working tree, or uv lock reports drift."
+  ],
+  "passed": false,
+  "worktree": "/home/kara/.hermes/cache/scratch/lore-cut-20261211",
+  "branch": "",
+  "commit": "65f695a10a585f685ce2e77e54c563da77f59b7a",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "3f8365856c5161e2cc154aa8cca9d5d18255c71f138a2219c0169d0362c6b4d8",
+  "working_tree_dirty_path_count": 14,
+  "items": [
+    {
+      "criterion": "CHANGELOG.md carries a promoted 0.3.2 section, docs/RELEASE.md lists v0.3.2 in its tag inventory, and README Status names v0.3.2 as the latest release tag. PROOF: scripts/check_release_docs.py exits 0 and its self-test rejects all five stale fixtures. FAILIF: that check exits non-zero, or any of the three release-doc claims is missing.",
+      "detail": "All three claims present in the working tree: CHANGELOG.md:10 `## [0.3.2] \u2014 2026-12-11` (promoted, no 'Not released' marker in that section); docs/RELEASE.md:15 `- `v0.3.2` (2026-12-11, commit `988ea4b`)`; README.md:382 `Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`. PROOF run: `python scripts/check_release_docs.py` -> `PASS: README and release inventory match version stamps and local git tags (GitHub Release objects not checked)` EXIT=0; `python scripts/check_release_docs.py --self-test` -> five `PASS: ... fixture rejected` lines (stale README, incorrect release state, stale latest release, missing latest tag, wrong tag commit) then the clean PASS, EXIT=0. The gate is wired into CI at .github/workflows/ci.yml:30-31 (both forms, fetch-depth 0).",
+      "rubric_band": "pass",
+      "status": "NOT_VERIFIABLE"
+    },
+    {
+      "criterion": "The tagged tree carries 0.3.2 on every version surface while the current tree carries 0.3.3, and the lock file has no drift. PROOF: compare pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock at tag v0.3.2 against the working tree, and run uv lock --check. FAILIF: any version surface disagrees between the tag and the working tree, or uv lock reports drift.",
+      "detail": "Tag v0.3.2 tree: `git show v0.3.2:pyproject.toml` -> `version = \"0.3.2\"` (line 7); `git show v0.3.2:lore/__init__.py` -> `__version__ = \"0.3.2\"` (line 3); `git show v0.3.2:uv.lock` -> `name = \"get-h3-lore\"` / `version = \"0.3.2\"` (lines 232-233). Working tree: pyproject.toml:7 `version = \"0.3.3\"`, lore/__init__.py:3 `__version__ = \"0.3.3\"`, uv.lock:233 `version = \"0.3.3\"`. `git diff 988ea4b HEAD` shows exactly the 0.3.2->0.3.3 bump on those three surfaces (plus README/RELEASE.md/notes). `uv lock --check` -> `Resolved 35 packages in 0.92ms` EXIT=0 (no drift). Supporting runs: `uv run pytest -q` -> `614 passed in 8.19s` EXIT=0; `uv run ruff check .` -> `All checks passed!`.",
+      "rubric_band": "pass",
+      "status": "NOT_VERIFIABLE"
+    },
+    {
+      "criterion": "The v0.3.2 tag is a real annotated tag whose tagger date and peeled commit match the docs/RELEASE.md inventory entry (so the drift gate checks real data, not a hand-written line).",
+      "detail": "`git cat-file -t v0.3.2` -> `tag`; `git cat-file -p v0.3.2` -> object 988ea4b7c39bdc6dd4911da8ea64f311c2117aef, tagger date 2026-12-11; `git rev-parse v0.3.2^{commit}` -> 988ea4b7c39bdc6dd4911da8ea64f311c2117aef. docs/RELEASE.md:15 records exactly `(2026-12-11, commit `988ea4b`)`. scripts/check_release_docs.py:96-113 derives the inventory from `git for-each-ref %(taggerdate:iso-strict)` and `git rev-parse refs/tags/<t>^{commit}` and rejects non-annotated tags, so the line is verified against git rather than trusted.",
+      "rubric_band": "pass",
+      "status": "NOT_VERIFIABLE",
+      "derived": true
+    },
+    {
+      "criterion": "The release-doc drift gate is reachable from the repository's own entrypoints (CI) and its self-test genuinely fails when a claim is stale (negative controls are non-vacuous).",
+      "detail": ".github/workflows/ci.yml:30-31 runs `uv run python scripts/check_release_docs.py --self-test` then the plain check on every push/PR. I re-ran the gate's own `check()` with mutated inputs: stale latest tag -> `['README latest release tag does not match v0.3.2']`; dropped v0.3.2 inventory line -> `[\"release inventory tags differ from git tags: documented=['v0.1.0','v0.2.0','v0.3.0','v0.3.1'], git=[... 'v0.3.2']\"]`; wrong commit -> `['release inventory date or commit does not match v0.3.2']`; unmutated -> `[]`. The five self-test PASS lines therefore reflect real rejections, not vacuous fixtures.",
+      "rubric_band": "pass",
+      "status": "NOT_VERIFIABLE",
+      "derived": true
+    },
+    {
+      "criterion": "The post-cut working tree is internally consistent: the README 'unreleased' state and the newest CHANGELOG heading agree with the 0.3.3 stamp, so the next cut's gates are not pre-broken.",
+      "detail": "pyproject 0.3.3 == lore/__init__.py 0.3.3; README.md:382 states `stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`, which is exactly what check_release_docs.py derives (state=unreleased because v0.3.3 is not a tag) \u2014 the gate exits 0. CHANGELOG.md:10 newest numeric heading is [0.3.2] under an empty [Unreleased], the normal post-cut state matching the v0.3.1 precedent; the tag-gated release-check (.github/workflows/release-check.yml:47-79) is only triggered on v* pushes and at v0.3.2 the tree has pyproject 0.3.2 == __version__ 0.3.2 == tag 0.3.2 (verified via git show).",
+      "rubric_band": "pass",
+      "status": "NOT_VERIFIABLE",
+      "derived": true
+    },
+    {
+      "criterion": "The release notes artifact added by this change does not assert facts contradicted by the repository (tag object, commit, gate behaviour).",
+      "detail": "docs/release-evidence/v0.3.2-notes.md:8 `Tag: v0.3.2 (annotated) \u2192 commit 988ea4b` matches `git rev-parse v0.3.2^{commit}`; the tag object 9960f4d recorded at docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt:67-68 matches `git rev-parse v0.3.2` = 9960f4df93c783c5fc194af0354afa0287e5be26. The corrected paragraph (notes:94-99, '--authorized ... six in-script gates ... dry run stopped at the changelog rung') matches scripts/release.sh:26-102 (six gates: clean tree, CI, version->tag, tag absent, promoted changelog, authorization) and the recorded pre-cut refusal `REFUSE: CHANGELOG.md has no '## [0.3.2]' section (exit 1)` at lore-releng-...txt:55-56; the correction itself is disclosed at lore-releng-...txt:117-124. No contradicted claim found.",
+      "rubric_band": "pass",
+      "status": "NOT_VERIFIABLE",
+      "derived": true
+    }
+  ],
+  "not_reviewed": {
+    "reason": "full coverage \u2014 every changed file read (docs/release-evidence/v0.3.2-notes.md, plus the tag/working-tree versions of pyproject.toml, lore/__init__.py, uv.lock, README.md, docs/RELEASE.md, CHANGELOG.md), the gate script and its CI wiring read, and every graded criterion backed by a command run in this session (check_release_docs.py, --self-test, uv lock --check, pytest, ruff, git tag/rev-parse/diff).",
+    "areas": []
+  },
+  "standards_findings": [],
+  "standards_lens": {
+    "ran": true,
+    "files": [
+      "CONTRIBUTING.md"
+    ]
+  },
+  "merge_recommendation": "needs_review",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/.hermes/cache/scratch/lore-cut-20261211\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n1:41AM INF scanned ~3719762 bytes (3.72 MB) in 2.14s\n1:41AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 451 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/.hermes/cache/scratch/lore-cut-20261211\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 614 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 24%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 30%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 35%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 36%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 43%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1280 chars omitted \u2014 16 line(s)] \u2026\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ...                                 [ 72%]\ntests/test_lore071_trigger.py ......                                     [ 73%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 74%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 75%]\ntests/test_lore20261208_disk_pressure_negation.py ....                   [ 76%]\ntests/test_lore20261210_history_isolation.py .                           [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 614 passed in 8.70s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": false,
+      "any_failed": true,
+      "summary": "COMPLETE\n  \u2014 CHANGELOG.md carries a promoted 0.3.2 section, docs/RELEASE.md lists v0.3.2 in its tag inventory, and README Status names v0.3.2 as the latest release tag. PROOF: scripts/check_release_docs.py exits 0 and its self-test rejects all five stale fixtures. FAILIF: that check exits non-zero, or any of the three release-doc claims is missing. [band: pass]: All three claims present in the working tree: CHANGELOG.md:10 `## [0.3.2] \u2014 2026-12-11` (promoted, no 'Not released' marker in that section); docs/RELEASE.md:15 `- `v0.3.2` (2026-12-11, commit `988ea4b`)`; README.md:382 `Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`. PROOF run: `python scripts/check_release_docs.py` -> `PASS: README and release inventory match version stamps and local git tags (GitHub Release objects not checked)` EXIT=0; `python scripts/check_release_docs.py --self-test` -> five `PASS: ... fixture rejected` lines (stale README, incorrect release state, stale latest release, missing latest tag, wrong tag commit) then the clean PASS, EXIT=0. The gate is wired into CI at .github/workflows/ci.yml:30-31 (both forms, fetch-depth 0).\n  \u2014 The tagged tree carries 0.3.2 on every version surface while the current tree carries 0.3.3, and the lock file has no drift. PROOF: compare pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock at tag v0.3.2 against the working tree, and run uv lock --check. FAILIF: any version surface disagrees between the tag and the working tree, or uv lock reports drift. [band: pass]: Tag v0.3.2 tree: `git show v0.3.2:pyproject.toml` -> `version = \"0.3.2\"` (line 7); `git show v0.3.2:lore/__init__.py` -> `__version__ = \"0.3.2\"` (line 3); `git show v0.3.2:uv.lock` -> `name = \"get-h3-lore\"` / `version = \"0.3.2\"` (lines 232-233). Working tree: pyproject.toml:7 `version = \"0.3.3\"`, lore/__init__.py:3 `__version__ = \"0.3.3\"`, uv.lock:233 `version = \"0.3.3\"`. `git diff 988ea4b HEAD` shows exactly the 0.3.2->0.3.3 bump on those three surfaces (plus README/RELEASE.md/notes). `uv lock --check` -> `Resolved 35 packages in 0.92ms` EXIT=0 (no drift). Supporting runs: `uv run pytest -q` -> `614 passed in 8.19s` EXIT=0; `uv run ruff check .` -> `All checks passed!`.\n  \u2014 The v0.3.2 tag is a real annotated tag whose tagger date and peeled commit match the docs/RELEASE.md inventory entry (so the drift gate checks real data, not a hand-written line). [band: pass]: `git cat-file -t v0.3.2` -> `tag`; `git cat-file -p v0.3.2` -> object 988ea4b7c39bdc6dd4911da8ea64f311c2117aef, tagger date 2026-12-11; `git rev-parse v0.3.2^{commit}` -> 988ea4b7c39bdc6dd4911da8ea64f311c2117aef. docs/RELEASE.md:15 records exactly `(2026-12-11, commit `988ea4b`)`. scripts/check_release_docs.py:96-113 derives the inventory from `git for-each-ref %(taggerdate:iso-strict)` and `git rev-parse refs/tags/<t>^{commit}` and rejects non-annotated tags, so the line is verified against git rather than trusted.\n  \u2014 The release-doc drift gate is reachable from the repository's own entrypoints (CI) and its self-test genuinely fails when a claim is stale (negative controls are non-vacuous). [band: pass]: .github/workflows/ci.yml:30-31 runs `uv run python scripts/check_release_docs.py --self-test` then the plain check on every push/PR. I re-ran the gate's own `check()` with mutated inputs: stale latest tag -> `['README latest release tag does not match v0.3.2']`; dropped v0.3.2 inventory line -> `[\"release inventory tags differ from git tags: documented=['v0.1.0','v0.2.0','v0.3.0','v0.3.1'], git=[... 'v0.3.2']\"]`; wrong commit -> `['release inventory date or commit does not match v0.3.2']`; unmutated -> `[]`. The five self-test PASS lines therefore reflect real rejections, not vacuous fixtures.\n  \u2014 The post-cut working tree is internally consistent: the README 'unreleased' state and the newest CHANGELOG heading agree with the 0.3.3 stamp, so the next cut's gates are not pre-broken. [band: pass]: pyproject 0.3.3 == lore/__init__.py 0.3.3; README.md:382 states `stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`, which is exactly what check_release_docs.py derives (state=unreleased because v0.3.3 is not a tag) \u2014 the gate exits 0. CHANGELOG.md:10 newest numeric heading is [0.3.2] under an empty [Unreleased], the normal post-cut state matching the v0.3.1 precedent; the tag-gated release-check (.github/workflows/release-check.yml:47-79) is only triggered on v* pushes and at v0.3.2 the tree has pyproject 0.3.2 == __version__ 0.3.2 == tag 0.3.2 (verified via git show).\n  \u2014 The release notes artifact added by this change does not assert facts contradicted by the repository (tag object, commit, gate behaviour). [band: pass]: docs/release-evidence/v0.3.2-notes.md:8 `Tag: v0.3.2 (annotated) \u2192 commit 988ea4b` matches `git rev-parse v0.3.2^{commit}`; the tag object 9960f4d recorded at docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt:67-68 matches `git rev-parse v0.3.2` = 9960f4df93c783c5fc194af0354afa0287e5be26. The corrected paragraph (notes:94-99, '--authorized ... six in-script gates ... dry run stopped at the changelog rung') matches scripts/release.sh:26-102 (six gates: clean tree, CI, version->tag, tag absent, promoted changelog, authorization) and the recorded pre-cut refusal `REFUSE: CHANGELOG.md has no '## [0.3.2]' section (exit 1)` at lore-releng-...txt:55-56; the correction itself is disclosed at lore-releng-...txt:117-124. No contradicted claim found.\n  \u2717 Coverage FAILED \u2014 not verifiable \u2014 needs human review: CHANGELOG.md carries a promoted 0.3.2 section, docs/RELEASE.md lists v0.3.2 in its tag inventory, and README Status names v0.3.2 as the latest release tag. PROOF: scripts/check_release_docs.py exits 0 and its self-test rejects all five stale fixtures. FAILIF: that check exits non-zero, or any of the three release-doc claims is missing.; The tagged tree carries 0.3.2 on every version surface while the current tree carries 0.3.3, and the lock file has no drift. PROOF: compare pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock at tag v0.3.2 against the working tree, and run uv lock --check. FAILIF: any version surface disagrees between the tag and the working tree, or uv lock reports drift.\nThe v0.3.2 cut is fully delivered: the drift gate exits 0 with five non-vacuous negative controls, all three release-doc claims are present, the tag carries 0.3.2 on pyproject/__init__/uv.lock while the working tree carries 0.3.3, and `uv lock --check` reports no drift. [uncovered failure paths: failure mode 0 (The drift gate does not inspect CHANGELOG.md at all, so a missing or unpromoted 0.3.2 changelog section would not be caught by `scripts/check_release_docs.py` (it only checks README Status and the RELEASE.md inventory).): detected_by is empty \u2014 uncovered failure path; failure mode 1 (The tagged tree itself is not self-consistent for the release-doc gate: at v0.3.2, README.md:382 still reads 'stamp 0.3.2 is unreleased, latest release tag v0.3.1' and docs/RELEASE.md has no v0.3.2 entry, so running the gate on the tag checkout fails; consistency is only restored by the post-cut commit 65f695a.): detected_by is empty \u2014 uncovered failure path]",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": false,
+          "output": "COMPLETE\n  \u2014 CHANGELOG.md carries a promoted 0.3.2 section, docs/RELEASE.md lists v0.3.2 in its tag inventory, and README Status names v0.3.2 as the latest release tag. PROOF: scripts/check_release_docs.py exits 0 and its self-test rejects all five stale fixtures. FAILIF: that check exits non-zero, or any of the three release-doc claims is missing. [band: pass]: All three claims present in the working tree: CHANGELOG.md:10 `## [0.3.2] \u2014 2026-12-11` (promoted, no 'Not released' marker in that section); docs/RELEASE.md:15 `- `v0.3.2` (2026-12-11, commit `988ea4b`)`; README.md:382 `Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`. PROOF run: `python scripts/check_release_docs.py` -> `PASS: README and release inventory match version stamps and local git tags (GitHub Release objects not checked)` EXIT=0; `python scripts/check_release_docs.py --self-test` -> five `PASS: ... fixture rejected` lines (stale README, incorrect release state, stale latest release, missing latest tag, wrong tag commit) then the clean PASS, EXIT=0. The gate is wired into CI at .github/workflows/ci.yml:30-31 (both forms, fetch-depth 0).\n  \u2014 The tagged tree carries 0.3.2 on every version surface while the current tree carries 0.3.3, and the lock file has no drift. PROOF: compare pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock at tag v0.3.2 against the working tree, and run uv lock --check. FAILIF: any version surface disagrees between the tag and the working tree, or uv lock reports drift. [band: pass]: Tag v0.3.2 tree: `git show v0.3.2:pyproject.toml` -> `version = \"0.3.2\"` (line 7); `git show v0.3.2:lore/__init__.py` -> `__version__ = \"0.3.2\"` (line 3); `git show v0.3.2:uv.lock` -> `name = \"get-h3-lore\"` / `version = \"0.3.2\"` (lines 232-233). Working tree: pyproject.toml:7 `version = \"0.3.3\"`, lore/__init__.py:3 `__version__ = \"0.3.3\"`, uv.lock:233 `version = \"0.3.3\"`. `git diff 988ea4b HEAD` shows exactly the 0.3.2->0.3.3 bump on those three surfaces (plus README/RELEASE.md/notes). `uv lock --check` -> `Resolved 35 packages in 0.92ms` EXIT=0 (no drift). Supporting runs: `uv run pytest -q` -> `614 passed in 8.19s` EXIT=0; `uv run ruff check .` -> `All checks passed!`.\n\n\u2026 [3999 chars omitted \u2014 5 line(s)] \u2026\nThe v0.3.2 cut is fully delivered: the drift gate exits 0 with five non-vacuous negative controls, all three release-doc claims are present, the tag carries 0.3.2 on pyproject/__init__/uv.lock while the working tree carries 0.3.3, and `uv lock --check` reports no drift. [uncovered failure paths: failure mode 0 (The drift gate does not inspect CHANGELOG.md at all, so a missing or unpromoted 0.3.2 changelog section would not be caught by `scripts/check_release_docs.py` (it only checks README Status and the RELEASE.md inventory).): detected_by is empty \u2014 uncovered failure path; failure mode 1 (The tagged tree itself is not self-consistent for the release-doc gate: at v0.3.2, README.md:382 still reads 'stamp 0.3.2 is unreleased, latest release tag v0.3.1' and docs/RELEASE.md has no v0.3.2 entry, so running the gate on the tag checkout fails; consistency is only restored by the post-cut commit 65f695a.): detected_by is empty \u2014 uncovered failure path]",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "CHANGELOG.md carries a promoted 0.3.2 section, docs/RELEASE.md lists v0.3.2 in its tag inventory, and README Status names v0.3.2 as the latest release tag. PROOF: scripts/check_release_docs.py exits 0 and its self-test rejects all five stale fixtures. FAILIF: that check exits non-zero, or any of the three release-doc claims is missing.",
+                "detail": "All three claims present in the working tree: CHANGELOG.md:10 `## [0.3.2] \u2014 2026-12-11` (promoted, no 'Not released' marker in that section); docs/RELEASE.md:15 `- `v0.3.2` (2026-12-11, commit `988ea4b`)`; README.md:382 `Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`. PROOF run: `python scripts/check_release_docs.py` -> `PASS: README and release inventory match version stamps and local git tags (GitHub Release objects not checked)` EXIT=0; `python scripts/check_release_docs.py --self-test` -> five `PASS: ... fixture rejected` lines (stale README, incorrect release state, stale latest release, missing latest tag, wrong tag commit) then the clean PASS, EXIT=0. The gate is wired into CI at .github/workflows/ci.yml:30-31 (both forms, fetch-depth 0).",
+                "rubric_band": "pass",
+                "status": "NOT_VERIFIABLE"
+              },
+              {
+                "criterion": "The tagged tree carries 0.3.2 on every version surface while the current tree carries 0.3.3, and the lock file has no drift. PROOF: compare pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock at tag v0.3.2 against the working tree, and run uv lock --check. FAILIF: any version surface disagrees between the tag and the working tree, or uv lock reports drift.",
+                "detail": "Tag v0.3.2 tree: `git show v0.3.2:pyproject.toml` -> `version = \"0.3.2\"` (line 7); `git show v0.3.2:lore/__init__.py` -> `__version__ = \"0.3.2\"` (line 3); `git show v0.3.2:uv.lock` -> `name = \"get-h3-lore\"` / `version = \"0.3.2\"` (lines 232-233). Working tree: pyproject.toml:7 `version = \"0.3.3\"`, lore/__init__.py:3 `__version__ = \"0.3.3\"`, uv.lock:233 `version = \"0.3.3\"`. `git diff 988ea4b HEAD` shows exactly the 0.3.2->0.3.3 bump on those three surfaces (plus README/RELEASE.md/notes). `uv lock --check` -> `Resolved 35 packages in 0.92ms` EXIT=0 (no drift). Supporting runs: `uv run pytest -q` -> `614 passed in 8.19s` EXIT=0; `uv run ruff check .` -> `All checks passed!`.",
+                "rubric_band": "pass",
+                "status": "NOT_VERIFIABLE"
+              },
+              {
+                "criterion": "The v0.3.2 tag is a real annotated tag whose tagger date and peeled commit match the docs/RELEASE.md inventory entry (so the drift gate checks real data, not a hand-written line).",
+                "detail": "`git cat-file -t v0.3.2` -> `tag`; `git cat-file -p v0.3.2` -> object 988ea4b7c39bdc6dd4911da8ea64f311c2117aef, tagger date 2026-12-11; `git rev-parse v0.3.2^{commit}` -> 988ea4b7c39bdc6dd4911da8ea64f311c2117aef. docs/RELEASE.md:15 records exactly `(2026-12-11, commit `988ea4b`)`. scripts/check_release_docs.py:96-113 derives the inventory from `git for-each-ref %(taggerdate:iso-strict)` and `git rev-parse refs/tags/<t>^{commit}` and rejects non-annotated tags, so the line is verified against git rather than trusted.",
+                "rubric_band": "pass",
+                "status": "NOT_VERIFIABLE",
+                "derived": true
+              },
+              {
+                "criterion": "The release-doc drift gate is reachable from the repository's own entrypoints (CI) and its self-test genuinely fails when a claim is stale (negative controls are non-vacuous).",
+                "detail": ".github/workflows/ci.yml:30-31 runs `uv run python scripts/check_release_docs.py --self-test` then the plain check on every push/PR. I re-ran the gate's own `check()` with mutated inputs: stale latest tag -> `['README latest release tag does not match v0.3.2']`; dropped v0.3.2 inventory line -> `[\"release inventory tags differ from git tags: documented=['v0.1.0','v0.2.0','v0.3.0','v0.3.1'], git=[... 'v0.3.2']\"]`; wrong commit -> `['release inventory date or commit does not match v0.3.2']`; unmutated -> `[]`. The five self-test PASS lines therefore reflect real rejections, not vacuous fixtures.",
+                "rubric_band": "pass",
+                "status": "NOT_VERIFIABLE",
+                "derived": true
+              },
+              {
+                "criterion": "The post-cut working tree is internally consistent: the README 'unreleased' state and the newest CHANGELOG heading agree with the 0.3.3 stamp, so the next cut's gates are not pre-broken.",
+                "detail": "pyproject 0.3.3 == lore/__init__.py 0.3.3; README.md:382 states `stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`, which is exactly what check_release_docs.py derives (state=unreleased because v0.3.3 is not a tag) \u2014 the gate exits 0. CHANGELOG.md:10 newest numeric heading is [0.3.2] under an empty [Unreleased], the normal post-cut state matching the v0.3.1 precedent; the tag-gated release-check (.github/workflows/release-check.yml:47-79) is only triggered on v* pushes and at v0.3.2 the tree has pyproject 0.3.2 == __version__ 0.3.2 == tag 0.3.2 (verified via git show).",
+                "rubric_band": "pass",
+                "status": "NOT_VERIFIABLE",
+                "derived": true
+              },
+              {
+                "criterion": "The release notes artifact added by this change does not assert facts contradicted by the repository (tag object, commit, gate behaviour).",
+                "detail": "docs/release-evidence/v0.3.2-notes.md:8 `Tag: v0.3.2 (annotated) \u2192 commit 988ea4b` matches `git rev-parse v0.3.2^{commit}`; the tag object 9960f4d recorded at docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt:67-68 matches `git rev-parse v0.3.2` = 9960f4df93c783c5fc194af0354afa0287e5be26. The corrected paragraph (notes:94-99, '--authorized ... six in-script gates ... dry run stopped at the changelog rung') matches scripts/release.sh:26-102 (six gates: clean tree, CI, version->tag, tag absent, promoted changelog, authorization) and the recorded pre-cut refusal `REFUSE: CHANGELOG.md has no '## [0.3.2]' section (exit 1)` at lore-releng-...txt:55-56; the correction itself is disclosed at lore-releng-...txt:117-124. No contradicted claim found.",
+                "rubric_band": "pass",
+                "status": "NOT_VERIFIABLE",
+                "derived": true
+              }
+            ],
+            "summary": "The v0.3.2 cut is fully delivered: the drift gate exits 0 with five non-vacuous negative controls, all three release-doc claims are present, the tag carries 0.3.2 on pyproject/__init__/uv.lock while the working tree carries 0.3.3, and `uv lock --check` reports no drift. [uncovered failure paths: failure mode 0 (The drift gate does not inspect CHANGELOG.md at all, so a missing or unpromoted 0.3.2 changelog section would not be caught by `scripts/check_release_docs.py` (it only checks README Status and the RELEASE.md inventory).): detected_by is empty \u2014 uncovered failure path; failure mode 1 (The tagged tree itself is not self-consistent for the release-doc gate: at v0.3.2, README.md:382 still reads 'stamp 0.3.2 is unreleased, latest release tag v0.3.1' and docs/RELEASE.md has no v0.3.2 entry, so running the gate on the tag checkout fails; consistency is only restored by the post-cut commit 65f695a.): detected_by is empty \u2014 uncovered failure path]",
+            "provenance": {
+              "model": "deepseek-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 1003,
+              "total_context_bytes": 74275,
+              "prompt_bytes": 18963
+            },
+            "not_reviewed": {
+              "reason": "full coverage \u2014 every changed file read (docs/release-evidence/v0.3.2-notes.md, plus the tag/working-tree versions of pyproject.toml, lore/__init__.py, uv.lock, README.md, docs/RELEASE.md, CHANGELOG.md), the gate script and its CI wiring read, and every graded criterion backed by a command run in this session (check_release_docs.py, --self-test, uv lock --check, pytest, ruff, git tag/rev-parse/diff).",
+              "areas": []
+            },
+            "standards_findings": [],
+            "standards_lens": {
+              "ran": true,
+              "files": [
+                "CONTRIBUTING.md"
+              ]
+            }
+          }
+        }
+      ],
+      "model": "deepseek-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 1003,
+        "total_context_bytes": 74275,
+        "prompt_bytes": 18963
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"RELEASE-LORE-015\"}",
+          "exit_code": 0,
+          "output_sha": "53b5104af13a8a21f960865a13f7556ea6dcb6f916336955c76d749a3cbb4738"
+        },
+        {
+          "tool": "run_command",
+          "command": "pwd && ls -la && git log --oneline -5 && git tag -l | tail -20",
+          "exit_code": 0,
+          "output_sha": "c1ab8cf5b04d5547c4b968a473316943f9f3cbad077c91d686c795e60c2d9eb9"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && cat pyproject.toml && echo \"=== INIT ===\" && cat lore/__init__.py | head -30 && echo \"=== README status ===\" && grep -n -i \"latest release tag\\|Status\" README.md | head -20",
+          "exit_code": 0,
+          "output_sha": "cd0c7ddf34063d13cefecb981a345d0051bc0762590c30799bafc725ed65fd30"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && head -60 CHANGELOG.md && echo \"=== RELEASE.md ===\" && grep -n \"v0.3\" docs/RELEASE.md | head -30",
+          "exit_code": 0,
+          "output_sha": "a2078b89a2698b5cddab41840ff0fb7bdd13443f1b2420da3f3cc86ed27aab5f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && python scripts/check_release_docs.py; echo \"EXIT=$?\"; echo \"=== SELFTEST ===\"; python scripts/check_release_docs.py --self-test; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "71f4d75bb4c984e75ad5a669396bd3667599d717819e3d2a53257cb20164db8f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && echo \"=== TAG pyproject ===\" && git show v0.3.2:pyproject.toml | grep -n version && echo \"=== TAG init ===\" && git show v0.3.2:lore/__init__.py | grep -n __version__ && echo \"=== TAG uv.lock get-h3-lore ===\" && git show v0.3.2:uv.lock | grep -n -A3 'name = \"get-h3-lore\"' && echo \"=== WT uv.lock ===\" && grep -n -A3 'name = \"get-h3-lore\"' uv.lock",
+          "exit_code": 0,
+          "output_sha": "2d62411d6040baf45e259e1f28db76044f1f7f072d36c6614cb2b71a6b753213"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && uv lock --check; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "4b1ec70a41f6dc55e325a2703ea8fa206a7515f74892f015d8614363f6ed377a"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git show v0.3.2:CHANGELOG.md | head -15 && echo \"=== TAG README status ===\" && git show v0.3.2:README.md | grep -n -i \"latest release tag\" && echo \"=== TAG RELEASE.md ===\" && git show v0.3.2:docs/RELEASE.md | grep -n \"v0.3\"",
+          "exit_code": 0,
+          "output_sha": "e8651d1358558a7e8735440fc0c5cc647e19ac743bc0003d6f137f51516fb87e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git cat-file -t v0.3.2 && git cat-file -p v0.3.2 && echo \"=== peeled ===\" && git rev-parse v0.3.2^{commit} && git log -1 --format='%H %ci %s' 988ea4b && echo \"=== tagger date ===\" && git for-each-ref refs/tags/v0.3.2 --format='%(taggerdate:short) %(refname:short)'",
+          "exit_code": 0,
+          "output_sha": "d8a04e67f7d62070c083c0bbcc42bf58d9c8783c0b73c59c36a7253ba7d0ce1c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 1,80p scripts/check_release_docs.py",
+          "exit_code": 0,
+          "output_sha": "ba68c725263d422e4d23edae237cbb89e69543cd9d7fc8bddf7171daacca5737"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 80,200p scripts/check_release_docs.py",
+          "exit_code": 0,
+          "output_sha": "79726020e7fa79da74f38d50b2319b63c5adfee09c28e8e8c8ec4e37cdd90fd7"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 375,395p README.md && echo \"=== RELEASE.md 1-30 ===\" && sed -n 1,30p docs/RELEASE.md",
+          "exit_code": 0,
+          "output_sha": "44935b304964471ac9c798641bdb96f77295b860b0b1d43599c3e9705c6d8e81"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git diff --stat 988ea4b HEAD && echo \"=== version surfaces at tag vs HEAD ===\" && for f in pyproject.toml lore/__init__.py uv.lock; do echo \"--- $f\"; git diff 988ea4b HEAD -- $f | head -20; done",
+          "exit_code": 0,
+          "output_sha": "522c8b46c40609f553085fbd64c5290af4474358224374d1f4331a8d9b2a9953"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && grep -rn \"0\\.3\\.2\\|0\\.3\\.3\" --include=*.py --include=*.toml --include=*.cfg --include=*.txt --include=*.sh . 2>/dev/null | grep -v \"^./.venv\" | grep -v \"^./.git\" | head -40",
+          "exit_code": 0,
+          "output_sha": "ad439015c62243f85278c9e2d06c119c3492977ea3049786b24776eae26f6209"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && grep -rn \"9960f4d\\|988ea4b\" docs/release-evidence/ | head -20 && echo \"=== tag object sha ===\" && git rev-parse v0.3.2",
+          "exit_code": 0,
+          "output_sha": "a37741f0aa08426b33fb99aaf978aca152aadaeabcb16128d9009f3ad00b137c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 40,90p docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt",
+          "exit_code": 0,
+          "output_sha": "1b5d0d5333d448c6316ebb0f61bd59a1d11128fde5a72baaaf383572da0ce7be"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git show v0.3.2:docs/RELEASE.md | sed -n 1,20p && echo \"=== tag README status line ===\" && git show v0.3.2:README.md | sed -n 378,386p",
+          "exit_code": 0,
+          "output_sha": "94e7519a1ac75dd6e069474b8d69a4653cae05a8f6171eadb56371214f8c8458"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git status --porcelain && echo \"=== diff HEAD ===\" && git diff --stat && echo \"=== release.sh gates ===\" && grep -n \"gate\\|CHANGELOG\\|authorized\" scripts/release.sh | head -40",
+          "exit_code": 0,
+          "output_sha": "403d463855bba1b2eddb443be697583dfb03a986568919f83d843ed78ac40ad2"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 1,110p scripts/release.sh",
+          "exit_code": 0,
+          "output_sha": "c431bc77b83e02042ecfbf75e89211b0223b77438be36d1792df4b7d46b1b2f9"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git diff docs/release-evidence/v0.3.2-notes.md && echo \"=== board row ===\" && git diff .coding-hermes/board/tasks.jsonl | head -20",
+          "exit_code": 0,
+          "output_sha": "790a904a6f8ca7fc512e54fdc75041c9dc5b9d98e7cc720038d945394f0d0045"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && grep -n \"release-check\\|check_release_docs\" -r .github/ | head -20 && echo \"=== workflow ===\" && cat .github/workflows/*.yml 2>/dev/null | head -80",
+          "exit_code": 0,
+          "output_sha": "22f6da25f712fbe9cc4a57070ffe9be04c8f6c9f3ae0e6e54bac224cbee9902c"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && grep -rn \"check_release_docs\" tests/ scripts/ docs/ README.md CONTRIBUTING.md 2>/dev/null | head -20",
+          "exit_code": 0,
+          "output_sha": "cf1af40bae96c627bb1c701d3bd42e9f3478d28336730141de8e0a36ef7249cf"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && uv run pytest -q 2>&1 | tail -5; echo \"EXIT=$?\"; uv run ruff check . 2>&1 | tail -3",
+          "exit_code": 0,
+          "output_sha": "2151db39b71f9a12d1df18efa3098ab92dc71432e3b80994d759103cfd8de681"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && grep -n \"0.3.2\\|0.3.3\" CHANGELOG.md | head -10 && echo \"=== unreleased section ===\" && sed -n 8,12p CHANGELOG.md && echo \"=== notes file in tag? ===\" && git show v0.3.2 --stat | head -20",
+          "exit_code": 0,
+          "output_sha": "309552297545aebdda397245340061d12a8cbbba37e425ad26f287f14846ffe4"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git show v0.3.2:docs/release-evidence/v0.3.2-notes.md 2>&1 | head -5; echo \"---\"; git ls-tree v0.3.2 docs/release-evidence/ | head -20",
+          "exit_code": 0,
+          "output_sha": "8de99e9a287232e82f308b5855bbff753f92fe735a6fefd027bec78f35398f84"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: CHANGELOG.md:10 has \\\"## [0.3.2] \\u2014 2026-12-11\\\" promoted (not \\\"Not released\\\"); docs/RELEASE.md:15 lists \\\"- `v0.3.2` (2026-12-11, commit `988ea4b`)\\\"; README.md:382 \\\"Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**\\\". `python scripts/check_release_docs.py` -> \\\"PASS: README and release inventory match version stamps and local git tags\\\" EXIT=0; `--self-test` printed 5 \\\"PASS: ... fixture rejected\\\" lines (stale README, incorrect release state, stale latest release, missing latest tag, wrong tag commit) EXIT=0. Tag v0.3.2 is annotated (git cat-file -t = tag), tagger date 2026-12-11, peels to 988ea4b matching inventory. CI runs both forms (.github/workflows/ci.yml:30-31).\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "5f198687f9a3ee87f697c3e95ff55d9e13df31b0cd9dee086924e994487ebb2f"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: tag v0.3.2 tree: pyproject.toml:7 version = \\\"0.3.2\\\"; lore/__init__.py:3 __version__ = \\\"0.3.2\\\"; uv.lock:232-233 name=\\\"get-h3-lore\\\" version=\\\"0.3.2\\\". Working tree: pyproject.toml:7 version=\\\"0.3.3\\\"; lore/__init__.py:3 __version__=\\\"0.3.3\\\"; uv.lock:233 version=\\\"0.3.3\\\". `git diff 988ea4b HEAD` shows exactly the 0.3.2->0.3.3 bump on all three surfaces (plus README/RELEASE.md/notes). `uv lock --check` -> \\\"Resolved 35 packages in 0.92ms\\\" EXIT=0 (no drift). `uv run pytest -q` -> 614 passed in 8.19s EXIT=0; `uv run ruff check .` -> All checks passed!\", \"key\": \"verified_1\"}",
+          "exit_code": 0,
+          "output_sha": "0f3ee9253e8cc774d473e8c36b579f9da56a39654b76adb8e51295d41d08467a"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Derived criteria for RELEASE-LORE-015:\\nd0: The v0.3.2 tag is a real annotated tag whose tagger date and peeled commit match the docs/RELEASE.md inventory entry (so the drift gate is checking real data, not a hand-written line).\\nd1: The release-doc drift gate is reachable from the repository's own entrypoints (CI workflow) and its self-test genuinely fails when a claim is stale (negative controls are real, not vacuous).\\nd2: The post-cut working tree is internally consistent: the README \\\"unreleased\\\" state and the newest CHANGELOG heading agree with the 0.3.3 stamp, so the next cut's gates are not pre-broken.\\nd3: The release notes artifact added by this change does not assert facts contradicted by the repository (tag object, commit, gate behaviour).\", \"key\": \"derived\"}",
+          "exit_code": 0,
+          "output_sha": "efeb1a90e496f760789f133c8cfea34e682d6ce0bac8be57e957c3da2882f24b"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 40,90p .github/workflows/release-check.yml",
+          "exit_code": 0,
+          "output_sha": "80af3fdbefae851836188864570fbdfde065185db30a88eeedebf4703904a4e7"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && python - <<'EOF'\nimport re, subprocess, sys\nsys.path.insert(0,'scripts')\nimport importlib.util\nspec = importlib.util.spec_from_file_location(\"crd\",\"scripts/check_release_docs.py\")\nm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\nreadme=open('README.md').read(); release=open('docs/RELEASE.md').read()\ntags={}\nfor t in subprocess.run(['git','tag','-l','v*'],capture_output=True,text=True).stdout.split():\n    if m.TAG.fullmatch(t):\n        c=subprocess.run(['git','rev-parse','--verify',f'refs/tags/{t}^{{commit}}'],capture_output=True,text=True).stdout.strip()\n        d=subprocess.run(['git','for-each-ref','--format=%(taggerdate:iso-strict)',f'refs/tags/{t}'],capture_output=True,text=True).stdout.strip()\n        from datetime import datetime, UTC\n        tags[t]=(c, datetime.fromisoformat(d).astimezone(UTC).date().isoformat())\nprint(\"tags:\",tags)\n# negative control: stale latest tag in README\nbad = readme.replace(\"Latest release tag: **v0.3.2**\",\"Latest release tag: **v0.3.1**\")\nprint(\"stale latest ->\", m.check(bad, release, \"0.3.3\", \"0.3.3\", tags))\n# negative control: drop v0.3.2 inventory line\nbad2 = re.sub(r\"^- `v0\\.3\\.2`.*\\n\",\"\",release,flags=re.MULTILINE)\nprint(\"missing inventory ->\", m.check(readme, bad2, \"0.3.3\", \"0.3.3\", tags))\n# negative control: wrong commit\nbad3 = release.replace(\"commit `988ea4b`\",\"commit `0000000`\")\nprint(\"wrong commit ->\", m.check(readme, bad3, \"0.3.3\", \"0.3.3\", tags))\n# negative control: changelog not checked by this script (informational)\nprint(\"clean ->\", m.check(readme, release, \"0.3.3\", \"0.3.3\", tags))\nEOF",
+          "exit_code": 0,
+          "output_sha": "44348c225f82b0b0ae5ab453f9ea370d8ce9c3a53eee91322c46587ede152660"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && python - <<'EOF'\nimport re\nfrom pathlib import Path\npyproject = Path(\"pyproject.toml\").read_text()\npv = re.search(r'^version\\s*=\\s*\"([^\"]+)\"', pyproject, re.MULTILINE).group(1)\niv = re.search(r'^__version__\\s*=\\s*\"([^\"]+)\"', Path(\"lore/__init__.py\").read_text(), re.MULTILINE).group(1)\nheads = re.findall(r'^##\\s+\\[(\\d+\\.\\d+(?:\\.\\d+)?)\\]', Path(\"CHANGELOG.md\").read_text(), re.MULTILINE)\nprint(\"pyproject\",pv,\"init\",iv,\"newest changelog\",heads[0])\nprint(\"agree:\", len({pv,iv,heads[0]})==1)\nEOF\necho \"=== tag tree release-check simulation ===\"\ncd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git show v0.3.2:pyproject.toml | grep '^version' && git show v0.3.2:lore/__init__.py | grep '^__version__' && git show v0.3.2:CHANGELOG.md | grep -m1 '^## \\['",
+          "exit_code": 0,
+          "output_sha": "3bacf7a739db3c7daa24e81d9ed86824c7cd35deb3750c1c3fe730bdd227ce28"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: v0.3.2 is an annotated tag object 9960f4df93c783c5fc194af0354afa0287e5be26 (git cat-file -t -> tag), tagger date 2026-12-11, peels to 988ea4b7c39bdc6dd4911da8ea64f311c2117aef \\u2014 exactly the date+commit in docs/RELEASE.md:15. check_release_docs.py:96-113 reads real taggerdate/peeled commit via git for-each-ref/rev-parse, so the inventory line is verified against git, not hand-written.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "fff23558ac4c8178d504a8fe66c1a027a61d9cf7e51ea41171745c459ba2b7bd"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: .github/workflows/ci.yml:30-31 runs `uv run python scripts/check_release_docs.py --self-test` then the plain check on every push/PR (fetch-depth: 0 for tags). Negative controls are real: I re-ran check() with mutated inputs \\u2014 stale latest tag -> ['README latest release tag does not match v0.3.2']; dropped v0.3.2 inventory line -> ['release inventory tags differ from git tags: documented=[...v0.3.1], git=[...v0.3.2]']; wrong commit -> ['release inventory date or commit does not match v0.3.2']; clean -> []. So the self-test's five PASS lines are non-vacuous.\", \"key\": \"verified_derived_1\"}",
+          "exit_code": 0,
+          "output_sha": "aad7767a38452351a5f8e1a3c8d8e1c5458abcd750a368be04ecc07c3263b200"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: working tree is internally consistent for the post-cut state: pyproject 0.3.3 == lore/__init__.py 0.3.3; README.md:382 says \\\"Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**\\\" which is exactly what check_release_docs.py derives (state = unreleased because v0.3.3 not in tags). CHANGELOG.md:10 newest numeric heading is [0.3.2] with an empty [Unreleased] above it \\u2014 that is the normal post-cut state and matches the v0.3.1 precedent; the tag-time release-check (release-check.yml:47-79) is tag-gated and at v0.3.2 the tree has pyproject 0.3.2 == __version__ 0.3.2 == tag 0.3.2 (verified via git show). No pre-broken gate.\", \"key\": \"verified_derived_2\"}",
+          "exit_code": 0,
+          "output_sha": "54f52577208eba8d2456160d1d22811ce83f6fe062b17a9ff520a49eb1a59025"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 1,40p docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt",
+          "exit_code": 0,
+          "output_sha": "a7472f84342d7a478b6b283ff623816e352909dfbad4af49014f37cf7861dfad"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 90,130p docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt",
+          "exit_code": 0,
+          "output_sha": "043a2d225c1c3447b0e19ee21fbd1c6aa6e16ebe24aad6d8f90dd063b64fb308"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && sed -n 130,170p docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt",
+          "exit_code": 0,
+          "output_sha": "e7366f80fb27c9b97cd5fa0002296bfe5348c41d8408bb36e2754f501036b117"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git log --oneline -3 -- docs/release-evidence/v0.3.2-notes.md && git show 65f695a --stat | head -15",
+          "exit_code": 0,
+          "output_sha": "9a2aa472a343887030a2a7d6eb4d423863ab6702d62ab90fc9d4826e9aeb0395"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: the notes artifact's claims are corroborated by the repo. Tag object 9960f4d / peel 988ea4b in docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt:67-68 match `git rev-parse v0.3.2` (9960f4df93c783c5fc194af0354afa0287e5be26) and `git rev-parse v0.3.2^{commit}` (988ea4b...). The corrected paragraph in v0.3.2-notes.md:94-99 (\\\"--authorized ... six in-script gates ... dry run stopped at the changelog rung\\\") matches scripts/release.sh:26-102 (6 gates: clean tree, CI, version->tag, tag absent, changelog promoted, authorized) and the recorded pre-cut dry run refusal \\\"REFUSE: CHANGELOG.md has no '## [0.3.2]' section (exit 1)\\\" at lore-releng-...txt:55-56. The correction is disclosed at lore-releng-...txt:117-124. No contradicted claim found.\", \"key\": \"verified_derived_3\"}",
+          "exit_code": 0,
+          "output_sha": "23e68a51ca006ff65af2e6973be35327ba08e49e994da5c1367d2ae98384d8cd"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/.hermes/cache/scratch/lore-cut-20261211 && git show v0.3.2:docs/RELEASE.md | grep -c \"v0.3.2\"; echo \"---\"; git show v0.3.2:CHANGELOG.md | grep -n \"Not released\" | head -3; echo \"--- tag tree check_release_docs would fail (expected, pre-truthkeeping) ---\"; git show v0.3.2:README.md | grep -n \"Development version stamp\"",
+          "exit_code": 0,
+          "output_sha": "18c3b3f55b8c5306d7c73aea97d23dadf82eb00d20d8252aa17f22dd8f8f7718"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 6 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged code still present at CHANGELOG.md:10 \u2014 region unchanged\n  \u2717 tier2:item_1 [unclassified] not_fixed: flagged code still present at pyproject.toml:6 \u2014 region unchanged\n  \u2717 tier2:item_2 [unclassified] not_fixed: flagged code still present at docs/RELEASE.md:15 \u2014 region unchanged\n  \u2717 tier2:item_3 [unclassified] not_fixed: flagged code still present at .github/workflows/ci.yml:30 \u2014 region unchanged\n  \u2717 tier2:item_4 [unclassified] not_fixed: flagged line content could not be resolved to verify lore/__init__.py; reported unhandled (fail-closed)\n  \u2717 tier2:item_5 [unclassified] not_fixed: flagged code still present at docs/release-evidence/v0.3.2-notes.md:8 \u2014 region unchanged; the judged diff touches docs/release-evidence/v0.3.2-notes.md ('M') but leaves this line intact\n  \u26a0 verdict capped at needs_review by 6 unhandled finding(s)",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 6 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged code still present at CHANGELOG.md:10 \u2014 region unchanged\n  \u2717 tier2:item_1 [unclassified] not_fixed: flagged code still present at pyproject.toml:6 \u2014 region unchanged\n  \u2717 tier2:item_2 [unclassified] not_fixed: flagged code still present at docs/RELEASE.md:15 \u2014 region unchanged\n  \u2717 tier2:item_3 [unclassified] not_fixed: flagged code still present at .github/workflows/ci.yml:30 \u2014 region unchanged\n  \u2717 tier2:item_4 [unclassified] not_fixed: flagged line content could not be resolved to verify lore/__init__.py; reported unhandled (fail-closed)\n  \u2717 tier2:item_5 [unclassified] not_fixed: flagged code still present at docs/release-evidence/v0.3.2-notes.md:8 \u2014 region unchanged; the judged diff touches docs/release-evidence/v0.3.2-notes.md ('M') but leaves this line intact\n  \u26a0 verdict capped at needs_review by 6 unhandled finding(s)",
+          "error": "",
+          "data": {
+            "dispositions": [
+              {
+                "finding_id": "tier2:item_0",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged code still present at CHANGELOG.md:10 \u2014 region unchanged",
+                "path": "CHANGELOG.md",
+                "line": null
+              },
+              {
+                "finding_id": "tier2:item_1",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged code still present at pyproject.toml:6 \u2014 region unchanged",
+                "path": "pyproject.toml",
+                "line": null
+              },
+              {
+                "finding_id": "tier2:item_2",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged code still present at docs/RELEASE.md:15 \u2014 region unchanged",
+                "path": "docs/RELEASE.md",
+                "line": null
+              },
+              {
+                "finding_id": "tier2:item_3",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged code still present at .github/workflows/ci.yml:30 \u2014 region unchanged",
+                "path": ".github/workflows/ci.yml",
+                "line": 30
+              },
+              {
+                "finding_id": "tier2:item_4",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged line content could not be resolved to verify lore/__init__.py; reported unhandled (fail-closed)",
+                "path": "lore/__init__.py",
+                "line": null
+              },
+              {
+                "finding_id": "tier2:item_5",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged code still present at docs/release-evidence/v0.3.2-notes.md:8 \u2014 region unchanged; the judged diff touches docs/release-evidence/v0.3.2-notes.md ('M') but leaves this line intact",
+                "path": "docs/release-evidence/v0.3.2-notes.md",
+                "line": 8
+              }
+            ],
+            "counts": {
+              "not_fixed": 6
+            },
+            "verdict_cap": "needs_review",
+            "capped_findings": [
+              "tier2:item_0",
+              "tier2:item_1",
+              "tier2:item_2",
+              "tier2:item_3",
+              "tier2:item_4",
+              "tier2:item_5"
+            ]
+          }
+        }
+      ],
+      "dispositions": [
+        {
+          "finding_id": "tier2:item_0",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged code still present at CHANGELOG.md:10 \u2014 region unchanged",
+          "path": "CHANGELOG.md",
+          "line": null
+        },
+        {
+          "finding_id": "tier2:item_1",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged code still present at pyproject.toml:6 \u2014 region unchanged",
+          "path": "pyproject.toml",
+          "line": null
+        },
+        {
+          "finding_id": "tier2:item_2",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged code still present at docs/RELEASE.md:15 \u2014 region unchanged",
+          "path": "docs/RELEASE.md",
+          "line": null
+        },
+        {
+          "finding_id": "tier2:item_3",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged code still present at .github/workflows/ci.yml:30 \u2014 region unchanged",
+          "path": ".github/workflows/ci.yml",
+          "line": 30
+        },
+        {
+          "finding_id": "tier2:item_4",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged line content could not be resolved to verify lore/__init__.py; reported unhandled (fail-closed)",
+          "path": "lore/__init__.py",
+          "line": null
+        },
+        {
+          "finding_id": "tier2:item_5",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged code still present at docs/release-evidence/v0.3.2-notes.md:8 \u2014 region unchanged; the judged diff touches docs/release-evidence/v0.3.2-notes.md ('M') but leaves this line intact",
+          "path": "docs/release-evidence/v0.3.2-notes.md",
+          "line": 8
+        }
+      ],
+      "verdict_cap": "needs_review"
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 1003,
+    "total_context_bytes": 74275,
+    "prompt_bytes": 18963
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "The diff only appends board ledger rows (a task_created event, a new RELEASE-LORE-016 task) and rewrites one evidence-notes bullet; no code, config key, or wiring is touched, so there is nothing to flag.",
+    "review_state": {
+      "emitted": [],
+      "carried": [],
+      "summary": {
+        "new": 0,
+        "carried": 0,
+        "resolved": 0
+      }
+    }
+  },
+  "second_opinion": {
+    "ran": true,
+    "verdict": "fail",
+    "summary": "verdict: FAIL Rationale: No evidence is provided for either criterion's PROOF steps (no check_release_docs.py output, no self-test results, no tag-vs-working-tree comparison, no uv lock --check output). The three release-doc claims and the version-surface/lock-drift claims are therefore unverified. Without any mechanical evidence, the criteria cannot be adjudicated as met.",
+    "model": "deepseek-flash"
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task+derived",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: FAIL\n  COMPLETE\n  \u2014 CHANGELOG.md carries a promoted 0.3.2 section, docs/RELEASE.md lists v0.3.2 in its tag inventory, and README Status names v0.3.2 as the latest release tag. PROOF: scripts/check_release_docs.py exits 0 and its self-test rejects all five stale fixtures. FAILIF: that check exits non-zero, or any of the three release-doc claims is missing. [band: pass]: All three claims present in the working tree: CHANGELOG.md:10 `## [0.3.2] \u2014 2026-12-11` (promoted, no 'Not released' marker in that section); docs/RELEASE.md:15 `- `v0.3.2` (2026-12-11, commit `988ea4b`)`; README.md:382 `Development version stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`. PROOF run: `python scripts/check_release_docs.py` -> `PASS: README and release inventory match version stamps and local git tags (GitHub Release objects not checked)` EXIT=0; `python scripts/check_release_docs.py --self-test` -> five `PASS: ... fixture rejected` lines (stale README, incorrect release state, stale latest release, missing latest tag, wrong tag commit) then the clean PASS, EXIT=0. The gate is wired into CI at .github/workflows/ci.yml:30-31 (both forms, fetch-depth 0).\n  \u2014 The tagged tree carries 0.3.2 on every version surface while the current tree carries 0.3.3, and the lock file has no drift. PROOF: compare pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock at tag v0.3.2 against the working tree, and run uv lock --check. FAILIF: any version surface disagrees between the tag and the working tree, or uv lock reports drift. [band: pass]: Tag v0.3.2 tree: `git show v0.3.2:pyproject.toml` -> `version = \"0.3.2\"` (line 7); `git show v0.3.2:lore/__init__.py` -> `__version__ = \"0.3.2\"` (line 3); `git show v0.3.2:uv.lock` -> `name = \"get-h3-lore\"` / `version = \"0.3.2\"` (lines 232-233). Working tree: pyproject.toml:7 `version = \"0.3.3\"`, lore/__init__.py:3 `__version__ = \"0.3.3\"`, uv.lock:233 `version = \"0.3.3\"`. `git diff 988ea4b HEAD` shows exactly the 0.3.2->0.3.3 bump on those three surfaces (plus README/RELEASE.md/notes). `uv lock --check` -> `Resolved 35 packages in 0.92ms` EXIT=0 (no drift). Supporting runs: `uv run pytest -q` -> `614 passed in 8.19s` EXIT=0; `uv run ruff check .` -> `All checks passed!`.\n  \u2014 The v0.3.2 tag is a real annotated tag whose tagger date and peeled commit match the docs/RELEASE.md inventory entry (so the drift gate checks real data, not a hand-written line). [band: pass]: `git cat-file -t v0.3.2` -> `tag`; `git cat-file -p v0.3.2` -> object 988ea4b7c39bdc6dd4911da8ea64f311c2117aef, tagger date 2026-12-11; `git rev-parse v0.3.2^{commit}` -> 988ea4b7c39bdc6dd4911da8ea64f311c2117aef. docs/RELEASE.md:15 records exactly `(2026-12-11, commit `988ea4b`)`. scripts/check_release_docs.py:96-113 derives the inventory from `git for-each-ref %(taggerdate:iso-strict)` and `git rev-parse refs/tags/<t>^{commit}` and rejects non-annotated tags, so the line is verified against git rather than trusted.\n  \u2014 The release-doc drift gate is reachable from the repository's own entrypoints (CI) and its self-test genuinely fails when a claim is stale (negative controls are non-vacuous). [band: pass]: .github/workflows/ci.yml:30-31 runs `uv run python scripts/check_release_docs.py --self-test` then the plain check on every push/PR. I re-ran the gate's own `check()` with mutated inputs: stale latest tag -> `['README latest release tag does not match v0.3.2']`; dropped v0.3.2 inventory line -> `[\"release inventory tags differ from git tags: documented=['v0.1.0','v0.2.0','v0.3.0','v0.3.1'], git=[... 'v0.3.2']\"]`; wrong commit -> `['release inventory date or commit does not match v0.3.2']`; unmutated -> `[]`. The five self-test PASS lines therefore reflect real rejections, not vacuous fixtures.\n  \u2014 The post-cut working tree is internally consistent: the README 'unreleased' state and the newest CHANGELOG heading agree with the 0.3.3 stamp, so the next cut's gates are not pre-broken. [band: pass]: pyproject 0.3.3 == lore/__init__.py 0.3.3; README.md:382 states `stamp **0.3.3** is unreleased. Latest release tag: **v0.3.2**`, which is exactly what check_release_docs.py derives (state=unreleased because v0.3.3 is not a tag) \u2014 the gate exits 0. CHANGELOG.md:10 newest numeric heading is [0.3.2] under an empty [Unreleased], the normal post-cut state matching the v0.3.1 precedent; the tag-gated release-check (.github/workflows/release-check.yml:47-79) is only triggered on v* pushes and at v0.3.2 the tree has pyproject 0.3.2 == __version__ 0.3.2 == tag 0.3.2 (verified via git show).\n  \u2014 The release notes artifact added by this change does not assert facts contradicted by the repository (tag object, commit, gate behaviour). [band: pass]: docs/release-evidence/v0.3.2-notes.md:8 `Tag: v0.3.2 (annotated) \u2192 commit 988ea4b` matches `git rev-parse v0.3.2^{commit}`; the tag object 9960f4d recorded at docs/release-evidence/lore-releng-2026-12-11-06-27-05.txt:67-68 matches `git rev-parse v0.3.2` = 9960f4df93c783c5fc194af0354afa0287e5be26. The corrected paragraph (notes:94-99, '--authorized ... six in-script gates ... dry run stopped at the changelog rung') matches scripts/release.sh:26-102 (six gates: clean tree, CI, version->tag, tag absent, promoted changelog, authorization) and the recorded pre-cut refusal `REFUSE: CHANGELOG.md has no '## [0.3.2]' section (exit 1)` at lore-releng-...txt:55-56; the correction itself is disclosed at lore-releng-...txt:117-124. No contradicted claim found.\n  \u2717 Coverage FAILED \u2014 not verifiable \u2014 needs human review: CHANGELOG.md carries a promoted 0.3.2 section, docs/RELEASE.md lists v0.3.2 in its tag inventory, and README Status names v0.3.2 as the latest release tag. PROOF: scripts/check_release_docs.py exits 0 and its self-test rejects all five stale fixtures. FAILIF: that check exits non-zero, or any of the three release-doc claims is missing.; The tagged tree carries 0.3.2 on every version surface while the current tree carries 0.3.3, and the lock file has no drift. PROOF: compare pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock at tag v0.3.2 against the working tree, and run uv lock --check. FAILIF: any version surface disagrees between the tag and the working tree, or uv lock reports drift.\nThe v0.3.2 cut is fully delivered: the drift gate exits 0 with five non-vacuous negative controls, all three release-doc claims are present, the tag carries 0.3.2 on pyproject/__init__/uv.lock while the working tree carries 0.3.3, and `uv lock --check` reports no drift. [uncovered failure paths: failure mode 0 (The drift gate does not inspect CHANGELOG.md at all, so a missing or unpromoted 0.3.2 changelog section would not be caught by `scripts/check_release_docs.py` (it only checks README Status and the RELEASE.md inventory).): detected_by is empty \u2014 uncovered failure path; failure mode 1 (The tagged tree itself is not self-consistent for the release-doc gate: at v0.3.2, README.md:382 still reads 'stamp 0.3.2 is unreleased, latest release tag v0.3.1' and docs/RELEASE.md has no v0.3.2 entry, so running the gate on the tag checkout fails; consistency is only restored by the post-cut commit 65f695a.): detected_by is empty \u2014 uncovered failure path]\n\nStage fix_verification: PASS\n  fix_verification: 6 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged code still present at CHANGELOG.md:10 \u2014 region unchanged\n  \u2717 tier2:item_1 [unclassified] not_fixed: flagged code still present at pyproject.toml:6 \u2014 region unchanged\n  \u2717 tier2:item_2 [unclassified] not_fixed: flagged code still present at docs/RELEASE.md:15 \u2014 region unchanged\n  \u2717 tier2:item_3 [unclassified] not_fixed: flagged code still present at .github/workflows/ci.yml:30 \u2014 region unchanged\n  \u2717 tier2:item_4 [unclassified] not_fixed: flagged line content could not be resolved to verify lore/__init__.py; reported unhandled (fail-closed)\n  \u2717 tier2:item_5 [unclassified] not_fixed: flagged code still present at docs/release-evidence/v0.3.2-notes.md:8 \u2014 region unchanged; the judged diff touches docs/release-evidence/v0.3.2-notes.md ('M') but leaves this line intact\n  \u26a0 verdict capped at needs_review by 6 unhandled finding(s)\n\nReview scope: repo-read (whole worktree; criteria source: task+derived)\n\nOverall: FAIL \u2717",
+  "changed_files": [
+    "docs/release-evidence/v0.3.2-notes.md"
+  ],
+  "review_quality": {
+    "diff_coverage": {
+      "status": "measured",
+      "changed_files": 1,
+      "cited_files": 0,
+      "fraction": 0.0,
+      "uncovered_files": [
+        "docs/release-evidence/v0.3.2-notes.md"
+      ]
+    }
+  },
+  "evaluated_at": "2026-12-11T06:42:51.357735",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-11T06:42:51.385471+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Stamped commit patch (stamped commit only \u2014 not necessarily the full task fix)",
+        "file": "commit.patch",
+        "bytes": 9185,
+        "truncated": false,
+        "source": "git show 65f695a10a58"
+      },
+      {
+        "name": "worktree",
+        "label": "Working-tree diff (graded)",
+        "file": "worktree.patch",
+        "bytes": 19271,
+        "truncated": false,
+        "source": "git diff HEAD (working tree)"
+      }
+    ],
+    "task_id": "RELEASE-LORE-015"
+  },
+  "proofs": {
+    "path": "proofs.json",
+    "entries": 40,
+    "bytes": 94565
+  }
+}

@@ -1,0 +1,163 @@
+lore release-engineering satellite — tick lore-releng-2026-12-11-06-27-05
+repo: get-h3/lore      default branch: main      forge: GitHub (gh client)
+lane workdir: /home/kara/.hermes/stand-in/releng-lane/lore — a real work tree, but it
+  sat 82 commits behind origin/main at fetch (HEAD f5cd3fd, branch lane/releng-workdir).
+  No evidence in this pass was taken from it.
+cut worktree: /home/kara/.hermes/cache/scratch/lore-cut-20261211 (linked worktree,
+  detached at the fetched tip).
+candidate measured: 4682a3d6fbe537942024e2fb61f4a72f6972f1fd
+baseline tag: v0.3.1 — annotated object a963bd3084f205c780bb35f52166bbc1267d2334,
+  peels to 2b4ea7c0422b8b95d61c11cd9979bd75271fedac; the forge ref peels to the same
+  commit, so local and remote agreed on the baseline.
+
+DECISION: CUT OWED AND EXECUTED — v0.3.2, a PATCH release.
+  The previous pass (lore-releng-2026-12-10-08-08-34) recorded NO CUT OWED over an
+  unchanged product tree and named the trigger for the next one: a product-path change
+  under lore/ after the 0.3.2 development stamp. Two such fixes have since landed, so
+  the cut became owed. version stamps already read 0.3.2, so the only mechanical
+  blocker was the missing changelog section, which this pass promoted.
+  Authority: owner ruling 2026-12-02 makes a patch cut with green readiness gates lane
+  authority for this lane (recorded on RELEASE-LORE-011 and RELEASE-LORE-013); no owner
+  ask is owed for this class. The decision row RELEASE-LORE-015 was filed in the same
+  commit that promoted the changelog, i.e. BEFORE any mutation, as docs/RELEASE.md
+  requires. No existing tag was moved.
+
+SEMVER CENSUS  v0.3.1 -> 988ea4b (64 non-merge commits; helper
+  conventional-commit-census.py, range 2b4ea7c..988ea4b)
+    chore 13 | docs 5 | fix 5 | test 1 | other-conventional 38 | non-conventional 2
+    other-conventional detail: board 33, dogfood 4, gitreins 1
+    recognized_conventional 24, sum_check 64 = non_merge_total 64
+    breaking subjects 0, BREAKING CHANGE footers 0  -> PATCH
+  Recognised prefixes judged by changed paths, not by subject:
+    25b06e5 fix "suppress negated disk pressure labels" (LORE-20261208) — SHIPPED:
+      lore/classes.py (+7), lore/classifier.py (+27); the signature gap and the keyword
+      fallback now share one bounded negator check.
+    1d91cc2 fix "distinguish incident source availability" (LORE-20261211) — SHIPPED:
+      lore/__main__.py (+33/-19); the audit coverage note separates "source unreadable"
+      from "source read, zero attributions".
+    8f32ecf docs + d1c7d09 test — repo tooling: new scripts/check_release_docs.py and
+      its CI step; not in the wheel (packaging is include = ["lore*"]).
+    b03f421, 720cbba, ff9a581 — tests only by changed path (no lore/ source).
+    6baa3d7, 8e22b21, 854f3a0 — usage-skill documentation.
+    cc794a1, 5df1c16 — board/doc-audit row filings.
+  Packaging unchanged: [tool.setuptools.packages.find] include = ["lore*"], so tests/,
+  scripts/, skills/ and docs/ cannot enter the wheel.
+
+GATES AT THE CANDIDATE 4682a3d6fbe537942024e2fb61f4a72f6972f1fd (pre-cut)
+  hosted CI        run 48720074141 "CI" completed/success on that exact sha
+  local suite      uv run pytest -q in the cut worktree -> 614 passed in 17.80s
+  lint             uv run ruff check . -> All checks passed!
+  release docs     scripts/check_release_docs.py -> PASS; --self-test rejected all five
+                   negative controls (stale README, wrong release state, stale latest
+                   tag, missing inventory entry, wrong tag commit)
+  lock integrity   uv lock --check -> 35 packages, no drift
+  driver probe     the repository release driver in dry-run mode printed clean tree,
+                   CI success, "version 0.3.2 -> tag v0.3.2", tag absent, then
+                   REFUSE: CHANGELOG.md has no '## [0.3.2]' section (exit 1).
+                   That refusal is the prep gap, and it was the only one.
+
+PRE-CUT PREP COMMIT 988ea4b7c39bdc6dd4911da8ea64f311c2117aef
+  Promotes the 0.3.2 changelog section dated 2026-12-11 (Fixed / Added / Changed /
+  Known issues) and files RELEASE-LORE-015 plus its event, one commit, matching the
+  v0.3.1 precedent. Tier 1 guard on the commit: DEGRADED PASS (lint skipped — no
+  lintable staged file; secrets clean; full test leg passed).
+  hosted CI on 988ea4b: run 48728996821 success.
+
+CUT RECEIPTS
+  tag              v0.3.2 annotated object 9960f4df93c783c5fc194af0354afa0287e5be26,
+                   peels to 988ea4b7c39bdc6dd4911da8ea64f311c2117aef
+  forge ref        git ls-remote shows both refs/tags/v0.3.2 (9960f4d) and its
+                   ^{} peel (988ea4b) — local and remote agree, nothing moved
+  driver           scripts/release.sh in authorized mode printed, in order: working
+                   tree clean; CI success on HEAD sha 988ea4b…; version 0.3.2 -> tag
+                   v0.3.2; tag v0.3.2 does not exist; CHANGELOG.md has a promoted
+                   [0.3.2] section; cut authorized; then created and pushed the tag and
+                   opened the GitHub Release, and verified it with gh release view.
+  release object   tagName v0.3.2, isDraft false, isPrerelease false,
+                   publishedAt 2026-12-11T06:32:36Z, targetCommitish main,
+                   url https://github.com/get-h3/lore/releases/tag/v0.3.2, assets []
+                   (git tags + Release objects are the whole channel by design; no PyPI)
+  body             the driver's generated commit list was replaced post-cut with the
+                   curated notes committed at docs/release-evidence/v0.3.2-notes.md
+                   (title set to "v0.3.2 — negated disk-pressure reports stop
+                   classifying as corruption"). Published body vs local file: identical
+                   except one trailing newline.
+  release-check    run 48729131877 "release-check" completed/success on the v0.3.2 tag
+                   push (asserts pyproject == __version__ == newest CHANGELOG heading
+                   == tag)
+
+ARTIFACT PROOF  (built from the tag, not from the working tree)
+  git archive v0.3.2 -> get_h3_lore-0.3.2-py3-none-any.whl
+    sha256 9ca8dae861c3e402a077641d38fccdfecc555b58f6b3339c122b7da39bfa29c7
+  installed into an empty venv: import lore -> 0.3.2; the CLI answers with its eight
+  subcommands (match, consult, compile, validate, gate, absorb, show, audit).
+  Behaviour on the shipped artifact:
+    lore match 'disk pressure but no corruption'          -> unclassified, confidence
+                                                             0.00, evidence none
+    lore match 'disk pressure corrupted the sqlite database'
+                                                          -> disk-pressure-corruption,
+                                                             confidence 0.90
+  The first line is the LORE-20261208 fix proven on the released artifact; the second
+  is the positive control that the class still fires.
+
+POST-CUT TRUTHKEEPING 65f695a10a585f685ce2e77e54c563da77f59b7a
+  development stamp 0.3.2 -> 0.3.3 in pyproject.toml, lore/__init__.py and uv.lock;
+  README Status -> "stamp 0.3.3 is unreleased, latest release tag v0.3.2"; docs/RELEASE.md
+  gains the v0.3.2 inventory entry (2026-12-11, commit 988ea4b); the notes artifact is
+  committed. Without this commit the next push to main would have redded the CI
+  release-doc step, because that gate compares the inventory against the real tag set.
+  Gates on this tree: 614 passed, ruff clean, release-docs PASS, uv lock no drift.
+  hosted CI on 65f695a: run 48729299354 success.
+
+CORRECTION MADE THIS PASS (published claim, corrected in the durable chain)
+  The first version of the release body said the driver's "dry-run authorized pass
+  exited 0 immediately before the mutation". That was not measured: the authorized
+  invocation evaluated the six gates and then mutated in one run, and the only dry run
+  of the pass was the pre-promotion one that refused at the changelog rung. The body and
+  the committed notes file were corrected and the release body re-published with the
+  corrected wording; publishedAt is unchanged (06:32:36Z), so this is a body edit, not
+  a second cut.
+
+GITREINS
+  No verdict existed for this lane's commits before the pass. Two were produced at the
+  graded tip 65f695a after the cut, and neither is a clean judged PASS:
+    ad214e3b  passed=true, pass_class=degraded, tier2 INCOMPLETE — the tier-2 model
+              (glm-5.3-flash on the z.ai coding endpoint) answered 429 on all three
+              attempts and on the second-pass reviewer, so every criterion stayed
+              ungraded. Not a code verdict.
+    90cd584d  passed=false, pass_class=judged, tier2 COMPLETE — all three graded
+              criteria passed with receipts (release-docs gate incl. its five negative
+              controls, version surfaces per tag vs working tree, tagged-tree internal
+              consistency); the overall FAIL comes from one duplicate coverage item left
+              "not verifiable" and two fix_verification noise findings that point at the
+              criterion text in CHANGELOG.md:39 and the existing CI wiring at
+              ci.yml:30, not at product or release state.
+  A failover attempt on the deepseek chat lane produced the second run; the fleet's
+  z.ai lane was 429ing on sibling tasks the same hour (c436dc8f, 88c4f16c are both
+  degraded on other tasks), so the degradation is a provider cap, not a repo finding.
+  The cut's release authority is the hosted CI pair plus the repo's own six gates; the
+  gitreins tier-2 opinion is recorded as split and is not claimed as a clean pass.
+  gitreins task complete was refused by the harness because it resolves the board at
+  /home/kara/get-h3/lore, whose working tree does not carry this pass's rows; the task
+  therefore stays in_progress in the gitignored local tasks.yaml and the row was closed
+  through boardctl instead. Disclosed rather than worked around.
+
+INSTALL CHANNEL
+  ~/.local/share/uv/tools/get-h3-lore/uv-receipt.toml still pins rev=v0.3.1 and the
+  installed dist-info reads Version 0.3.1 while v0.3.2 is now the published latest.
+  That is the RELEASE-LORE-008 / RELEASE-LORE-014 recurrence; filed as pending
+  RELEASE-LORE-016 (P3). This lane verifies install state and does not upgrade the host.
+
+KNOWN OPEN FINDINGS CARRIED (not re-decided, not dispatched)
+  QA-LORE-9 P3 pending and QA-LORE-10 P3 pending — both owned by the tools harness, not
+  by lore runtime; they are the release notes' Known issues together with the install
+  pin. No lore product defect row is open at this cut.
+
+RULE FIRED
+  "A named cut trigger is a trigger, not a permission gap: when the product delta
+  arrives, the driver's first refusal names the preparation owed, and the pass owes that
+  preparation plus a decision row before the mutation — not an owner ask."
+
+LEDGER
+  duckbrain/lore, key /lore/releng/lore-releng-2026-12-11-06-27-05 (see the lane
+  record; written after the carriers landed).

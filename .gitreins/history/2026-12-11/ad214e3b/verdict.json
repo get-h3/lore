@@ -1,0 +1,231 @@
+{
+  "task_id": "RELEASE-LORE-015-v032-cut",
+  "task_title": "lore v0.3.2 patch cut: release documentation and version-surface consistency",
+  "task_criteria": [
+    "The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.",
+    "The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift."
+  ],
+  "passed": true,
+  "worktree": "/home/kara/.hermes/cache/scratch/lore-cut-20261211",
+  "branch": "",
+  "commit": "65f695a10a585f685ce2e77e54c563da77f59b7a",
+  "pass_class": "degraded",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "7161f59a88d7ec2ff84b8039e4c6d5059da2e882e68ec337e44f30604142ec04",
+  "working_tree_dirty_path_count": 0,
+  "items": [],
+  "merge_recommendation": "needs_review",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/.hermes/cache/scratch/lore-cut-20261211\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n1:38AM INF scanned ~3700862 bytes (3.70 MB) in 1.89s\n1:38AM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 448 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/.hermes/cache/scratch/lore-cut-20261211\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 614 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 24%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 30%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 35%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 36%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 43%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1280 chars omitted \u2014 16 line(s)] \u2026\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ...                                 [ 72%]\ntests/test_lore071_trigger.py ......                                     [ 73%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 74%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 75%]\ntests/test_lore20261208_disk_pressure_negation.py ....                   [ 76%]\ntests/test_lore20261210_history_isolation.py .                           [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 614 passed in 8.02s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": true,
+      "any_failed": false,
+      "summary": "INCOMPLETE\n  \u2717 Coverage FAILED \u2014 ungraded: The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.; The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift.\nEvaluator error: LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": true,
+          "output": "INCOMPLETE\n  \u2717 Coverage FAILED \u2014 ungraded: The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.; The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift.\nEvaluator error: LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions",
+          "error": "",
+          "data": {
+            "verdict": "INCOMPLETE",
+            "items": [],
+            "summary": "Evaluator error: LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions",
+            "ungraded_criteria": [
+              "The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.",
+              "The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift."
+            ],
+            "coverage_arms": [
+              {
+                "criterion": "The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.",
+                "status": "ungraded",
+                "cause": "provider_fault"
+              },
+              {
+                "criterion": "The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift.",
+                "status": "ungraded",
+                "cause": "provider_fault"
+              }
+            ],
+            "provenance": {
+              "model": "glm-5.3-flash",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "total_context_bytes": 612,
+              "prompt_bytes": 14070
+            }
+          }
+        }
+      ],
+      "model": "glm-5.3-flash",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "ungraded_criteria": [
+        "The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.",
+        "The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift."
+      ],
+      "coverage_arms": [
+        {
+          "criterion": "The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.",
+          "status": "ungraded",
+          "cause": "provider_fault"
+        },
+        {
+          "criterion": "The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift.",
+          "status": "ungraded",
+          "cause": "provider_fault"
+        }
+      ],
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "total_context_bytes": 612,
+        "prompt_bytes": 14070
+      }
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 0 finding(s) verified",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 0 finding(s) verified",
+          "error": "",
+          "data": {
+            "dispositions": [],
+            "counts": {}
+          }
+        }
+      ]
+    }
+  },
+  "ungraded_criteria": [
+    "The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.",
+    "The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift."
+  ],
+  "coverage_arms": [
+    {
+      "criterion": "The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.",
+      "status": "ungraded",
+      "cause": "provider_fault"
+    },
+    {
+      "criterion": "The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift.",
+      "status": "ungraded",
+      "cause": "provider_fault"
+    }
+  ],
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "total_context_bytes": 612,
+    "prompt_bytes": 14070
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [],
+    "summary": "",
+    "error": "LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions",
+    "review_state": {
+      "emitted": [],
+      "carried": [],
+      "summary": {
+        "new": 0,
+        "carried": 0,
+        "resolved": 0
+      }
+    }
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: PASS\n  INCOMPLETE\n  \u2717 Coverage FAILED \u2014 ungraded: The v0.3.2 release is documented consistently: CHANGELOG.md carries a promoted section headed 0.3.2 dated 2026-12-11 with Fixed, Added, Changed and Known issues subsections, docs/RELEASE.md lists v0.3.2 in its tag inventory with its tagger date and peeled commit, and README Status names v0.3.2 as the latest release tag while calling the 0.3.3 development stamp unreleased. PROOF: run python scripts/check_release_docs.py and read the CHANGELOG.md headings with grep. FAILIF: the release-docs check exits non-zero, or the 0.3.2 changelog section, the v0.3.2 inventory entry, or the README latest-tag line is missing or stale.; The version surfaces separate the released tag from the development stamp: the tree at tag v0.3.2 carries 0.3.2 in pyproject.toml and lore/__init__.py, while the current tree carries 0.3.3 in pyproject.toml, lore/__init__.py and the get-h3-lore entry of uv.lock, and the lock file reports no drift. PROOF: compare git show v0.3.2:pyproject.toml and git show v0.3.2:lore/__init__.py against the working files, grep the get-h3-lore entry in uv.lock, and run uv lock --check. FAILIF: any version surface disagrees, the tag v0.3.2 is absent, or uv lock --check reports drift.\nEvaluator error: LLM call failed: LLM request failed after 3 attempts (provider=openai model=glm-5.3-flash url=https://api.z.ai/api/coding/paas/v4/chat/completions key=<GITREINS_LLM_API_KEY>) \u2014 last error: 429 Client Error: Too Many Requests for url: https://api.z.ai/api/coding/paas/v4/chat/completions\n\nStage fix_verification: PASS\n  fix_verification: 0 finding(s) verified\n\nReview scope: repo-read (whole worktree; criteria source: task)\n\nOverall: PASS \u2713",
+  "evaluated_at": "2026-12-11T06:38:30.352024",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-11T06:38:30.375734+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Stamped commit patch (stamped commit only \u2014 not necessarily the full task fix)",
+        "file": "commit.patch",
+        "bytes": 9185,
+        "truncated": false,
+        "source": "git show 65f695a10a58"
+      }
+    ],
+    "task_id": "RELEASE-LORE-015-v032-cut"
+  }
+}
