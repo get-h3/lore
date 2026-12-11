@@ -1,0 +1,209 @@
+{
+  "task_id": "RELEASE-LORE-014",
+  "evaluated_at": "2026-12-10T23:52:40.915501",
+  "entries": [
+    {
+      "tool": "get_task_item",
+      "command": "get_task_item {\"id\": \"RELEASE-LORE-014\"}",
+      "exit_code": 0,
+      "output": "... [11868 of 15964 chars dropped]\n{\"_pipeline_context\": {\"stage_context\": {\"diff_digest\": \"263d09044a8a7e23c99088be7cf14f4f662f6bad20795f5f0d1a422c076eea18\", \"prior_findings\": [{\"data\": {\"exit_code\": 0}, \"error\": \"\", \"id\": \"lint\", \"output\": \"scanners: nice=nice -n 10\\n\", \"passed\": true, \"type\": \"script\"}, {\"data\": {\"exit_code\": 0, \"secrets_scanners\": [\"gitleaks\", \"builtin\"]}, \"error\": \"\", \"id\": \"secrets\", \"output\": \"secrets: scanners=gitleaks+builtin cross-check\\nsecrets: gitleaks bound=timeout 600s (0=off)\\nscanners: nice=nice -n 10\\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\\nsecrets: gitleaks parallelism=GOMAXPROCS=4\\n6:51PM INF scanned ~7642797 bytes (7.64 MB) in 3.61s\\n6:51PM INF no leaks found\\nsecrets: gitleaks: clean\\nsecrets: builtin cross-check: Scanned 456 files \\u2014 clean (excluded harness state: .gitreins/**)\\nsecrets: builtin cross-check status: clean\\n\", \"passed\": true, \"type\": \"script\"}, {\"data\": {\"exit_code\": 0, \"pytest_outcome\": {\"detail\": \"pytest passed\", \"failures\": 0, \"first_failing_test\": null, \"interrupted\": false, \"kind\": \"passed\"}}, \"error\": \"\", \"id\": \"tests\", \"output\": \"scanners: nice=nice -n 10\\n============================= test session starts ==============================\\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\\nrootdir: /home/kara/get-h3/lore\\nconfigfile: pyproject.toml\\ntestpaths: tests\\nplugins: platformdirs-4.14.9\\ncollected 614 items\\n\\ntests/test_absorb.py ......................................              [  6%]\\ntests/test_absorb_perf.py ..                                             [  6%]\\ntests/test_audit_help_docs.py ..                                         [  6%]\\ntests/test_bench.py .....                                                [  7%]\\ntests/test_classes.py .........                                          [  9%]\\ntests/test_classifier.py ............                                    [ 11%]\\ntests/test_cli_surface.py ......................                         [ 14%]\\ntests/test_compiler.py .............................                     [ 19%]\\ntests/test_consult.py ....................                               [ 22%]\\ntests/test_count_guard.py .............                                  [ 24%]\\ntests/test_dist_name.py ....                                             [ 25%]\\ntests/test_evidence.py ........................                          [ 29%]\\ntests/test_evidence_json_doc.py ..                                       [ 29%]\\ntests/test_lore011_drain_acceptance.py .......                           [ 30%]\\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\\ntests/test_lore020_absorb_window.py ...                                  [ 35%]\\ntests/test_lore020_r2_r2_header.py ....                                  [ 36%]\\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\\ntests/test_lore021_naming_docs.py .......                                [ 38%]\\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\\ntests/test_lore041_collision_canonical.py ...........                    [ 43%]\\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\\n\\n\\u2026 [1280 chars omitted \\u2014 16 line(s)] \\u2026\\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\\ntests/test_lore067_incident_audit.py ...                                 [ 72%]\\ntests/test_lore071_trigger.py ......                                     [ 73%]\\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 74%]\\ntests/test_lore20261019_self_match_dominance.py .......                  [ 75%]\\ntests/test_lore20261208_disk_pressure_negation.py ....                   [ 76%]\\ntests/test_lore20261210_history_isolation.py .                           [ 76%]\\ntests/test_lore_hygiene_evidence_residue.py ..     ",
+      "output_truncated": true
+    },
+    {
+      "tool": "read_diff",
+      "command": "read_diff {}",
+      "exit_code": 0,
+      "output": "{\"staged\": \"(no staged changes)\", \"unstaged\": \".coding-hermes/board/events.jsonl | 1 +\\n 1 file changed, 1 insertion(+)\"}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /home/kara/get-h3/lore 2>/dev/null && pwd && git log --oneline -5 && git status",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /home/kara/get-h3/lore 2>/dev/null && pwd && git log --oneline -5 && git status\", \"exit_code\": 0, \"output\": \"/home/kara/get-h3/lore\\ne7a91a2 board: finish wave lore-foreman-foreman-2026-12-10-21-45-38 manifest \\u2014 6/6 rows merged+closed\\n48d92a5 board: close LORE-20261208 \\u2014 negation fixup judged PASS at 25b06e5\\n25b06e5 fix: suppress negated disk pressure labels. Addresses LORE-20261208.\\nb2e696c chore(board): harvest stranded board rows from tick lore-sync-2026-12-10-23-11-38 (SCHED-GAP-17041)\\nf9ad2de board: close LORE-20261210/20261211/LORE-057-R2/DOC-16 \\u2014 wave lore-foreman-2026-12-10-21-45-38 evidence\\nOn branch main\\nYour branch is up to date with 'origin/main'.\\n\\nChanges not staged for commit:\\n  (use \\\"git add <file>...\\\" to update what will be committed)\\n  (use \\\"git restore <file>...\\\" to discard changes in working directory)\\n\\tmodified:   .coding-hermes/board/events.jsonl\\n\\nUntracked files:\\n  (use \\\"git add <file>...\\\" to include in what will be committed)\\n\\t.gitreins/history/2026-12-10/0025d3f2/\\n\\t.gitreins/history/2026-12-10/02e843d0/\\n\\t.gitreins/history/2026-12-10/0c9c77d1/\\n\\t.gitreins/history/2026-12-10/2b9661b8/\\n\\t.gitreins/history/2026-12-10/41a6450b/\\n\\t.gitreins/history/2026-12-10/62d990ee/\\n\\t.gitreins/history/2026-12-10/6bc9250a/\\n\\t.gitreins/history/2026-12-10/6dac7759/\\n\\t.gitreins/history/2026-12-10/906761ee/\\n\\t.gitreins/history/2026-12-10/a140c358/\\n\\t.gitreins/history/2026-12-10/b3753a03/\\n\\t.gitreins/history/2026-12-10/ba6bfac2/\\n\\t.gitreins/history/2026-12-10/bd58be3a/\\n\\t.gitreins/history/2026-12-10/cc7660c5/\\n\\nno changes added to commit (use \\\"git add\\\" and/or \\\"git commit -a\\\")\\n\", \"pgid\": 2136611, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "which uv && uv --version && echo \"---TOOL LIST---\" && uv tool list 2>&1 | head -50",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"which uv && uv --version && echo \\\"---TOOL LIST---\\\" && uv tool list 2>&1 | head -50\", \"exit_code\": 0, \"output\": \"/home/kara/.local/bin/uv\\nuv 0.11.17 (x86_64-unknown-linux-gnu)\\n---TOOL LIST---\\nansible-core v2.21.4\\n- ansible\\n- ansible-config\\n- ansible-console\\n- ansible-doc\\n- ansible-galaxy\\n- ansible-inventory\\n- ansible-playbook\\n- ansible-pull\\n- ansible-test\\n- ansible-vault\\nansible-lint v26.10.1\\n- ansible-lint\\ncomfy-cli v1.21.0\\n- comfy\\n- comfy-cli\\n- comfycli\\ndemucs v4.0.1\\n- demucs\\ngallery-dl v1.32.4\\n- gallery-dl\\nget-h3-lore v0.3.1\\n- lore\\ngit-remote-s3 v0.3.2\\n- git-lfs-s3\\n- git-remote-s3\\n- git-remote-s3+zip\\n- git-s3\\nsemgrep v1.175.0\\n- pysemgrep\\n- semgrep\\nyt-dlp v2026.3.17\\n- yt-dlp\\n\", \"pgid\": 2136837, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "ls -la ~/.local/share/uv/tools/ 2>/dev/null; echo \"---\"; ls -la ~/.local/share/uv/tools/get-h3-lore/ 2>/dev/null",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"ls -la ~/.local/share/uv/tools/ 2>/dev/null; echo \\\"---\\\"; ls -la ~/.local/share/uv/tools/get-h3-lore/ 2>/dev/null\", \"exit_code\": 0, \"output\": \"total 48\\ndrwxrwxr-x 11 kara kara 4096 Dec 10 16:56 .\\ndrwxrwxr-x  5 kara kara 4096 Jun  1  2026 ..\\n-rw-rw-r--  1 kara kara    1 May 31  2026 .gitignore\\n-rw-rw-rw-  1 kara kara    0 May 31  2026 .lock\\ndrwxrwxr-x  4 kara kara 4096 Sep 27 13:47 ansible-core\\ndrwxrwxr-x  4 kara kara 4096 Nov  4 23:09 ansible-lint\\ndrwxrwxr-x  4 kara kara 4096 Sep 24 21:05 comfy-cli\\ndrwxrwxr-x  5 kara kara 4096 Jun  8  2026 demucs\\ndrwxrwxr-x  5 kara kara 4096 Jun 25 19:29 gallery-dl\\ndrwxrwxr-x  4 kara kara 4096 Dec 10 16:56 get-h3-lore\\ndrwxrwxr-x  4 kara kara 4096 Aug  7 04:22 git-remote-s3\\ndrwxrwxr-x  4 kara kara 4096 Aug 30 23:45 semgrep\\ndrwxrwxr-x  5 kara kara 4096 May 31  2026 yt-dlp\\n---\\ntotal 32\\ndrwxrwxr-x  4 kara kara 4096 Dec 10 16:56 .\\ndrwxrwxr-x 11 kara kara 4096 Dec 10 16:56 ..\\n-rw-rw-r--  1 kara kara    1 Dec 10 16:56 .gitignore\\n-rw-rw-r--  1 kara kara   43 Dec 10 16:56 CACHEDIR.TAG\\ndrwxrwxr-x  2 kara kara 4096 Dec 10 16:56 bin\\ndrwxrwxr-x  3 kara kara 4096 Dec 10 16:56 lib\\nlrwxrwxrwx  1 kara kara    3 Dec 10 16:56 lib64 -> lib\\n-rw-rw-r--  1 kara kara  172 Dec 10 16:56 pyvenv.cfg\\n-rw-rw-r--  1 kara kara  208 Dec 10 16:56 uv-receipt.toml\\n\", \"pgid\": 2136845, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cat ~/.local/share/uv/tools/get-h3-lore/uv-receipt.toml",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cat ~/.local/share/uv/tools/get-h3-lore/uv-receipt.toml\", \"exit_code\": 0, \"output\": \"[tool]\\nrequirements = [{ name = \\\"get-h3-lore\\\", git = \\\"https://github.com/get-h3/lore?rev=v0.3.1\\\" }]\\nentrypoints = [\\n    { name = \\\"lore\\\", install-path = \\\"/home/kara/.local/bin/lore\\\", from = \\\"get-h3-lore\\\" },\\n]\\n\", \"pgid\": 2136941, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "find ~/.local/share/uv/tools/get-h3-lore/lib -name \"*.dist-info\" -maxdepth 4 2>/dev/null; echo \"---METADATA---\"; find ~/.local/share/uv/tools/get-h3-lore/lib -name \"METADATA\" -path \"*dist-info*\" 2>/dev/null | head -5",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"find ~/.local/share/uv/tools/get-h3-lore/lib -name \\\"*.dist-info\\\" -maxdepth 4 2>/dev/null; echo \\\"---METADATA---\\\"; find ~/.local/share/uv/tools/get-h3-lore/lib -name \\\"METADATA\\\" -path \\\"*dist-info*\\\" 2>/dev/null | head -5\", \"exit_code\": 0, \"output\": \"/home/kara/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info\\n---METADATA---\\n/home/kara/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info/METADATA\\n\", \"pgid\": 2136943, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "grep -i \"^Version\" ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info/METADATA",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"grep -i \\\"^Version\\\" ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info/METADATA\", \"exit_code\": 0, \"output\": \"Version: 0.3.1\\n\", \"pgid\": 2137047, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "~/.local/bin/lore --version 2>&1; echo \"---SMOKE---\"; ~/.local/bin/lore match \"drain 503\" 2>&1",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"~/.local/bin/lore --version 2>&1; echo \\\"---SMOKE---\\\"; ~/.local/bin/lore match \\\"drain 503\\\" 2>&1\", \"exit_code\": 0, \"output\": \"usage: lore [-h] {match,consult,compile,validate,gate,absorb,show,audit} ...\\nlore: error: the following arguments are required: command\\n---SMOKE---\\ngateway-drain-window\\tconfidence=0.90\\tevidence: signature:drain 503; keyword:503; keyword:drain\\n\", \"pgid\": 2137049, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /home/kara/get-h3/lore && git tag -l | tail -20; echo \"---REMOTE TAGS---\"; git ls-remote --tags origin 2>&1 | grep -i \"v0.3\" | head -20",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /home/kara/get-h3/lore && git tag -l | tail -20; echo \\\"---REMOTE TAGS---\\\"; git ls-remote --tags origin 2>&1 | grep -i \\\"v0.3\\\" | head -20\", \"exit_code\": 0, \"output\": \"v0.1.0\\nv0.2.0\\nv0.3.0\\nv0.3.1\\n---REMOTE TAGS---\\n2d33e57c03f9f1cc6be390513f2fea7eefea5f58\\trefs/tags/v0.3.0\\nc769be4265e74a93b4706c6cc7971fe58a3f3dbd\\trefs/tags/v0.3.0^{}\\na963bd3084f205c780bb35f52166bbc1267d2334\\trefs/tags/v0.3.1\\n2b4ea7c0422b8b95d61c11cd9979bd75271fedac\\trefs/tags/v0.3.1^{}\\n\", \"pgid\": 2137137, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /home/kara/get-h3/lore && grep -i \"version\" pyproject.toml | head -5",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /home/kara/get-h3/lore && grep -i \\\"version\\\" pyproject.toml | head -5\", \"exit_code\": 0, \"output\": \"version = \\\"0.3.2\\\"\\n\", \"pgid\": 2137149, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /home/kara/get-h3/lore && git ls-remote --tags origin 2>&1 | grep -oP 'refs/tags/v[0-9.]+' | sort -V | tail -10",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /home/kara/get-h3/lore && git ls-remote --tags origin 2>&1 | grep -oP 'refs/tags/v[0-9.]+' | sort -V | tail -10\", \"exit_code\": 0, \"output\": \"refs/tags/v0.1.0\\nrefs/tags/v0.1.0\\nrefs/tags/v0.2.0\\nrefs/tags/v0.2.0\\nrefs/tags/v0.3.0\\nrefs/tags/v0.3.0\\nrefs/tags/v0.3.1\\nrefs/tags/v0.3.1\\n\", \"pgid\": 2137309, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /home/kara/get-h3/lore && git log --oneline v0.3.1..HEAD 2>&1 | head -20; echo \"---v0.3.1 commit---\"; git rev-parse v0.3.1 2>&1",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /home/kara/get-h3/lore && git log --oneline v0.3.1..HEAD 2>&1 | head -20; echo \\\"---v0.3.1 commit---\\\"; git rev-parse v0.3.1 2>&1\", \"exit_code\": 0, \"output\": \"e7a91a2 board: finish wave lore-foreman-foreman-2026-12-10-21-45-38 manifest \\u2014 6/6 rows merged+closed\\n48d92a5 board: close LORE-20261208 \\u2014 negation fixup judged PASS at 25b06e5\\n25b06e5 fix: suppress negated disk pressure labels. Addresses LORE-20261208.\\nb2e696c chore(board): harvest stranded board rows from tick lore-sync-2026-12-10-23-11-38 (SCHED-GAP-17041)\\nf9ad2de board: close LORE-20261210/20261211/LORE-057-R2/DOC-16 \\u2014 wave lore-foreman-2026-12-10-21-45-38 evidence\\ne67b281 board: LORE-20261208 fixup note \\u2014 keyword fallback still prints 0.27 label; fresh-worktree fixup dispatched\\n50aa345 chore: reconcile test count to 610 after wave merges (foreman count sync)\\n1d91cc2 fix: distinguish incident source availability. Addresses LORE-20261211.\\nb03f421 fix: isolate QA lint history. Addresses LORE-20261210.\\n720cbba fix: make count guard subprocess PATH-hermetic. Addresses LORE-057-R2.\\n8e22b21 docs: clarify match fallback output. Addresses DOC-16.\\n3541118 board: wave lore-foreman-2026-12-10-21-45-38 \\u2014 annotate 5 rows + manifest (pre-dispatch bookkeeping)\\n10e5dd5 board: route QA-LORE-9/QA-LORE-10 to coding-hermes-tools (bunker-qa.sh) \\u2014 out-of-repo fix surface\\n2e99c6d chore: residue \\u2014 close empty 12-09 wave manifests; commit dogfood 03-46 bookkeeping + gitreins verdict dirs\\na8e4c20 board: record lore QA harness findings\\n9d87608 board: refresh DOC-17 evidence and adjacent drift\\n025fb77 board: repair LORE-20261211 criteria, fix DOC-17 locator, park DOC-16 for disposition\\nc4d6ed2 board: file RELEASE-LORE-014 \\u2014 host install pinned at v0.2.0, two releases behind v0.3.1\\n00a537d docs(release-evidence): lore releng sweep at f037a4e \\u2014 NO CUT OWED, product behaviour unchanged since v0.3.1\\nf037a4e chore: record lore recovery gate evidence\\n---v0.3.1 commit---\\na963bd3084f205c780bb35f52166bbc1267d2334\\n\", \"pgid\": 2137339, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "readlink -f ~/.local/bin/lore; echo \"---\"; head -1 ~/.local/bin/lore 2>/dev/null; echo \"---installed version via import---\"; ~/.local/share/uv/tools/get-h3-lore/bin/python -c \"import importlib.metadata as m; print(m.version('get-h3-lore'))\" 2>&1",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"readlink -f ~/.local/bin/lore; echo \\\"---\\\"; head -1 ~/.local/bin/lore 2>/dev/null; echo \\\"---installed version via import---\\\"; ~/.local/share/uv/tools/get-h3-lore/bin/python -c \\\"import importlib.metadata as m; print(m.version('get-h3-lore'))\\\" 2>&1\", \"exit_code\": 0, \"output\": \"/home/kara/.local/share/uv/tools/get-h3-lore/bin/lore\\n---\\n#!/home/kara/.local/share/uv/tools/get-h3-lore/bin/python\\n---installed version via import---\\n0.3.2\\n\", \"pgid\": 2137600, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /home/kara/get-h3/lore && git show v0.3.1:pyproject.toml 2>&1 | grep -i \"^version\"",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /home/kara/get-h3/lore && git show v0.3.1:pyproject.toml 2>&1 | grep -i \\\"^version\\\"\", \"exit_code\": 0, \"output\": \"version = \\\"0.3.1\\\"\\n\", \"pgid\": 2137604, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "ls -la ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/ | grep -i \"get_h3\\|lore\"",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"ls -la ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/ | grep -i \\\"get_h3\\\\|lore\\\"\", \"exit_code\": 0, \"output\": \"drwxrwxr-x 3 kara kara 4096 Dec 10 16:56 get_h3_lore-0.3.1.dist-info\\ndrwxrwxr-x 3 kara kara 4096 Dec 10 16:56 lore\\n\", \"pgid\": 2137703, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cat ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info/METADATA | head -20",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cat ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info/METADATA | head -20\", \"exit_code\": 0, \"output\": \"Metadata-Version: 2.4\\nName: get-h3-lore\\nVersion: 0.3.1\\nSummary: Runbook compiler: compiles fleet incident history into living, re-validated runbooks per failure class\\nAuthor: get-h3 agent-ops\\nLicense-Expression: MIT\\nRequires-Python: >=3.11\\nDescription-Content-Type: text/markdown\\nLicense-File: LICENSE\\nProvides-Extra: dev\\nRequires-Dist: pytest; extra == \\\"dev\\\"\\nRequires-Dist: ruff; extra == \\\"dev\\\"\\nRequires-Dist: pip-audit; extra == \\\"dev\\\"\\nDynamic: license-file\\n\\n# lore\\n\\n### Six greps across three archives to find what fixed it last time. One lookup that proves the fix still runs.\\n\\nRunbook compiler \\u2014 **\\\"how did we fix this last time, and does it still work?\\\"**\\n\", \"pgid\": 2137706, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "~/.local/share/uv/tools/get-h3-lore/bin/python -c \"import importlib.metadata as m; d=m.distribution('get-h3-lore'); print('version:', d.version); print('location:', d.locate_file('')); print('metadata version:', d.metadata.get('Version'))\" 2>&1",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"~/.local/share/uv/tools/get-h3-lore/bin/python -c \\\"import importlib.metadata as m; d=m.distribution('get-h3-lore'); print('version:', d.version); print('location:', d.locate_file('')); print('metadata version:', d.metadata.get('Version'))\\\" 2>&1\", \"exit_code\": 0, \"output\": \"version: 0.3.2\\nlocation: .\\nmetadata version: 0.3.2\\n\", \"pgid\": 2137878, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "grep -rn \"__version__\\|version\" ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/lore/__init__.py 2>/dev/null | head; echo \"---\"; cat ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/lore/__init__.py 2>/dev/null | head -30",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"grep -rn \\\"__version__\\\\|version\\\" ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/lore/__init__.py 2>/dev/null | head; echo \\\"---\\\"; cat ~/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/lore/__init__.py 2>/dev/null | head -30\", \"exit_code\": 0, \"output\": \"3:__version__ = \\\"0.3.1\\\"\\n11:    \\\"__version__\\\",\\n---\\n\\\"\\\"\\\"lore: compile the fleet's incident history into living runbooks per failure class.\\\"\\\"\\\"\\n\\n__version__ = \\\"0.3.1\\\"\\n\\nfrom lore.classes import UNCLASSIFIED_ID, ClassRegistry, FailureClass, get_registry\\n\\n__all__ = [\\n    \\\"UNCLASSIFIED_ID\\\",\\n    \\\"ClassRegistry\\\",\\n    \\\"FailureClass\\\",\\n    \\\"__version__\\\",\\n    \\\"get_registry\\\",\\n]\\n\", \"pgid\": 2137913, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "find ~/.local/share/uv/tools/get-h3-lore -name \"*.dist-info\" -o -name \"*.egg-info\" 2>/dev/null; echo \"---all dist-info dirs---\"; find ~/.local/share/uv/tools/get-h3-lore -type d -name \"*dist-info*\" 2>/dev/null",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"find ~/.local/share/uv/tools/get-h3-lore -name \\\"*.dist-info\\\" -o -name \\\"*.egg-info\\\" 2>/dev/null; echo \\\"---all dist-info dirs---\\\"; find ~/.local/share/uv/tools/get-h3-lore -type d -name \\\"*dist-info*\\\" 2>/dev/null\", \"exit_code\": 0, \"output\": \"/home/kara/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info\\n---all dist-info dirs---\\n/home/kara/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info\\n\", \"pgid\": 2138304, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "~/.local/share/uv/tools/get-h3-lore/bin/python -c \"import importlib.metadata as m; [print(d.metadata['Name'], d.version, d._path) for d in m.distributions() if 'lore' in d.metadata['Name'].lower()]\" 2>&1",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"~/.local/share/uv/tools/get-h3-lore/bin/python -c \\\"import importlib.metadata as m; [print(d.metadata['Name'], d.version, d._path) for d in m.distributions() if 'lore' in d.metadata['Name'].lower()]\\\" 2>&1\", \"exit_code\": 0, \"output\": \"get-h3-lore 0.3.2 get_h3_lore.egg-info\\nlore 0.1.2 lore.egg-info\\nget-h3-lore 0.3.1 /home/kara/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info\\n\", \"pgid\": 2138307, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /tmp && ~/.local/share/uv/tools/get-h3-lore/bin/python -c \"import importlib.metadata as m; d=m.distribution('get-h3-lore'); print('version:', d.version); print('path:', d._path)\" 2>&1",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /tmp && ~/.local/share/uv/tools/get-h3-lore/bin/python -c \\\"import importlib.metadata as m; d=m.distribution('get-h3-lore'); print('version:', d.version); print('path:', d._path)\\\" 2>&1\", \"exit_code\": 0, \"output\": \"version: 0.3.1\\npath: /home/kara/.local/share/uv/tools/get-h3-lore/lib/python3.14/site-packages/get_h3_lore-0.3.1.dist-info\\n\", \"pgid\": 2138479, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /home/kara/get-h3/lore && ls -la *.egg-info 2>/dev/null; echo \"---egg-info version---\"; grep -i \"^Version\" get_h3_lore.egg-info/PKG-INFO 2>/dev/null; grep -i \"^Version\" lore.egg-info/PKG-INFO 2>/dev/null",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /home/kara/get-h3/lore && ls -la *.egg-info 2>/dev/null; echo \\\"---egg-info version---\\\"; grep -i \\\"^Version\\\" get_h3_lore.egg-info/PKG-INFO 2>/dev/null; grep -i \\\"^Version\\\" lore.egg-info/PKG-INFO 2>/dev/null\", \"exit_code\": 0, \"output\": \"get_h3_lore.egg-info:\\ntotal 56\\ndrwxrwxr-x  2 kara kara  4096 Dec  9 02:11 .\\ndrwxrwxr-x 25 kara kara  4096 Dec 10 18:40 ..\\n-rw-r--r--  1 kara kara 28449 Dec  9 02:11 PKG-INFO\\n-rw-rw-r--  1 kara kara  2428 Dec  9 02:11 SOURCES.txt\\n-rw-rw-r--  1 kara kara     1 Dec  9 02:11 dependency_links.txt\\n-rw-rw-r--  1 kara kara    44 Dec  9 02:11 entry_points.txt\\n-rw-rw-r--  1 kara kara    29 Dec  9 02:11 requires.txt\\n-rw-rw-r--  1 kara kara     5 Dec  9 02:11 top_level.txt\\n\\nlore.egg-info:\\ntotal 48\\ndrwxrwxr-x  2 kara kara  4096 Sep 29 19:49 .\\ndrwxrwxr-x 25 kara kara  4096 Dec 10 18:40 ..\\n-rw-r--r--  1 kara kara 18824 Sep 29 19:49 PKG-INFO\\n-rw-rw-r--  1 kara kara  1041 Sep 29 19:49 SOURCES.txt\\n-rw-rw-r--  1 kara kara     1 Sep 29 19:49 dependency_links.txt\\n-rw-rw-r--  1 kara kara    44 Sep 29 19:49 entry_points.txt\\n-rw-rw-r--  1 kara kara    29 Sep 29 19:49 requires.txt\\n-rw-rw-r--  1 kara kara     5 Sep 29 19:49 top_level.txt\\n---egg-info version---\\nVersion: 0.3.2\\nVersion: 0.1.2\\n\", \"pgid\": 2138663, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /tmp && ~/.local/bin/lore match \"drain 503\" 2>&1 | cat -A | head -5",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /tmp && ~/.local/bin/lore match \\\"drain 503\\\" 2>&1 | cat -A | head -5\", \"exit_code\": 0, \"output\": \"gateway-drain-window^Iconfidence=0.90^Ievidence: signature:drain 503; keyword:503; keyword:drain$\\n\", \"pgid\": 2139527, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "run_command",
+      "command": "cd /home/kara/get-h3/lore && git log --oneline --all --decorate 2>&1 | grep -i \"tag\\|release\\|v0.3.2\\|v0.4\" | head -10; echo \"---check no v0.3.2 tag---\"; git tag -l \"v0.3.2\" 2>&1; git ls-remote --tags origin 2>&1 | grep \"v0.3.2\" || echo \"no v0.3.2 tag on remote\"",
+      "exit_code": 0,
+      "output": "{\"cmd\": \"cd /home/kara/get-h3/lore && git log --oneline --all --decorate 2>&1 | grep -i \\\"tag\\\\|release\\\\|v0.3.2\\\\|v0.4\\\" | head -10; echo \\\"---check no v0.3.2 tag---\\\"; git tag -l \\\"v0.3.2\\\" 2>&1; git ls-remote --tags origin 2>&1 | grep \\\"v0.3.2\\\" || echo \\\"no v0.3.2 tag on remote\\\"\", \"exit_code\": 0, \"output\": \"53fd595 verdict: RELEASE-LORE-014 \\u2014 PASS\\nc4d6ed2 (scratch/releng-probe-20261210) board: file RELEASE-LORE-014 \\u2014 host install pinned at v0.2.0, two releases behind v0.3.1\\n00a537d docs(release-evidence): lore releng sweep at f037a4e \\u2014 NO CUT OWED, product behaviour unchanged since v0.3.1\\n5df1c16 docs audit: file release-status recurrence DOC-10-R2-R2\\nbdd70e3 chore(release): sync uv.lock to the 0.3.2 dev-cycle stamp\\nae11f8b verdict: RELEASE-LORE-012-r2 \\u2014 PASS\\nf3263b5 chore(release): begin the 0.3.2 dev cycle - bump both version stamps post-cut\\n4a400ca board: close the v0.3.1 release rows + file the perf-budget load flake\\nf96d7f1 verdict: RELEASE-LORE-013 \\u2014 PASS\\n62205f8 verdict: RELEASE-LORE-011 \\u2014 FAIL\\n---check no v0.3.2 tag---\\nno v0.3.2 tag on remote\\n\", \"pgid\": 2139545, \"timed_out\": false}",
+      "output_truncated": false
+    },
+    {
+      "tool": "sandbox_write",
+      "command": "sandbox_write {\"content\": \"PASS: uv-receipt.toml pins rev=v0.3.1 (git = \\\"https://github.com/get-h3/lore?rev=v0.3.1\\\"); dist-info get_h3_lore-0.3.1.dist-info/METADATA reads \\\"Version: 0.3.1\\\"; importlib.metadata from /tmp confirms version 0.3.1; CLI smoke `lore match \\\"drain 503\\\"` outputs \\\"gateway-drain-window\\\\tconfidence=0.90\\\\tevidence: signature:drain 503; keyword:503; keyword:drain\\\" (tabs confirmed via cat -A). No release cut/tag/publish/version bump: latest remote tag is v0.3.1 (a963bd3), no v0.3.2 tag exists; working-tree 0.3.2 is pre-existing dev-cycle bump (f3263b5).\", \"key\": \"verified_0\"}",
+      "exit_code": 0,
+      "output": "{\"key\": \"verified_0\", \"written\": 548}",
+      "output_truncated": false
+    },
+    {
+      "tool": "sandbox_write",
+      "command": "sandbox_write {\"content\": \"The installed CLI binary (~/.local/bin/lore) resolves to the uv-tool install (get-h3-lore/bin/lore), not the repo's dev checkout, so the smoke test exercises the installed v0.3.1 tool.\", \"key\": \"derived_0\"}",
+      "exit_code": 0,
+      "output": "{\"key\": \"derived_0\", \"written\": 184}",
+      "output_truncated": false
+    },
+    {
+      "tool": "sandbox_write",
+      "command": "sandbox_write {\"content\": \"PASS: readlink -f ~/.local/bin/lore -> /home/kara/.local/share/uv/tools/get-h3-lore/bin/lore; shebang points to the tool's own python; smoke run from /tmp (neutral cwd) still returns the expected gateway-drain-window line.\", \"key\": \"verified_derived_0\"}",
+      "exit_code": 0,
+      "output": "{\"key\": \"verified_derived_0\", \"written\": 222}",
+      "output_truncated": false
+    },
+    {
+      "tool": "sandbox_write",
+      "command": "sandbox_write {\"content\": \"All proof points verified on the kara host: receipt pins rev=v0.3.1, dist-info Version 0.3.1, CLI smoke returns the exact gateway-drain-window line with tabs, and no release cut/tag/publish/version bump occurred (v0.3.1 remains latest published tag).\", \"key\": \"final_summary\"}",
+      "exit_code": 0,
+      "output": "{\"key\": \"final_summary\", \"written\": 250}",
+      "output_truncated": false
+    }
+  ]
+}

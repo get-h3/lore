@@ -1,0 +1,40 @@
+commit d1c7d096c6b76837eb851ec0d4c79728f310ef54
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Thu Dec 10 19:33:24 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Thu Dec 10 19:40:46 2026 -0500
+
+    test: strengthen release documentation negative controls. Addresses DOC-10-R2-R2.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ scripts/check_release_docs.py | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/scripts/check_release_docs.py b/scripts/check_release_docs.py
+index 405fbae..8a97da4 100644
+--- a/scripts/check_release_docs.py
++++ b/scripts/check_release_docs.py
+@@ -118,6 +118,13 @@ def main() -> int:
+                 f"Development version stamp **{project}**",
+                 "Development version stamp **0.0.0**",
+             )
++            wrong_state = readme.replace(
++                f"Development version stamp **{project}** is {'released' if f'v{project}' in tags else 'unreleased'}.",
++                f"Development version stamp **{project}** is {'unreleased' if f'v{project}' in tags else 'released'}.",
++            )
++            stale_latest = readme.replace(
++                f"Latest release tag: **{latest}**", "Latest release tag: **v0.0.0**"
++            )
+             stale_release = re.sub(
+                 rf"^- `{re.escape(latest)}`.*\n", "", release, flags=re.MULTILINE
+             )
+@@ -129,6 +136,8 @@ def main() -> int:
+             )
+             for label, fixture_readme, fixture_release in (
+                 ("stale README", stale_readme, release),
++                ("incorrect release state", wrong_state, release),
++                ("stale latest release", stale_latest, release),
+                 ("missing latest tag", readme, stale_release),
+                 ("wrong tag commit", readme, wrong_commit),
+             ):

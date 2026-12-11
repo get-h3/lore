@@ -1,0 +1,426 @@
+{
+  "task_id": "LORE-20261211",
+  "task_title": "Audit coverage note must distinguish missing vs read-but-unattributed incident source",
+  "task_criteria": [
+    "PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document."
+  ],
+  "passed": false,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "e67b28109991955ecf1c0a96106eba2e0e8d80f9",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "38250ec109fa6e572c00f398386ffcd19d70ddec7ea91bd647d78ac0f461e91b",
+  "working_tree_dirty_path_count": 13,
+  "items": [
+    {
+      "criterion": "PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document.",
+      "detail": "lore/__main__.py:639-651 implements the three-way branch: `if not source_read` \u2192 'incident source unavailable \u2014 coverage based on registry, not incidents'; `elif not seen_classes` \u2192 'incident source was read \u2014 zero class attributions in the audit window'; else \u2192 ''. Manual end-to-end run confirmed: STATE1 missing \u2192 incident_count=0, note='incident source unavailable\u2026'; STATE2 action-only events \u2192 incident_count=3, note='incident source was read \u2014 zero class attributions in the audit window' (no 'unavailable'); STATE3 structured class_id \u2192 incident_seen=True, coverage_note=''. Regression test tests/test_lore067_incident_audit.py::test_audit_coverage_note_distinguishes_source_states pins all three states plus the directory-as-source case (3 passed in 0.47s). Full suite 610 passed in 6.41s; ruff clean; no LSP diagnostics. The note speaks only about class attributions (seen_classes), never event count, so it cannot contradict incident_count.",
+      "rubric_band": "pass",
+      "status": "NOT_VERIFIABLE"
+    }
+  ],
+  "not_reviewed": {
+    "reason": "full coverage \u2014 every changed file read (lore/__main__.py, lore/incidents.py, tests/test_lore067_incident_audit.py, docs/INSTALL.md, skills/lore-usage/SKILL.md), the entrypoint (_cmd_audit \u2192 _audit_rows) traced, and every graded criterion had tool evidence (manual end-to-end run, regression test, full pytest suite, ruff, LSP diagnostics)",
+    "areas": []
+  },
+  "standards_findings": [],
+  "standards_lens": {
+    "ran": true,
+    "files": [
+      "CONTRIBUTING.md"
+    ]
+  },
+  "merge_recommendation": "needs_review",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n5:55PM INF scanned ~7634429 bytes (7.63 MB) in 3.81s\n5:55PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 455 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 610 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 24%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 30%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 36%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1200 chars omitted \u2014 15 line(s)] \u2026\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ...                                 [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 74%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 76%]\ntests/test_lore20261210_history_isolation.py .                           [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 610 passed in 8.94s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": false,
+      "any_failed": true,
+      "summary": "COMPLETE\n  \u2014 PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document. [band: pass]: lore/__main__.py:639-651 implements the three-way branch: `if not source_read` \u2192 'incident source unavailable \u2014 coverage based on registry, not incidents'; `elif not seen_classes` \u2192 'incident source was read \u2014 zero class attributions in the audit window'; else \u2192 ''. Manual end-to-end run confirmed: STATE1 missing \u2192 incident_count=0, note='incident source unavailable\u2026'; STATE2 action-only events \u2192 incident_count=3, note='incident source was read \u2014 zero class attributions in the audit window' (no 'unavailable'); STATE3 structured class_id \u2192 incident_seen=True, coverage_note=''. Regression test tests/test_lore067_incident_audit.py::test_audit_coverage_note_distinguishes_source_states pins all three states plus the directory-as-source case (3 passed in 0.47s). Full suite 610 passed in 6.41s; ruff clean; no LSP diagnostics. The note speaks only about class attributions (seen_classes), never event count, so it cannot contradict incident_count.\n  \u2717 Coverage FAILED \u2014 not verifiable \u2014 needs human review: PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document.\nThe audit coverage note now correctly distinguishes missing source, read-but-unattributed, and attributed incident states, pinned by a passing regression test and confirmed by manual end-to-end runs.",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": false,
+          "output": "COMPLETE\n  \u2014 PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document. [band: pass]: lore/__main__.py:639-651 implements the three-way branch: `if not source_read` \u2192 'incident source unavailable \u2014 coverage based on registry, not incidents'; `elif not seen_classes` \u2192 'incident source was read \u2014 zero class attributions in the audit window'; else \u2192 ''. Manual end-to-end run confirmed: STATE1 missing \u2192 incident_count=0, note='incident source unavailable\u2026'; STATE2 action-only events \u2192 incident_count=3, note='incident source was read \u2014 zero class attributions in the audit window' (no 'unavailable'); STATE3 structured class_id \u2192 incident_seen=True, coverage_note=''. Regression test tests/test_lore067_incident_audit.py::test_audit_coverage_note_distinguishes_source_states pins all three states plus the directory-as-source case (3 passed in 0.47s). Full suite 610 passed in 6.41s; ruff clean; no LSP diagnostics. The note speaks only about class attributions (seen_classes), never event count, so it cannot contradict incident_count.\n  \u2717 Coverage FAILED \u2014 not verifiable \u2014 needs human review: PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document.\nThe audit coverage note now correctly distinguishes missing source, read-but-unattributed, and attributed incident states, pinned by a passing regression test and confirmed by manual end-to-end runs.",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document.",
+                "detail": "lore/__main__.py:639-651 implements the three-way branch: `if not source_read` \u2192 'incident source unavailable \u2014 coverage based on registry, not incidents'; `elif not seen_classes` \u2192 'incident source was read \u2014 zero class attributions in the audit window'; else \u2192 ''. Manual end-to-end run confirmed: STATE1 missing \u2192 incident_count=0, note='incident source unavailable\u2026'; STATE2 action-only events \u2192 incident_count=3, note='incident source was read \u2014 zero class attributions in the audit window' (no 'unavailable'); STATE3 structured class_id \u2192 incident_seen=True, coverage_note=''. Regression test tests/test_lore067_incident_audit.py::test_audit_coverage_note_distinguishes_source_states pins all three states plus the directory-as-source case (3 passed in 0.47s). Full suite 610 passed in 6.41s; ruff clean; no LSP diagnostics. The note speaks only about class attributions (seen_classes), never event count, so it cannot contradict incident_count.",
+                "rubric_band": "pass",
+                "status": "NOT_VERIFIABLE"
+              }
+            ],
+            "summary": "The audit coverage note now correctly distinguishes missing source, read-but-unattributed, and attributed incident states, pinned by a passing regression test and confirmed by manual end-to-end runs.",
+            "provenance": {
+              "model": "deepseek-v4-pro",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "total_context_bytes": 54753,
+              "prompt_bytes": 13082
+            },
+            "not_reviewed": {
+              "reason": "full coverage \u2014 every changed file read (lore/__main__.py, lore/incidents.py, tests/test_lore067_incident_audit.py, docs/INSTALL.md, skills/lore-usage/SKILL.md), the entrypoint (_cmd_audit \u2192 _audit_rows) traced, and every graded criterion had tool evidence (manual end-to-end run, regression test, full pytest suite, ruff, LSP diagnostics)",
+              "areas": []
+            },
+            "standards_findings": [],
+            "standards_lens": {
+              "ran": true,
+              "files": [
+                "CONTRIBUTING.md"
+              ]
+            }
+          }
+        }
+      ],
+      "model": "deepseek-v4-pro",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "total_context_bytes": 54753,
+        "prompt_bytes": 13082
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"LORE-20261211\"}",
+          "exit_code": 0,
+          "output_sha": "b82c0f76c0e6281b531f559db18cccc8a7962fc0d34ba841f1aae1eaf750f818"
+        },
+        {
+          "tool": "read_diff",
+          "command": "read_diff {}",
+          "exit_code": 0,
+          "output_sha": "ebbfddd04c8c71afcf97ab48d443e1a2c7b337a6e7712f86e9b11788297f10c5"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git status && git log --oneline -5",
+          "exit_code": 0,
+          "output_sha": "cbed95931655cb89a5f864ad4792c1a6966c2b1b5cba83af97c524cd5e74d4e4"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1d91cc2 --stat && echo \"=====FULL DIFF=====\" && git show 1d91cc2",
+          "exit_code": 0,
+          "output_sha": "448afa350465c78e63741086f06c46ff65999fb680c10128a4ce53358115db42"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1d91cc2 -- lore/__main__.py",
+          "exit_code": 0,
+          "output_sha": "b7ae08fc21d59bb958831cc039cf9ab66b543f374e653dbda71bb7fa8a25cb3e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 1d91cc2 -- tests/test_lore067_incident_audit.py skills/lore-usage/SKILL.md",
+          "exit_code": 0,
+          "output_sha": "1602095ded2316f99b952dc1ecf9affdf0b266f2fa2c714335233d00a8a3af13"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/test_lore067_incident_audit.py\"}",
+          "exit_code": 0,
+          "output_sha": "b2bca0355e36e4cd413a441705953aaf581c567ebe3212cbb9a85e99f5c33124"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 120, \"offset\": 560, \"path\": \"lore/__main__.py\"}",
+          "exit_code": 0,
+          "output_sha": "f8dd194655cb99e85707f49b5b665b9b49cb11b918bdae7a9dcfca3c84ecd244"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"lore/incidents.py\"}",
+          "exit_code": 0,
+          "output_sha": "2191f991861422d98169085783fda126ff213ec1b9dcdcfb997010d459dc10dc"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"lore/__main__.py\", \"regex\": \"incident_count\"}",
+          "exit_code": 0,
+          "output_sha": "747c00dbe1026d5746e299cc6b22ba29a7f2c64aba3660e34f7fa618f6146537"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"file_glob\": \"lore/__main__.py\", \"regex\": \"incident_count|incident_seen|coverage_note\"}",
+          "exit_code": 0,
+          "output_sha": "3daa3ebb2658ba7115c2e6fe666175052e29529e6fa5945c94b6d309447d1de5"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 80, \"offset\": 690, \"path\": \"lore/__main__.py\"}",
+          "exit_code": 0,
+          "output_sha": "c1bb32835376241c4372c5ce89bbe75bc88fecbaf3b1f691759a6083a3ffce44"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest tests/test_lore067_incident_audit.py -q 2>&1 | tail -30",
+          "exit_code": 0,
+          "output_sha": "59785522df93ea126c8a469c5b8c421939639ad74e1fe2c93f967dc697b9235f"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && python -c \"\nimport json, subprocess, sys, tempfile, os\nfrom datetime import UTC, datetime\nfrom pathlib import Path\n\ntmp = Path(tempfile.mkdtemp())\n\ndef run_audit(root):\n    r = subprocess.run([sys.executable, '-m', 'lore', 'audit', '--format', 'json'], cwd=root, capture_output=True, text=True)\n    assert r.returncode == 0, r.stderr\n    return json.loads(r.stdout)\n\n# State 1: missing source\np = run_audit(tmp)\nprint('STATE1 missing: incident_count=', p['summary']['incident_count'])\nprint('  notes:', {row['coverage_note'] for row in p['classes']})\n\n# State 2: read-but-unattributed (action-only events)\nevents = tmp / '.coding-hermes/board/events.jsonl'\nevents.parent.mkdir(parents=True, exist_ok=True)\nrecords = [{'timestamp': datetime.now(UTC).isoformat(), 'detail': {'action': 'update'}} for _ in range(3)]\nevents.write_text('\\n'.join(json.dumps(r) for r in records) + '\\n')\np = run_audit(tmp)\nprint('STATE2 read-unattributed: incident_count=', p['summary']['incident_count'])\nnotes = {row['coverage_note'] for row in p['classes']}\nprint('  notes:', notes)\nprint('  has unavailable:', any('unavailable' in n for n in notes))\n\n# State 3: structured class_id\nrecords.append({'timestamp': datetime.now(UTC).isoformat(), 'detail': {'class_id': 'gateway-drain-window'}})\nevents.write_text('\\n'.join(json.dumps(r) for r in records) + '\\n')\np = run_audit(tmp)\nprint('STATE3 structured: incident_count=', p['summary']['incident_count'])\nrow = next(r for r in p['classes'] if r['class_id'] == 'gateway-drain-window')\nprint('  incident_seen=', row['incident_seen'], 'coverage_note=', repr(row['coverage_note']))\n\"\n",
+          "exit_code": 0,
+          "output_sha": "5cf08cfca620dca83cb7f6bc993f3d6b11e7fd73b3a92da66d794d161dfd3e89"
+        },
+        {
+          "tool": "read_lsp_diagnostics",
+          "command": "read_lsp_diagnostics {}",
+          "exit_code": 0,
+          "output_sha": "ef420cbeebd549fc8c5438d6ea41a3e521fa58e29563c4cae80f491b9bfe2143"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: All three states verified. Manual run: STATE1 missing \\u2192 incident_count=0, note=\\\"incident source unavailable \\u2014 coverage based on registry, not incidents\\\"; STATE2 read-unattributed \\u2192 incident_count=3, note=\\\"incident source was read \\u2014 zero class attributions in the audit window\\\" (no 'unavailable'); STATE3 structured class_id \\u2192 incident_seen=True, coverage_note=\\\"\\\". Regression test tests/test_lore067_incident_audit.py::test_audit_coverage_note_distinguishes_source_states pins all three (3 passed in 0.47s). Code at lore/__main__.py:639-651.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "60317ad7549f72b83ecb7e20105b604356f48d84b29b18d219b63009bfce32c7"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run pytest -q 2>&1 | tail -5",
+          "exit_code": 0,
+          "output_sha": "9d6f5fb60f6f4f737d5b5453ff10268ff27b29c2ca76f8ffa9fadebf96f7d229"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"regex\": \"incident_classes|incident_count|_find_events_path\"}",
+          "exit_code": 0,
+          "output_sha": "45f60f9579ee28d8983863c00d2b0c18cdb50bb37fc7ca40dee1bceb754c9453"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 30, \"offset\": 490, \"path\": \"README.md\"}",
+          "exit_code": 0,
+          "output_sha": "822675b84fea6f71c1f2aaf115db2b892bcaf4e6456332e7fc24471618f6df33"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"Verified all three states via manual end-to-end run and regression test. Full suite 610 passed. No LSP diagnostics. No derived criteria needed \\u2014 the single given criterion is comprehensive and fully satisfied.\", \"key\": \"review_summary\"}",
+          "exit_code": 0,
+          "output_sha": "71c1cc2659c1fe3ffacf76b067ebb8222670a158dfa27da3e2fd2bdac15a0ea2"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"N/A \\u2014 no derived criteria proposed; the single given criterion is comprehensive.\", \"key\": \"verified_derived_0\"}",
+          "exit_code": 0,
+          "output_sha": "dc17578ffb0c43afcbc90ecf46152eb16a29415bb2c6df052404c602ec09c85e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && uv run ruff check lore/__main__.py tests/test_lore067_incident_audit.py 2>&1 | tail -5",
+          "exit_code": 0,
+          "output_sha": "ac2843e0a3b84f674c0052c83ea16ce7c3f7929c8a0995954fc80899111af8d5"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"COMPLETE \\u2014 all three states verified, regression test pins all three, full suite 610 passed, lint clean, no LSP diagnostics.\", \"key\": \"final\"}",
+          "exit_code": 0,
+          "output_sha": "59fe8f1f019acc52265b0b9f056c29ad04301a0b4027e736d2d7efc0f238cb38"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] partially_fixed: flagged code still present at lore/__main__.py:642 (was :639) \u2014 the region changed but the flagged code survives\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] partially_fixed: flagged code still present at lore/__main__.py:642 (was :639) \u2014 the region changed but the flagged code survives\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)",
+          "error": "",
+          "data": {
+            "dispositions": [
+              {
+                "finding_id": "tier2:item_0",
+                "severity": "",
+                "disposition": "partially_fixed",
+                "evidence": "flagged code still present at lore/__main__.py:642 (was :639) \u2014 the region changed but the flagged code survives",
+                "path": "lore/__main__.py",
+                "line": 639
+              }
+            ],
+            "counts": {
+              "partially_fixed": 1
+            },
+            "verdict_cap": "needs_review",
+            "capped_findings": [
+              "tier2:item_0"
+            ]
+          }
+        }
+      ],
+      "dispositions": [
+        {
+          "finding_id": "tier2:item_0",
+          "severity": "",
+          "disposition": "partially_fixed",
+          "evidence": "flagged code still present at lore/__main__.py:642 (was :639) \u2014 the region changed but the flagged code survives",
+          "path": "lore/__main__.py",
+          "line": 639
+        }
+      ],
+      "verdict_cap": "needs_review"
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "total_context_bytes": 54753,
+    "prompt_bytes": 13082
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "The diff only updates task metadata (foreman notes, timestamps, and a fixup note) in the board's tasks.jsonl; no code, wiring, tests, or conventions are changed.",
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "second_opinion": {
+    "ran": true,
+    "verdict": "fail",
+    "summary": "The evidence does not include the graded tree, fixture boards, coverage notes, or the regression test output required to verify the three states. Without the actual coverage_note text for the read-but-unattributed state, it is impossible to confirm it omits \"unavailable\" and aligns with incident_count. The provided material is insufficient to adjudicate the criteria. verdict: FAIL",
+    "model": "deepseek-v4-pro"
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: FAIL\n  COMPLETE\n  \u2014 PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document. [band: pass]: lore/__main__.py:639-651 implements the three-way branch: `if not source_read` \u2192 'incident source unavailable \u2014 coverage based on registry, not incidents'; `elif not seen_classes` \u2192 'incident source was read \u2014 zero class attributions in the audit window'; else \u2192 ''. Manual end-to-end run confirmed: STATE1 missing \u2192 incident_count=0, note='incident source unavailable\u2026'; STATE2 action-only events \u2192 incident_count=3, note='incident source was read \u2014 zero class attributions in the audit window' (no 'unavailable'); STATE3 structured class_id \u2192 incident_seen=True, coverage_note=''. Regression test tests/test_lore067_incident_audit.py::test_audit_coverage_note_distinguishes_source_states pins all three states plus the directory-as-source case (3 passed in 0.47s). Full suite 610 passed in 6.41s; ruff clean; no LSP diagnostics. The note speaks only about class attributions (seen_classes), never event count, so it cannot contradict incident_count.\n  \u2717 Coverage FAILED \u2014 not verifiable \u2014 needs human review: PROOF: On the graded tree, lore audit on fixture boards distinguishes three states: missing source keeps the unavailable wording; a read-but-unattributed board (action-only events) reports a note stating the source WAS read with zero class attributions, containing no 'unavailable' and consistent with summary.incident_count; a structured class_id attribution sets incident_seen true. A repo regression test pins all three. FAILIF: the read-but-unattributed state's coverage_note contains 'unavailable' or contradicts incident_count in the same document.\nThe audit coverage note now correctly distinguishes missing source, read-but-unattributed, and attributed incident states, pinned by a passing regression test and confirmed by manual end-to-end runs.\n\nStage fix_verification: PASS\n  fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] partially_fixed: flagged code still present at lore/__main__.py:642 (was :639) \u2014 the region changed but the flagged code survives\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)\n\nReview scope: repo-read (whole worktree; criteria source: task)\n\nOverall: FAIL \u2717",
+  "review_quality": {
+    "finding_categories": {
+      "tests": 1
+    },
+    "findings": 1
+  },
+  "evaluated_at": "2026-12-10T22:56:44.970902",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-10T22:56:44.999834+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Stamped commit patch (stamped commit only \u2014 not necessarily the full task fix)",
+        "file": "commit.patch",
+        "bytes": 32849,
+        "truncated": false,
+        "source": "git show e67b28109991"
+      }
+    ],
+    "task_id": "LORE-20261211"
+  },
+  "proofs": {
+    "path": "proofs.json",
+    "entries": 23,
+    "bytes": 52502
+  }
+}

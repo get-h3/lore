@@ -1,0 +1,426 @@
+{
+  "task_id": "LORE-057-R2",
+  "task_title": "Count-guard e2e test must supply venv env to both guard subprocess calls",
+  "task_criteria": [
+    "PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'."
+  ],
+  "passed": false,
+  "worktree": "/home/kara/get-h3/lore",
+  "branch": "main",
+  "commit": "e67b28109991955ecf1c0a96106eba2e0e8d80f9",
+  "pass_class": "judged",
+  "tier2_skipped": false,
+  "working_tree_content_fingerprint": "ab4538bb8aa15b5c875efc90992f247df00e044cca3527a7035ba0f2bd5d7c5f",
+  "working_tree_dirty_path_count": 20,
+  "items": [
+    {
+      "criterion": "PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'.",
+      "detail": "git show 720cbba confirms env=_hermetic_child_env() was added to both guard subprocess calls: stale subprocess.run at tests/test_count_guard.py:398 now has env=_hermetic_child_env() at line 401, and restored subprocess.run at line 420 has env=_hermetic_child_env() at line 424. The helper (named _venv_env in the task/docs, renamed _hermetic_child_env in code) at tests/test_count_guard.py:46 puts Path(sys.executable).parent (the venv bin) first in PATH, so the guard's bare python3 resolves to the venv python. Drift semantics remain intact: stale prose asserts stale.returncode == 1 (lines 407-413) and restored count asserts restored.returncode == 0 (lines 427-431). Proof command run: `env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" .venv/bin/python -m pytest -q tests/test_count_guard.py` \u2192 \"13 passed in 2.57s\", exit_code 0. Focused e2e test `test_shell_guard_flags_and_clears_stale_class_count` also passes (1 passed, exit 0). No LSP diagnostics.",
+      "rubric_band": "pass",
+      "status": "NOT_VERIFIABLE"
+    }
+  ],
+  "not_reviewed": {
+    "reason": "full coverage \u2014 the change is a two-line env= addition to a single test file; every changed line read via git show, the helper _hermetic_child_env read in full, the guard script scripts/check-test-count.sh read, and the proof command plus focused e2e test executed with tool evidence.",
+    "areas": []
+  },
+  "standards_findings": [],
+  "standards_lens": {
+    "ran": true,
+    "files": [
+      "CONTRIBUTING.md"
+    ]
+  },
+  "merge_recommendation": "needs_review",
+  "stages": {
+    "tier1": {
+      "id": "tier1",
+      "passed": true,
+      "any_failed": false,
+      "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+      "steps": [
+        {
+          "id": "lint",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n",
+          "error": "",
+          "data": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "secrets",
+          "type": "script",
+          "passed": true,
+          "output": "secrets: scanners=gitleaks+builtin cross-check\nsecrets: gitleaks bound=timeout 600s (0=off)\nscanners: nice=nice -n 10\nsecrets: gitleaks scope=repo-root /home/kara/get-h3/lore\nsecrets: gitleaks parallelism=GOMAXPROCS=4\n5:56PM INF scanned ~7634429 bytes (7.63 MB) in 3.27s\n5:56PM INF no leaks found\nsecrets: gitleaks: clean\nsecrets: builtin cross-check: Scanned 455 files \u2014 clean (excluded harness state: .gitreins/**)\nsecrets: builtin cross-check status: clean\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "secrets_scanners": [
+              "gitleaks",
+              "builtin"
+            ]
+          }
+        },
+        {
+          "id": "tests",
+          "type": "script",
+          "passed": true,
+          "output": "scanners: nice=nice -n 10\n============================= test session starts ==============================\nplatform linux -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/kara/get-h3/lore\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: platformdirs-4.14.9\ncollected 610 items\n\ntests/test_absorb.py ......................................              [  6%]\ntests/test_absorb_perf.py ..                                             [  6%]\ntests/test_audit_help_docs.py ..                                         [  6%]\ntests/test_bench.py .....                                                [  7%]\ntests/test_classes.py .........                                          [  9%]\ntests/test_classifier.py ............                                    [ 11%]\ntests/test_cli_surface.py ......................                         [ 14%]\ntests/test_compiler.py .............................                     [ 19%]\ntests/test_consult.py ....................                               [ 22%]\ntests/test_count_guard.py .............                                  [ 24%]\ntests/test_dist_name.py ....                                             [ 25%]\ntests/test_evidence.py ........................                          [ 29%]\ntests/test_evidence_json_doc.py ..                                       [ 29%]\ntests/test_lore011_drain_acceptance.py .......                           [ 30%]\ntests/test_lore016_qa_audit.py .....................                     [ 34%]\ntests/test_lore017_gateway_guard.py ........                             [ 35%]\ntests/test_lore020_absorb_window.py ...                                  [ 36%]\ntests/test_lore020_r2_r2_header.py ....                                  [ 36%]\ntests/test_lore020r2_logsey_md_export.py .....                           [ 37%]\ntests/test_lore021_naming_docs.py .......                                [ 38%]\ntests/test_lore022_freshness_docs.py .....                               [ 39%]\ntests/test_lore030_ux_guard.py ....                                      [ 40%]\ntests/test_lore034_reap_and_push_classes.py ............                 [ 42%]\ntests/test_lore041_collision_canonical.py ...........                    [ 44%]\ntests/test_lore043_short_text_threshold.py ....................          [ 47%]\n\n\u2026 [1200 chars omitted \u2014 15 line(s)] \u2026\ntests/test_lore064_audit_wiring.py .............................         [ 72%]\ntests/test_lore066_zero_check_skip.py ...                                [ 72%]\ntests/test_lore067_incident_audit.py ...                                 [ 73%]\ntests/test_lore071_trigger.py ......                                     [ 74%]\ntests/test_lore072_bucket_compiled_by_design.py .....                    [ 74%]\ntests/test_lore20261019_self_match_dominance.py .......                  [ 76%]\ntests/test_lore20261210_history_isolation.py .                           [ 76%]\ntests/test_lore_hygiene_evidence_residue.py ..                           [ 76%]\ntests/test_near_miss.py ..............                                   [ 78%]\ntests/test_perf2_audit_single_pass.py ........                           [ 80%]\ntests/test_prom_export.py .......                                        [ 81%]\ntests/test_qalore7_gitignore_evidence.py ..                              [ 81%]\ntests/test_readme_links.py .                                             [ 81%]\ntests/test_review001_gate_record.py ........                             [ 83%]\ntests/test_review002_recall.py ........                                  [ 84%]\ntests/test_review003_env_absent.py .......                               [ 85%]\ntests/test_validate.py ................................................. [ 93%]\n.......................................                                  [100%]\n\n============================= 610 passed in 7.21s ==============================\n",
+          "error": "",
+          "data": {
+            "exit_code": 0,
+            "pytest_outcome": {
+              "kind": "passed",
+              "detail": "pytest passed",
+              "first_failing_test": null,
+              "failures": 0,
+              "interrupted": false
+            }
+          }
+        }
+      ],
+      "coverage": "secrets+lint+tests"
+    },
+    "tier2": {
+      "id": "tier2",
+      "passed": false,
+      "any_failed": true,
+      "summary": "COMPLETE\n  \u2014 PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'. [band: pass]: git show 720cbba confirms env=_hermetic_child_env() was added to both guard subprocess calls: stale subprocess.run at tests/test_count_guard.py:398 now has env=_hermetic_child_env() at line 401, and restored subprocess.run at line 420 has env=_hermetic_child_env() at line 424. The helper (named _venv_env in the task/docs, renamed _hermetic_child_env in code) at tests/test_count_guard.py:46 puts Path(sys.executable).parent (the venv bin) first in PATH, so the guard's bare python3 resolves to the venv python. Drift semantics remain intact: stale prose asserts stale.returncode == 1 (lines 407-413) and restored count asserts restored.returncode == 0 (lines 427-431). Proof command run: `env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" .venv/bin/python -m pytest -q tests/test_count_guard.py` \u2192 \"13 passed in 2.57s\", exit_code 0. Focused e2e test `test_shell_guard_flags_and_clears_stale_class_count` also passes (1 passed, exit 0). No LSP diagnostics.\n  \u2717 Coverage FAILED \u2014 not verifiable \u2014 needs human review: PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'.\nThe fix correctly passes the hermetic venv env to both guard subprocess calls (lines 398 and 420), preserving the drift semantics assertions, and the module passes under a stripped PATH (13 passed, exit 0).",
+      "steps": [
+        {
+          "id": "tier2",
+          "type": "ai_eval",
+          "passed": false,
+          "output": "COMPLETE\n  \u2014 PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'. [band: pass]: git show 720cbba confirms env=_hermetic_child_env() was added to both guard subprocess calls: stale subprocess.run at tests/test_count_guard.py:398 now has env=_hermetic_child_env() at line 401, and restored subprocess.run at line 420 has env=_hermetic_child_env() at line 424. The helper (named _venv_env in the task/docs, renamed _hermetic_child_env in code) at tests/test_count_guard.py:46 puts Path(sys.executable).parent (the venv bin) first in PATH, so the guard's bare python3 resolves to the venv python. Drift semantics remain intact: stale prose asserts stale.returncode == 1 (lines 407-413) and restored count asserts restored.returncode == 0 (lines 427-431). Proof command run: `env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" .venv/bin/python -m pytest -q tests/test_count_guard.py` \u2192 \"13 passed in 2.57s\", exit_code 0. Focused e2e test `test_shell_guard_flags_and_clears_stale_class_count` also passes (1 passed, exit 0). No LSP diagnostics.\n  \u2717 Coverage FAILED \u2014 not verifiable \u2014 needs human review: PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'.\nThe fix correctly passes the hermetic venv env to both guard subprocess calls (lines 398 and 420), preserving the drift semantics assertions, and the module passes under a stripped PATH (13 passed, exit 0).",
+          "error": "",
+          "data": {
+            "verdict": "COMPLETE",
+            "items": [
+              {
+                "criterion": "PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'.",
+                "detail": "git show 720cbba confirms env=_hermetic_child_env() was added to both guard subprocess calls: stale subprocess.run at tests/test_count_guard.py:398 now has env=_hermetic_child_env() at line 401, and restored subprocess.run at line 420 has env=_hermetic_child_env() at line 424. The helper (named _venv_env in the task/docs, renamed _hermetic_child_env in code) at tests/test_count_guard.py:46 puts Path(sys.executable).parent (the venv bin) first in PATH, so the guard's bare python3 resolves to the venv python. Drift semantics remain intact: stale prose asserts stale.returncode == 1 (lines 407-413) and restored count asserts restored.returncode == 0 (lines 427-431). Proof command run: `env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" .venv/bin/python -m pytest -q tests/test_count_guard.py` \u2192 \"13 passed in 2.57s\", exit_code 0. Focused e2e test `test_shell_guard_flags_and_clears_stale_class_count` also passes (1 passed, exit 0). No LSP diagnostics.",
+                "rubric_band": "pass",
+                "status": "NOT_VERIFIABLE"
+              }
+            ],
+            "summary": "The fix correctly passes the hermetic venv env to both guard subprocess calls (lines 398 and 420), preserving the drift semantics assertions, and the module passes under a stripped PATH (13 passed, exit 0).",
+            "provenance": {
+              "model": "deepseek-v4-pro",
+              "base_url_source": "GITREINS_LLM_BASE_URL",
+              "api_key_source": "GITREINS_LLM_API_KEY"
+            },
+            "context_stats": {
+              "diff_source": "working-tree",
+              "diff_bytes": 0,
+              "total_context_bytes": 34549,
+              "prompt_bytes": 12942
+            },
+            "not_reviewed": {
+              "reason": "full coverage \u2014 the change is a two-line env= addition to a single test file; every changed line read via git show, the helper _hermetic_child_env read in full, the guard script scripts/check-test-count.sh read, and the proof command plus focused e2e test executed with tool evidence.",
+              "areas": []
+            },
+            "standards_findings": [],
+            "standards_lens": {
+              "ran": true,
+              "files": [
+                "CONTRIBUTING.md"
+              ]
+            }
+          }
+        }
+      ],
+      "model": "deepseek-v4-pro",
+      "base_url_source": "GITREINS_LLM_BASE_URL",
+      "api_key_source": "GITREINS_LLM_API_KEY",
+      "context_stats": {
+        "diff_source": "working-tree",
+        "diff_bytes": 0,
+        "total_context_bytes": 34549,
+        "prompt_bytes": 12942
+      },
+      "tool_calls": [
+        {
+          "tool": "get_task_item",
+          "command": "get_task_item {\"id\": \"LORE-057-R2\"}",
+          "exit_code": 0,
+          "output_sha": "48a3fd30bfb5ebefe7f88fdde14414985b5c517f80bc53c06ab6a4ce92f530e1"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"tests/test_count_guard.py\"}",
+          "exit_code": 0,
+          "output_sha": "29063149aa85e4a9798bd67faed6fe2242c35f576e6cea8bfaaa4b90a1924c4e"
+        },
+        {
+          "tool": "read_diff",
+          "command": "read_diff {}",
+          "exit_code": 0,
+          "output_sha": "ebbfddd04c8c71afcf97ab48d443e1a2c7b337a6e7712f86e9b11788297f10c5"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 60, \"offset\": 380, \"path\": \"tests/test_count_guard.py\"}",
+          "exit_code": 0,
+          "output_sha": "14154f8eb98095b04a894a8e8c0da375fa59ec4dc6a8739c6ad671b7e33d9c66"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"regex\": \"_venv_env\"}",
+          "exit_code": 0,
+          "output_sha": "2883fecfb691f94b17255a7a8a35810324a5b1b9228616d942ba6ff9d913aac5"
+        },
+        {
+          "tool": "search_pattern",
+          "command": "search_pattern {\"regex\": \"_hermetic_child_env\"}",
+          "exit_code": 0,
+          "output_sha": "ebcc996db727e443d67b9c77c116b974e9a289d8b9518d07cbaf1dbffceab86d"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"limit\": 30, \"offset\": 396, \"path\": \"tests/test_count_guard.py\"}",
+          "exit_code": 0,
+          "output_sha": "7475540a1e5475b61801d4aad2003b16acf00dc465a372fe98307d568acc7a03"
+        },
+        {
+          "tool": "read_file",
+          "command": "read_file {\"path\": \"scripts/check-test-count.sh\"}",
+          "exit_code": 0,
+          "output_sha": "a915acec1d736300128b0bb23150831ad0f7fdf718147346591985b580365266"
+        },
+        {
+          "tool": "run_command",
+          "command": "ls -la .venv/bin/python* 2>&1; echo \"---\"; which python3; echo \"---\"; echo $PATH",
+          "exit_code": 0,
+          "output_sha": "6a95343b8e4990d34531281be2ac72df349ec9954e931bd94755ac2926038ca6"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" .venv/bin/python -m pytest -q tests/test_count_guard.py 2>&1; echo \"EXIT_CODE=$?\"",
+          "exit_code": 0,
+          "output_sha": "afacb9fba428fd80a6ecdc3c39738415708053cf79c69e4a5f89986c65b75ec3"
+        },
+        {
+          "tool": "run_command",
+          "command": "env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" which python3 2>&1; echo \"---\"; env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" python3 -c \"import pytest\" 2>&1; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "024ab8e5b25a079593aa996266ed68f4a54e28bfb8be6e904fa005dbfa957868"
+        },
+        {
+          "tool": "run_command",
+          "command": "/usr/bin/python3 --version 2>&1; echo \"---\"; /usr/bin/python3 -c \"import pytest; print(pytest.__version__)\" 2>&1; echo \"EXIT=$?\"; echo \"---\"; /usr/bin/python3 -c \"import sys; print(sys.executable)\" 2>&1",
+          "exit_code": 0,
+          "output_sha": "47d38c2c18d1fe3c21f28d3e1a1ab0e669d272e950873d226c422121417d9fad"
+        },
+        {
+          "tool": "run_command",
+          "command": "/usr/bin/python3 -c \"import lore; print(lore.__file__)\" 2>&1; echo \"EXIT=$?\"",
+          "exit_code": 0,
+          "output_sha": "af8b5e975c4790a4f00f58c906d5cc109f3eda367898bed090e6dd7e59cdca37"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && env PATH=\"/nonexistent-dir\" .venv/bin/python -m pytest -q tests/test_count_guard.py 2>&1; echo \"EXIT_CODE=$?\"",
+          "exit_code": 0,
+          "output_sha": "597de23bbeac41141cf74ab71e8dc2155db57b3354e0660b98dfd572e6e27489"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git log --oneline -5 -- tests/test_count_guard.py 2>&1",
+          "exit_code": 0,
+          "output_sha": "70f4495d57c3dfdd0851ed76e98ecb65b8da1be55a07bfa78e40c3ed4dda371e"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && git show 720cbba -- tests/test_count_guard.py 2>&1",
+          "exit_code": 0,
+          "output_sha": "c8ef7a9f6291001d8cfd498be7109ce348bdc783956c8bb71a1c47b2d035739a"
+        },
+        {
+          "tool": "run_command",
+          "command": "which sh git; echo \"---\"; ls -la /usr/bin/python3* 2>&1; echo \"---\"; ls /usr/bin/ | grep -i python 2>&1",
+          "exit_code": 0,
+          "output_sha": "233cfa44069976ead69eabb723233eabfb284fe2d1b17f32e518f4bf739184f6"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && .venv/bin/python -c \"\nimport os, sys\nfrom pathlib import Path\n# replicate _hermetic_child_env\ninterpreter_bin = Path(sys.executable).parent\nparts = [p for p in os.environ.get('PATH','').split(os.pathsep) if p and Path(p) != interpreter_bin]\nenv = dict(os.environ)\nenv['PATH'] = os.pathsep.join([str(interpreter_bin), *parts])\nprint('first PATH entry:', env['PATH'].split(os.pathsep)[0])\nprint('sys.executable:', sys.executable)\n\" 2>&1",
+          "exit_code": 0,
+          "output_sha": "f69010855b3cadc29596ef1fcc2d7be62439da42936c36d6a3eff064af8d84f1"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" .venv/bin/python -m pytest -q tests/test_count_guard.py::test_shell_guard_flags_and_clears_stale_class_count -v 2>&1; echo \"EXIT_CODE=$?\"",
+          "exit_code": 0,
+          "output_sha": "9881558174418f061f3c82b4e3af624323c2fe598d528eda4dc50ae2f0f924c7"
+        },
+        {
+          "tool": "read_lsp_diagnostics",
+          "command": "read_lsp_diagnostics {}",
+          "exit_code": 0,
+          "output_sha": "ef420cbeebd549fc8c5438d6ea41a3e521fa58e29563c4cae80f491b9bfe2143"
+        },
+        {
+          "tool": "run_command",
+          "command": "cd /home/kara/get-h3/lore && .venv/bin/python -m pytest -q tests/test_count_guard.py 2>&1 | tail -5; echo \"EXIT_CODE=${PIPESTATUS[0]}\"",
+          "exit_code": 2,
+          "output_sha": "a2fb09296ceb102672b693d2e14263614f09bcd9bf561f4429419557fe033d3e"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"PASS: git show 720cbba confirms env=_hermetic_child_env() added to both guard subprocess calls (lines 398 and 420). Drift semantics remain: stale rc=1 (lines 407-413), restored rc=0 (lines 427-431). Proof command `.venv/bin/python -m pytest -q tests/test_count_guard.py` with PATH stripped to system dirs \\u2192 \\\"13 passed\\\", exit 0. _hermetic_child_env (line 46) puts venv bin first in PATH so guard's bare python3 resolves to venv python.\", \"key\": \"verified_0\"}",
+          "exit_code": 0,
+          "output_sha": "d31d0d1d90c9e7d9f505b2560d5e09ca6c0e0da848adee298811877ed924405e"
+        },
+        {
+          "tool": "sandbox_write",
+          "command": "sandbox_write {\"content\": \"0 derived criteria \\u2014 the single given criterion fully covers the change (env passed to both guard subprocesses + drift semantics + stripped-PATH proof).\", \"key\": \"derived_count\"}",
+          "exit_code": 0,
+          "output_sha": "1a60955d3caddf216e6c451645301cd6a75f00f3aa3bf9abce85da994dbe3ea5"
+        }
+      ]
+    },
+    "fix_verification": {
+      "id": "fix_verification",
+      "passed": true,
+      "any_failed": false,
+      "summary": "fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged code still present at tests/test_count_guard.py:367 \u2014 region unchanged\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)",
+      "steps": [
+        {
+          "id": "fix_verification",
+          "type": "fix_verification",
+          "passed": true,
+          "output": "fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged code still present at tests/test_count_guard.py:367 \u2014 region unchanged\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)",
+          "error": "",
+          "data": {
+            "dispositions": [
+              {
+                "finding_id": "tier2:item_0",
+                "severity": "",
+                "disposition": "not_fixed",
+                "evidence": "flagged code still present at tests/test_count_guard.py:367 \u2014 region unchanged",
+                "path": "tests/test_count_guard.py",
+                "line": null
+              }
+            ],
+            "counts": {
+              "not_fixed": 1
+            },
+            "verdict_cap": "needs_review",
+            "capped_findings": [
+              "tier2:item_0"
+            ]
+          }
+        }
+      ],
+      "dispositions": [
+        {
+          "finding_id": "tier2:item_0",
+          "severity": "",
+          "disposition": "not_fixed",
+          "evidence": "flagged code still present at tests/test_count_guard.py:367 \u2014 region unchanged",
+          "path": "tests/test_count_guard.py",
+          "line": null
+        }
+      ],
+      "verdict_cap": "needs_review"
+    }
+  },
+  "context_stats": {
+    "diff_source": "working-tree",
+    "diff_bytes": 0,
+    "total_context_bytes": 34549,
+    "prompt_bytes": 12942
+  },
+  "review": {
+    "reviewer_email": "totalwindupflightsystems@gmail.com",
+    "reviewer_name": "totalwindupflightsystems",
+    "commit_author_email": "totalwindupflightsystems@gmail.com",
+    "commit_author_name": "totalwindupflightsystems",
+    "self_review": true,
+    "findings": [
+      {
+        "severity": "medium",
+        "file": "tests/test_lore053_absorb_window_error.py",
+        "line": 21,
+        "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+        "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+        "category": "unknown",
+        "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+        "state": "ACTIVE",
+        "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+      }
+    ],
+    "summary": "The diff only updates task-board metadata (foreman notes, timestamps, and a status note) with no code, wiring, test, or convention changes to review.",
+    "review_state": {
+      "emitted": [
+        {
+          "severity": "medium",
+          "file": "tests/test_lore053_absorb_window_error.py",
+          "line": 21,
+          "detection": "test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently",
+          "detail": "The test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message.",
+          "category": "unknown",
+          "fingerprint": "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142",
+          "state": "ACTIVE",
+          "echo": "[medium][unknown] tests/test_lore053_absorb_window_error.py:21 \u2014 test now imports LOGSEY_EXPORT_SHAPE_HINT from lore.evidence, coupling the test to implementation internals instead of asserting the user-facing contract independently\nThe test previously hardcoded the expected teaching string; now it binds to the live constant, so a regression in the constant's wording would pass the test while breaking the user-facing error message."
+        }
+      ],
+      "carried": [
+        "0b124b092cb5e98e21a54508967c55c2899af11684dd4f9db7f9b38ff41ed142"
+      ],
+      "summary": {
+        "new": 0,
+        "carried": 1,
+        "resolved": 28
+      }
+    }
+  },
+  "second_opinion": {
+    "ran": true,
+    "verdict": "fail",
+    "summary": "The evidence does not include the actual graded tree, the test file contents, or any execution output showing that `.venv/bin/python -m pytest -q tests/test_count_guard.py` exits 0 under a stripped PATH. There is no demonstration that `_venv_env` is supplied to both guard subprocess calls at lines 398 and 420, nor that the drift semantics assertions still pass. Without this proof, the task criteri",
+    "model": "deepseek-v4-pro"
+  },
+  "tier1": {
+    "passed": true,
+    "any_failed": false,
+    "summary": "  \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10",
+    "source": "pipeline",
+    "lanes": {},
+    "total_wall_seconds": 0.0
+  },
+  "review_scope": "repo-read",
+  "criterion_source": "task",
+  "summary": "Stage tier1: PASS\n    \u2713 lint: scanners: nice=nice -n 10\n  \u2713 secrets: secrets: scanners=gitleaks+builtin cross-check\n  \u2713 tests: scanners: nice=nice -n 10\n\nStage tier2: FAIL\n  COMPLETE\n  \u2014 PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'. [band: pass]: git show 720cbba confirms env=_hermetic_child_env() was added to both guard subprocess calls: stale subprocess.run at tests/test_count_guard.py:398 now has env=_hermetic_child_env() at line 401, and restored subprocess.run at line 420 has env=_hermetic_child_env() at line 424. The helper (named _venv_env in the task/docs, renamed _hermetic_child_env in code) at tests/test_count_guard.py:46 puts Path(sys.executable).parent (the venv bin) first in PATH, so the guard's bare python3 resolves to the venv python. Drift semantics remain intact: stale prose asserts stale.returncode == 1 (lines 407-413) and restored count asserts restored.returncode == 0 (lines 427-431). Proof command run: `env PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\" .venv/bin/python -m pytest -q tests/test_count_guard.py` \u2192 \"13 passed in 2.57s\", exit_code 0. Focused e2e test `test_shell_guard_flags_and_clears_stale_class_count` also passes (1 passed, exit 0). No LSP diagnostics.\n  \u2717 Coverage FAILED \u2014 not verifiable \u2014 needs human review: PROOF: On the graded tree, with PATH stripped of any pytest-bearing interpreter, .venv/bin/python -m pytest -q tests/test_count_guard.py exits 0 because the guard subprocesses at tests/test_count_guard.py:398 and :420 receive env via _venv_env, and the drift semantics assertions (stale prose rc=1, restored count rc=0) remain. FAILIF: the module fails under stripped PATH with the guard rc=2 'could not determine live test count'.\nThe fix correctly passes the hermetic venv env to both guard subprocess calls (lines 398 and 420), preserving the drift semantics assertions, and the module passes under a stripped PATH (13 passed, exit 0).\n\nStage fix_verification: PASS\n  fix_verification: 1 finding(s) verified\n  \u2717 tier2:item_0 [unclassified] not_fixed: flagged code still present at tests/test_count_guard.py:367 \u2014 region unchanged\n  \u26a0 verdict capped at needs_review by 1 unhandled finding(s)\n\nReview scope: repo-read (whole worktree; criteria source: task)\n\nOverall: FAIL \u2717",
+  "review_quality": {
+    "finding_categories": {
+      "tests": 1
+    },
+    "findings": 1
+  },
+  "evaluated_at": "2026-12-10T22:58:35.536989",
+  "version": "0.23.0",
+  "supersedes": null,
+  "superseded_by": null,
+  "evidence": {
+    "collected_at": "2026-12-10T22:58:35.565010+00:00",
+    "items": [
+      {
+        "name": "patch",
+        "label": "Stamped commit patch (stamped commit only \u2014 not necessarily the full task fix)",
+        "file": "commit.patch",
+        "bytes": 32849,
+        "truncated": false,
+        "source": "git show e67b28109991"
+      }
+    ],
+    "task_id": "LORE-057-R2"
+  },
+  "proofs": {
+    "path": "proofs.json",
+    "entries": 23,
+    "bytes": 36018
+  }
+}

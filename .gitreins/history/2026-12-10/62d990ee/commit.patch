@@ -1,0 +1,233 @@
+commit 25b06e50703c551c78c3a381e171da28a68a15db
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Thu Dec 10 18:32:42 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Thu Dec 10 18:39:56 2026 -0500
+
+    fix: suppress negated disk pressure labels. Addresses LORE-20261208.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ CONTRIBUTING.md                                   |  2 +-
+ README.md                                         |  4 +-
+ docs/INSTALL.md                                   |  4 +-
+ lore/classes.py                                   |  7 +++-
+ lore/classifier.py                                | 27 ++++++++++++-
+ scripts/test-count.txt                            |  2 +-
+ skills/lore-usage/SKILL.md                        |  2 +-
+ tests/test_lore20261208_disk_pressure_negation.py | 47 +++++++++++++++++++++++
+ 8 files changed, 86 insertions(+), 9 deletions(-)
+
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index f21a241..a2dbddf 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -25,7 +25,7 @@ skipped it; the suite fails fast with that reminder.
+ Once `.venv` exists, run the full gate from the repository root:
+ 
+ ```sh
+-uv run pytest -q                    # tests (green at 610 passed)
++uv run pytest -q                    # tests (green at 614 passed)
+ uv run ruff check .                 # lint — "All checks passed!"
+ uv run ruff format --check .        # formatting — "N files already formatted"
+ uv run scripts/check-test-count.sh  # test-count sync guard
+diff --git a/README.md b/README.md
+index cb93c2c..2d76d24 100644
+--- a/README.md
++++ b/README.md
+@@ -139,7 +139,7 @@ Run the tests and lint that gate every change (see
+ [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor workflow):
+ 
+ ```sh
+-uv run pytest -q        # 610 passed
++uv run pytest -q        # 614 passed
+ uv run ruff check .     # All checks passed!
+ ```
+ 
+@@ -393,7 +393,7 @@ does not:
+ ### Shipped — runs today, verified on `main`
+ 
+ - The failure-class taxonomy + classifier (13 curated classes + `unclassified`),
+-  with **610 tests passing** and a clean `ruff check`.
++  with **614 tests passing** and a clean `ruff check`.
+ - The `lore match "<symptoms>"` command — the responder's entry point.
+   Flags: `match [--class CLASS_ID]` filters results to only the named registry
+   class (ships today; not planned-only).
+diff --git a/docs/INSTALL.md b/docs/INSTALL.md
+index 46cfcb9..f918770 100644
+--- a/docs/INSTALL.md
++++ b/docs/INSTALL.md
+@@ -82,14 +82,14 @@ Real output on the current tree:
+ ........................................................................ [ 55%]
+ ........................................................................ [ 83%]
+ ........................................................................ [100%]
+-610 passed
++614 passed
+ ```
+ 
+ ```
+ All checks passed!
+ ```
+ 
+-The count to expect is **610 tests** (56 test files: taxonomy, classifier,
++The count to expect is **614 tests** (57 test files: taxonomy, classifier,
+ compiler, evidence, validate, and the CLI/QA-coverage suites added since). If
+ your run says something else, you are on a different revision — check
+ `git log` before trusting this document.
+diff --git a/lore/classes.py b/lore/classes.py
+index 94c837a..312797e 100644
+--- a/lore/classes.py
++++ b/lore/classes.py
+@@ -15,6 +15,11 @@ from dataclasses import dataclass
+ 
+ UNCLASSIFIED_ID = "unclassified"
+ 
++# Shared by the signature and keyword fallback so the same denial cannot
++# become a weaker affirmative classification.
++DISK_PRESSURE_NEGATOR = r"\b(?:no|not|without|never)\b"
++DISK_PRESSURE_PREFIX = r"disk[-\s]pressure"
++
+ SEED_PROVENANCE = (
+     "Seeded from fleet incident history 2026-09 (gateway/scheduler/ops post-mortems)."
+ )
+@@ -182,7 +187,7 @@ SEED_CLASSES: tuple[FailureClass, ...] = (
+             r"ENOSPC",
+             # LORE-20261019: name round-trip — "Disk-pressure corruption"
+             # (hyphenated) never matched the space-only branch below it.
+-            r"disk[-\s]pressure.{0,60}corrupt",
++            rf"{DISK_PRESSURE_PREFIX}(?:(?!{DISK_PRESSURE_NEGATOR}).){{0,60}}corrupt",
+             r"(sqlite|database)\s+header\s+(wip|corrupt|truncat)",
+             # LORE-20261019: the canonical disk-full error text and the
+             # class's own descriptor phrase measured unclassified 0.00
+diff --git a/lore/classifier.py b/lore/classifier.py
+index dcc2946..540be95 100644
+--- a/lore/classifier.py
++++ b/lore/classifier.py
+@@ -26,7 +26,13 @@ from __future__ import annotations
+ import re
+ from dataclasses import dataclass, field
+ 
+-from lore.classes import UNCLASSIFIED_ID, FailureClass, get_registry
++from lore.classes import (
++    DISK_PRESSURE_NEGATOR,
++    DISK_PRESSURE_PREFIX,
++    UNCLASSIFIED_ID,
++    FailureClass,
++    get_registry,
++)
+ 
+ # Confidence levels.
+ SIGNATURE_CONFIDENCE = 0.9
+@@ -144,6 +150,21 @@ def _keyword_hits(cls: FailureClass, lower_text: str) -> tuple[str, ...]:
+     return tuple(hits)
+ 
+ 
++# Mirror the signature's bounded gap: reject only a negator between disk
++# pressure and corruption, not one elsewhere in the incident text.
++_DENIED_DISK_PRESSURE = re.compile(
++    rf"{DISK_PRESSURE_PREFIX}(?=.{{0,60}}corrupt).{{0,60}}?"
++    rf"{DISK_PRESSURE_NEGATOR}.{{0,60}}?corrupt",
++    re.IGNORECASE,
++)
++
++
++def _keyword_denied(cls: FailureClass, text: str) -> bool:
++    return cls.id == "disk-pressure-corruption" and bool(
++        _DENIED_DISK_PRESSURE.search(text)
++    )
++
++
+ def _keyword_gate(lower_text: str) -> float:
+     """Acceptance gate for keyword evidence, scoped by the text's length.
+ 
+@@ -222,6 +243,8 @@ def classify(text: str) -> Classification:
+     for compiled in _compiled().values():
+         if compiled.cls.id == UNCLASSIFIED_ID:
+             continue
++        if _keyword_denied(compiled.cls, text):
++            continue
+         hits = _keyword_hits(compiled.cls, lower_text)
+         conf = _keyword_confidence(len(compiled.cls.keywords), len(hits), gate)
+         if conf > best_conf:
+@@ -278,6 +301,8 @@ def classify_all(text: str) -> list[Classification]:
+                 )
+                 break
+         else:
++            if _keyword_denied(compiled.cls, text):
++                continue
+             hits = _keyword_hits(compiled.cls, lower_text)
+             conf = _keyword_confidence(
+                 len(compiled.cls.keywords),
+diff --git a/scripts/test-count.txt b/scripts/test-count.txt
+index 502380c..9af70b0 100644
+--- a/scripts/test-count.txt
++++ b/scripts/test-count.txt
+@@ -1 +1 @@
+-610
++614
+diff --git a/skills/lore-usage/SKILL.md b/skills/lore-usage/SKILL.md
+index 756ec6b..c3a88fd 100644
+--- a/skills/lore-usage/SKILL.md
++++ b/skills/lore-usage/SKILL.md
+@@ -132,7 +132,7 @@ exist", run `uv tool upgrade lore` before filing a bug.
+ ## Dev loop
+ 
+ ```sh
+-uv run pytest -q    # expect: 610 passed (count synced to scripts/test-count.txt, LORE-029)
++uv run pytest -q    # expect: 614 passed (count synced to scripts/test-count.txt, LORE-029)
+ uv run ruff check . # expect: All checks passed!
+ ```
+ 
+diff --git a/tests/test_lore20261208_disk_pressure_negation.py b/tests/test_lore20261208_disk_pressure_negation.py
+new file mode 100644
+index 0000000..8799d69
+--- /dev/null
++++ b/tests/test_lore20261208_disk_pressure_negation.py
+@@ -0,0 +1,47 @@
++"""Disk-pressure denials cannot become affirmative keyword labels."""
++
++from lore.__main__ import main
++from lore.classes import SEED_CLASSES, UNCLASSIFIED_ID
++from lore.classifier import classify, classify_all
++
++DISK_CLASS = "disk-pressure-corruption"
++
++
++def test_denied_disk_pressure_is_not_a_classification(capsys):
++    for negator in ("no", "not", "without", "never", "but no"):
++        text = f"disk pressure {negator} corruption"
++        assert classify(text).class_id == UNCLASSIFIED_ID
++        assert all(c.class_id != DISK_CLASS for c in classify_all(text))
++        assert main(["match", text]) == 0
++        output = capsys.readouterr().out
++        assert output.startswith("unclassified\t"), output
++        assert DISK_CLASS not in output
++
++
++def test_positive_disk_pressure_signatures_and_local_negation_scope():
++    for text in (
++        "disk pressure corrupted the sqlite file",
++        "disk-pressure corruption",
++        "disk pressure and then corrupt",
++        "no alerts; disk pressure and then corruption",
++        "disk pressure and then corruption, but no alerts",
++        "disk pressure notification followed by corruption",
++        "disk pressure but no corruption; ENOSPC",
++    ):
++        result = classify(text)
++        assert result.class_id == DISK_CLASS, text
++        assert result.confidence == 0.90, text
++
++
++def test_all_seed_class_names_still_match_at_signature_confidence():
++    for cls in SEED_CLASSES:
++        result = classify(cls.name)
++        assert result.class_id == cls.id, cls.name
++        assert result.confidence == 0.90, cls.name
++
++
++def test_non_negated_keyword_fallback_remains_unchanged():
++    result = classify("disk pressure on the volume")
++    assert result.class_id == DISK_CLASS
++    assert result.confidence == 0.267
++    assert result.matched_keywords == ("disk pressure", "volume")

@@ -1,0 +1,257 @@
+commit 8f32ecfb587ab20593341c7a694590ee474a2482
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Thu Dec 10 19:23:15 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Thu Dec 10 19:23:56 2026 -0500
+
+    docs: guard release inventory against version drift
+    
+    Refresh the development and release status and enforce freshness against
+    version stamps and git tags, including negative controls in CI.
+    
+    ch:trace row=DOC-10-R2-R2 spec=README.md#status test=scripts/check_release_docs.py doc=docs/RELEASE.md
+---
+ .github/workflows/ci.yml      |   7 ++
+ README.md                     |  12 ++--
+ docs/RELEASE.md               |  14 +++-
+ scripts/check_release_docs.py | 159 ++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 182 insertions(+), 10 deletions(-)
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 2a8c680..ca8cf11 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -10,6 +10,8 @@ jobs:
+     runs-on: ubuntu-latest
+     steps:
+       - uses: actions/checkout@v4
++        with:
++          fetch-depth: 0 # The release-doc check needs the complete tag inventory.
+ 
+       # Install uv (Python + dependency manager).
+       - uses: astral-sh/setup-uv@v5
+@@ -23,6 +25,11 @@ jobs:
+         if: hashFiles('pyproject.toml') != ''
+         run: uv sync --extra dev
+ 
++      - name: Check release documentation
++        run: |
++          uv run python scripts/check_release_docs.py --self-test
++          uv run python scripts/check_release_docs.py
++
+       - name: Lint
+         if: hashFiles('pyproject.toml') != ''
+         run: uv run ruff check .
+diff --git a/README.md b/README.md
+index 2d76d24..0408492 100644
+--- a/README.md
++++ b/README.md
+@@ -379,13 +379,11 @@ until they are.)
+ 
+ ## Status
+ 
+-Development version stamp **0.3.0**, released **2026-11-21** as tag **v0.3.0**
+-(commit `c769be4`) — see the
+-[CHANGELOG 0.3.0 section](CHANGELOG.md#030--2026-11-21) for what shipped.
+-Tags with GitHub Release objects: **v0.1.0** (2026-09-24, commit `c655666`),
+-**v0.2.0** (2026-11-16, commit `165cc8f`), and **v0.3.0** (2026-11-21,
+-commit `c769be4`). Run `git rev-list --count v0.3.0..HEAD` for the current
+-checkout's commits since v0.3.0. Kicked off 2026-09-23. **Nothing is published to PyPI under any name**
++Development version stamp **0.3.2** is unreleased. Latest release tag: **v0.3.1**
++(GitHub Release published 2026-12-07); see the [changelog](CHANGELOG.md) for what shipped. List tags with
++`git tag -l 'v*'` after fetching tags, and published GitHub Releases with
++`gh release list`. Run `python scripts/check_release_docs.py` to check these
++version claims against the local stamps and tags. Kicked off 2026-09-23. **Nothing is published to PyPI under any name**
+ — install channels are git only (`uv sync`, `uv tool install git+...`); see the
+ `pip install lore` warning above. Split honestly into what runs today and what
+ does not:
+diff --git a/docs/RELEASE.md b/docs/RELEASE.md
+index 0368bb2..74ac2e2 100644
+--- a/docs/RELEASE.md
++++ b/docs/RELEASE.md
+@@ -5,9 +5,17 @@ How to cut a release. **Nobody cuts without a board-authorized RELEASE-cut row.*
+ ## Tag namespace
+ 
+ Releases are annotated git tags named `vX.Y.Z` (e.g. `v0.3.0`). The tag is always
+-derived from the version stamp — never invented by hand. Existing tags:
+-`v0.1.0` (2026-09-24, commit `c655666`), `v0.2.0` (2026-11-16, commit
+-`165cc8f`), and `v0.3.0` (2026-11-21, commit `c769be4`).
++derived from the version stamp — never invented by hand. Current release tag
++inventory (dates are tagger dates in UTC):
++
++- `v0.1.0` (2026-09-24, commit `c655666`)
++- `v0.2.0` (2026-11-16, commit `165cc8f`)
++- `v0.3.0` (2026-11-21, commit `c769be4`)
++- `v0.3.1` (2026-12-07, commit `2b4ea7c`)
++
++Fetch tags and run `git tag -l 'v*'` to inspect the inventory; use
++`gh release list` to inspect GitHub Releases. Run `python scripts/check_release_docs.py`
++to check the README and inventory against local version stamps and git tags.
+ Release artifacts are git tags only. The PyPI distribution name for this project
+ is `get-h3-lore`, and PyPI publishing is NOT enabled: releases never go to PyPI.
+ The bare name `lore` on PyPI is a foreign, unrelated package (instacart/lore)
+diff --git a/scripts/check_release_docs.py b/scripts/check_release_docs.py
+new file mode 100644
+index 0000000..405fbae
+--- /dev/null
++++ b/scripts/check_release_docs.py
+@@ -0,0 +1,159 @@
++"""Check current release documentation against version stamps and local git tags.
++
++Fetch all tags first. Git tags do not establish that GitHub Release objects exist.
++--self-test exercises stale README, missing inventory, and wrong commit controls.
++"""
++
++from __future__ import annotations
++
++import ast
++import re
++import subprocess
++import sys
++import tomllib
++from datetime import UTC, datetime
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parent.parent
++TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
++ENTRY = re.compile(
++    r"^- `(v\d+\.\d+\.\d+)` \((\d{4}-\d{2}-\d{2}), commit `([0-9a-f]{7,40})`\)$",
++    re.MULTILINE,
++)
++
++
++def section(text: str, title: str) -> str:
++    match = re.search(
++        rf"^## {re.escape(title)}\s*\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL
++    )
++    if not match:
++        raise ValueError(f"missing {title} section")
++    return match.group(1)
++
++
++def check(
++    readme: str, release: str, project: str, init: str, tags: dict[str, tuple[str, str]]
++) -> list[str]:
++    errors = []
++    if project != init:
++        errors.append("pyproject.toml and lore/__init__.py version stamps disagree")
++    if not tags:
++        raise ValueError("no numeric release tags found; fetch tags before checking")
++    latest = max(tags, key=lambda tag: tuple(map(int, TAG.fullmatch(tag).groups())))
++    status = section(readme, "Status")
++    state = "released" if f"v{project}" in tags else "unreleased"
++    if f"Development version stamp **{project}** is {state}." not in status:
++        errors.append(
++            f"README development stamp or release state does not match {project} ({state})"
++        )
++    if f"Latest release tag: **{latest}**" not in status:
++        errors.append(f"README latest release tag does not match {latest}")
++    inventory = ENTRY.findall(section(release, "Tag namespace"))
++    names = [tag for tag, _, _ in inventory]
++    if len(names) != len(set(names)):
++        errors.append("release inventory contains duplicate tags")
++    if set(names) != set(tags):
++        errors.append(
++            f"release inventory tags differ from git tags: documented={sorted(set(names))}, git={sorted(tags)}"
++        )
++    for tag, date, commit in inventory:
++        if tag in tags and (
++            date != tags[tag][1] or not tags[tag][0].startswith(commit)
++        ):
++            errors.append(f"release inventory date or commit does not match {tag}")
++    return errors
++
++
++def git(*args: str) -> str:
++    return subprocess.run(
++        ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True
++    ).stdout.strip()
++
++
++def main() -> int:
++    if sys.argv[1:] not in ([], ["--self-test"]):
++        print(
++            "usage: python scripts/check_release_docs.py [--self-test]", file=sys.stderr
++        )
++        return 2
++    try:
++        project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"][
++            "version"
++        ]
++        tree = ast.parse((ROOT / "lore/__init__.py").read_text())
++        init = next(
++            ast.literal_eval(node.value)
++            for node in tree.body
++            if isinstance(node, ast.Assign)
++            and any(
++                isinstance(target, ast.Name) and target.id == "__version__"
++                for target in node.targets
++            )
++        )
++        tags = {}
++        for tag in git("tag", "-l", "v*").splitlines():
++            if TAG.fullmatch(tag):
++                commit = git("rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
++                date = git(
++                    "for-each-ref",
++                    "--format=%(taggerdate:iso-strict)",
++                    f"refs/tags/{tag}",
++                )
++                if not date:
++                    raise ValueError(
++                        f"{tag} is not an annotated tag with a tagger date"
++                    )
++                tags[tag] = (
++                    commit,
++                    datetime.fromisoformat(date).astimezone(UTC).date().isoformat(),
++                )
++        readme = (ROOT / "README.md").read_text()
++        release = (ROOT / "docs/RELEASE.md").read_text()
++        errors = check(readme, release, project, init, tags)
++        if sys.argv[1:]:
++            latest = max(
++                tags, key=lambda tag: tuple(map(int, TAG.fullmatch(tag).groups()))
++            )
++            stale_readme = readme.replace(
++                f"Development version stamp **{project}**",
++                "Development version stamp **0.0.0**",
++            )
++            stale_release = re.sub(
++                rf"^- `{re.escape(latest)}`.*\n", "", release, flags=re.MULTILINE
++            )
++            wrong_commit = re.sub(
++                rf"(^- `{re.escape(latest)}` \(\d{{4}}-\d{{2}}-\d{{2}}, commit `)[0-9a-f]+",
++                r"\g<1>0000000",
++                release,
++                flags=re.MULTILINE,
++            )
++            for label, fixture_readme, fixture_release in (
++                ("stale README", stale_readme, release),
++                ("missing latest tag", readme, stale_release),
++                ("wrong tag commit", readme, wrong_commit),
++            ):
++                failures = check(fixture_readme, fixture_release, project, init, tags)
++                if not failures:
++                    raise ValueError(f"negative control unexpectedly passed: {label}")
++                print(f"PASS: {label} fixture rejected: {'; '.join(failures)}")
++    except (
++        OSError,
++        ValueError,
++        KeyError,
++        StopIteration,
++        subprocess.SubprocessError,
++    ) as exc:
++        print(f"ERROR: cannot check release documentation: {exc}", file=sys.stderr)
++        return 2
++    if errors:
++        for error in errors:
++            print(f"FAIL: {error}", file=sys.stderr)
++        return 1
++    print(
++        "PASS: README and release inventory match version stamps and local git tags (GitHub Release objects not checked)"
++    )
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

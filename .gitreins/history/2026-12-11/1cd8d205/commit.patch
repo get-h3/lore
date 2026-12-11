@@ -1,0 +1,86 @@
+commit 6baa3d75424b3fe4f7bdc5695a650742998df10d
+Author:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+AuthorDate: Thu Dec 10 19:01:48 2026 -0500
+Commit:     totalwindupflightsystems <totalwindupflightsystems@gmail.com>
+CommitDate: Thu Dec 10 19:01:48 2026 -0500
+
+    docs: fix duplicated 'now labels' wording and stale keyword score in usage skill. Addresses DOC-17.
+    
+    - skills/lore-usage/SKILL.md: the git-collision bullet printed 'now labels'
+      twice on consecutive lines; keep the single correct phrase.
+    - Same bullet, adjacent drift flagged by lore-pm-2026-12-10-14-36-10: the
+      4-word title claim said (3/8 keywords = 0.375) but live CLI
+      (venv, this tree) prints confidence=0.28 with keyword evidence
+      worktree/collision/checkout; the 0.90 signature-arm wording is preserved
+      (verified live: match "would be overwritten by checkout" ->
+      shared-checkout-collision confidence=0.90).
+    
+    Row DOC-17; grep acceptance arms verified on the edited file.
+    
+    Co-authored-by: Alexis Okuwa <wojonstech@gmail.com>
+---
+ .../waves/lore-foreman-2026-12-10-23-57-08.json    | 34 ++++++++++++++++++++++
+ skills/lore-usage/SKILL.md                         |  6 ++--
+ 2 files changed, 38 insertions(+), 2 deletions(-)
+
+diff --git a/.coding-hermes/waves/lore-foreman-2026-12-10-23-57-08.json b/.coding-hermes/waves/lore-foreman-2026-12-10-23-57-08.json
+new file mode 100644
+index 0000000..be410f9
+--- /dev/null
++++ b/.coding-hermes/waves/lore-foreman-2026-12-10-23-57-08.json
+@@ -0,0 +1,34 @@
++{
++  "tick_id": "lore-foreman-2026-12-10-23-57-08",
++  "lane": "lore-foreman",
++  "project": "lore",
++  "workdir": "/home/kara/get-h3/lore",
++  "wave_budget": 12,
++  "mode": "wave-2 (1 worker + 1 foreman-direct)",
++  "recovery": "prior unfinished wave lore-foreman-2026-11-29-16-44-11 already closed (finished_at set, 0 workers, recovered 2026-11-30); nothing to recover",
++  "rows": [
++    {
++      "id": "DOC-10-R2-R2",
++      "priority": "P4",
++      "action": "worker-dispatch (adopt preserved worktree)",
++      "worktree": "/home/kara/worktrees/lore-DOC-10-R2-R2",
++      "branch": "wt/DOC-10-R2-R2",
++      "model": "gpt-6.2-astra",
++      "provider": "openai-codex"
++    },
++    {
++      "id": "DOC-17",
++      "priority": "P5",
++      "action": "foreman-direct (trivial one-file wording fix, complexity 1)",
++      "worktree": null,
++      "branch": "main",
++      "model": "foreman (gpt-6.2-astra session)"
++    }
++  ],
++  "deferred_not_dispatched": [
++    {"id": "QA-LORE-9", "why": "owner-routed to coding-hermes-tools QA (bunker-qa.sh), defer_review_by 2026-12-22"},
++    {"id": "QA-LORE-10", "why": "owner-routed to coding-hermes-tools QA (bunker-qa.sh), routed 2026-12-10"}
++  ],
++  "started_at": "2026-12-10T23:57:08-05:00",
++  "finished_at": null
++}
+diff --git a/skills/lore-usage/SKILL.md b/skills/lore-usage/SKILL.md
+index c3a88fd..523a962 100644
+--- a/skills/lore-usage/SKILL.md
++++ b/skills/lore-usage/SKILL.md
+@@ -103,12 +103,14 @@ exist", run `uv tool upgrade lore` before filing a bug.
+   (0.90 in ~50-65 ms); phrasing the symptom in your own words risks the
+   registry's vocabulary blind spots. Fixed in LORE-041: git's canonical
+   collision error ("would be overwritten by checkout") now labels
+-  now labels `shared-checkout-collision` at 0.90; earlier it missed AND the near-miss
++  `shared-checkout-collision` at 0.90; earlier it missed AND the near-miss
+   echo ranked `secret-env-clobber` first on "overwritten". Fixed in
+   LORE-043: the title-only consult path no longer goes silent on short
+   titles — a text of ≤8 words (board-title 25th percentile; measured)
+   accepts keyword evidence at a ≥0.3 gate instead of the long-text 0.6, so
+-  the 4-word title "worker worktree checkout collision" (3/8 keywords = 0.375) now labels
++  the 4-word title "worker worktree checkout collision" (keyword strength,
++  confidence=0.28; evidence: keyword:worktree; keyword:collision;
++  keyword:checkout) now labels
+   `shared-checkout-collision` at keyword strength.
+   Long-text behavior is unchanged: a 10-word paraphrase that scored 0.5
+   still refuses and only echoes as a near-miss.

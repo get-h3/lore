@@ -1,0 +1,9 @@
+diff --git a/.coding-hermes/board/events.jsonl b/.coding-hermes/board/events.jsonl
+index e05ed61..7a351e9 100644
+--- a/.coding-hermes/board/events.jsonl
++++ b/.coding-hermes/board/events.jsonl
+@@ -410,3 +410,4 @@
+ {"id": 570, "event_type": "task_completed", "event": null, "actor": "foreman", "task_id": "LORE-20261211", "timestamp": "2026-12-10T23:09:51+00:00", "tick": null, "ch_trace": null, "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"02e843d0\"}"}
+ {"id": 571, "event_type": "task_completed", "event": null, "actor": "foreman", "task_id": "LORE-057-R2", "timestamp": "2026-12-10T23:09:52+00:00", "tick": null, "ch_trace": null, "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"cc7660c5\"}"}
+ {"id": 572, "event_type": "task_completed", "event": null, "actor": "foreman", "task_id": "DOC-16", "timestamp": "2026-12-10T23:09:52+00:00", "tick": null, "ch_trace": null, "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"41a6450b\"}"}
++{"id": 573, "event_type": "task_completed", "event": null, "actor": "foreman", "task_id": "LORE-20261208", "timestamp": "2026-12-10T23:44:18+00:00", "tick": null, "ch_trace": null, "detail": "{\"status\":\"complete\",\"evidence_run_id\":\"6bc9250a\"}"}
