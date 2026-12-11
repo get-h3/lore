@@ -30,5 +30,10 @@
     {"id": "QA-LORE-10", "why": "owner-routed to coding-hermes-tools QA (bunker-qa.sh), routed 2026-12-10"}
   ],
   "started_at": "2026-12-10T23:57:08-05:00",
-  "finished_at": null
+  "finished_at": "2026-12-11T00:45:00-05:00",
+  "outcome": {
+    "DOC-17": "complete — commit 6baa3d7 on main, judged PASS (degraded reviewer, disclosed), board closed at 2167ae4",
+    "DOC-10-R2-R2": "implementation MERGED (8f32ecf, pushed, gates green 614 tests) but board close + gitreins task complete CONSENT-BLOCKED at tick end — row still pending; evidence run .gitreins/history/2026-12-11/6e07fb40 (verdict PASS degraded) and summary text preserved in tick report for the next closeout",
+    "QA-LORE-9/QA-LORE-10": "not dispatched — owner-routed to coding-hermes-tools QA"
+  }
 }
